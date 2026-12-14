@@ -1,15 +1,16 @@
 """
 Excel 配置导入工具（Unity 版）
 
-读取 Excel 目录下每个 .xlsx 文件的工作表（默认 Sheet1），生成：
-  1. JSON 数据文件      -> Assets/Scripts/Json/<文件名>.json
-  2. C# 配置结构文件     -> Assets/Scripts/Config/<文件名>Data.cs（每行数据的类 + 按 Id 查询的表类）
-  3. JSON 的运行时副本   -> Assets/Resources/Config/<文件名>.json
-     （Assets/Scripts/Json 不在 Resources 下，打包后游戏读不到，所以另存一份给 ConfigManager 用 Resources.Load 加载）
-  4. 常量表 ConstConfig.xlsx 额外生成 Assets/Scripts/Common/ConstKey.cs：
-     每行的 Key 生成一个字符串常量（bag_capacity_num -> ConstKey.BagCapacityNum），
-     代码里用 ConstConfigTable.GetInt(ConstKey.BagCapacityNum) / GetFloat / GetString / GetBool / GetColor 取值。
-     常量表固定字段：Key(string) 常量名、Val(string) 值、Desc(string) 备注；颜色值写成 #RRGGBB。
+读取 Excel 目录下每个 .xlsx 文件的工作表（默认 Sheet1），默认只生成游戏运行时读取的 JSON：
+  Assets/Resources/Config/<...>.json
+    - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
+    - BarrierConfig / PlatformConfig -> {"items":[...]}（JsonUtility 需要对象包裹）
+
+以下为可选产物，默认不生成（需要时再传对应参数）：
+  - 原始数组 JSON        -> --json-dir <目录>
+  - C# 配置结构文件       -> --cs-dir <目录>（<文件名>Data.cs：行数据类 + 按 Id 查询的表类）
+  - 常量表 Key 常量文件   -> --const-key-path <路径>（ConstConfig 每行 Key 生成一个字符串常量）
+常量表固定字段：Key(string) 常量名、Val(string) 值、Desc(string) 备注；颜色值写成 #RRGGBB。
 
 注意：Asset 类不由本脚本生成，需要手写（放在 Assets/Scripts/Common/Asset.cs）。
 Excel 里 Asset / []Asset 类型的字段会引用这个类，单元格内容是 JSON 对象，键名要和 Asset 的字段名一致。
@@ -64,6 +65,13 @@ CONST_KEY_COLUMN = "Key"
 CONST_VALUE_COLUMN = "Val"
 CONST_DESC_COLUMN = "Desc"
 CONST_KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+
+# 这几张表的运行时 JSON 需要按游戏 ConfigLoader 的格式输出：
+#   - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
+#   - BarrierConfig / PlatformConfig -> {"items":[...]}（游戏用 JsonUtility 包一层对象解析）
+# 其它表仍按普通数组输出。
+CONST_RUNTIME_NAME = "GlobalConfig"
+WRAPPED_RUNTIME_TABLES = {"BarrierConfig", "PlatformConfig"}
 
 
 # ----------------------------------------------------------------------
@@ -546,6 +554,47 @@ def generate_const_key_cs(records, namespace):
     return "\n".join(lines)
 
 
+def coerce_const_value(value):
+    """
+    把 ConstConfig 的字符串值转成 JSON 基本类型：bool / int / float / string。
+    - "true"/"false" -> bool；
+    - 纯整数字符串 -> int；
+    - 带小数点或指数的字符串 -> float；
+    - 其余（如 V1.5.0、pf_1）-> string。
+    """
+    text = "" if value is None else str(value).strip()
+    low = text.lower()
+    if low == "true":
+        return True
+    if low == "false":
+        return False
+    if re.fullmatch(r"[-+]?\d+", text):
+        return int(text)
+    if ("." in text or "e" in low) and re.fullmatch(r"[-+]?(\d*\.\d+|\d+\.\d*|\d+)([eE][-+]?\d+)?", text):
+        return float(text)
+    return text
+
+
+def const_records_to_object(records):
+    """ConstConfig 键值表 -> 单个 JSON 对象（键=Key，值按类型转换），对应游戏的 GlobalConfig。"""
+    obj = {}
+    for record in records:
+        key = str(record.get(CONST_KEY_COLUMN, "") or "").strip()
+        if not key:
+            continue
+        obj[key] = coerce_const_value(record.get(CONST_VALUE_COLUMN))
+    return obj
+
+
+def build_runtime_payload(file_stem, records):
+    """按游戏 ConfigLoader 期望的格式生成运行时 JSON 内容与文件名。"""
+    if file_stem == CONST_TABLE:
+        return const_records_to_object(records), CONST_RUNTIME_NAME
+    if file_stem in WRAPPED_RUNTIME_TABLES:
+        return {"items": records}, file_stem
+    return records, file_stem
+
+
 # ----------------------------------------------------------------------
 # 文件输出
 # ----------------------------------------------------------------------
@@ -561,8 +610,10 @@ def write_generated_cs(path, content):
 
 
 def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runtime_json_dir, const_key_path):
-    os.makedirs(json_dir, exist_ok=True)
-    os.makedirs(cs_dir, exist_ok=True)
+    if json_dir:
+        os.makedirs(json_dir, exist_ok=True)
+    if cs_dir:
+        os.makedirs(cs_dir, exist_ok=True)
     if runtime_json_dir:
         os.makedirs(runtime_json_dir, exist_ok=True)
 
@@ -599,27 +650,30 @@ def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runt
             if is_const:
                 validate_const_table(columns, records, excel_path)
 
-            # 先全部生成成功，再统一写盘，避免出现"JSON 写了、C# 没写"的半成品
-            json_text = json.dumps(records, indent=2, ensure_ascii=False)
-            cs_text = generate_cs(file_stem, columns, namespace)
-            const_key_text = generate_const_key_cs(records, namespace) if is_const and const_key_path else None
-
-            json_path = os.path.join(json_dir, f"{file_stem}.json")
-            with open(json_path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(json_text)
-
+            # 运行时副本：游戏 ConfigLoader 读取的 JSON（默认只输出这一个）
             if runtime_json_dir:
-                runtime_path = os.path.join(runtime_json_dir, f"{file_stem}.json")
+                runtime_payload, runtime_name = build_runtime_payload(file_stem, records)
+                runtime_text = json.dumps(runtime_payload, indent=2, ensure_ascii=False)
+                runtime_path = os.path.join(runtime_json_dir, f"{runtime_name}.json")
                 with open(runtime_path, "w", encoding="utf-8", newline="\n") as f:
+                    f.write(runtime_text)
+                print(f"  运行时: {runtime_path}（{len(records)} 行）")
+
+            # 以下为可选产物，默认关闭（对应的目录参数传空字符串即不生成）
+            if json_dir:
+                json_text = json.dumps(records, indent=2, ensure_ascii=False)
+                json_path = os.path.join(json_dir, f"{file_stem}.json")
+                with open(json_path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(json_text)
+                print(f"  原始JSON: {json_path}")
 
-            cs_path = os.path.join(cs_dir, f"{file_stem}Data.cs")
-            write_generated_cs(cs_path, cs_text)
+            if cs_dir:
+                cs_path = os.path.join(cs_dir, f"{file_stem}Data.cs")
+                write_generated_cs(cs_path, generate_cs(file_stem, columns, namespace))
+                print(f"  C#   : {cs_path}")
 
-            print(f"  JSON : {json_path}（{len(records)} 行）")
-            print(f"  C#   : {cs_path}")
-
-            if const_key_text is not None:
+            if is_const and const_key_path:
+                const_key_text = generate_const_key_cs(records, namespace)
                 os.makedirs(os.path.dirname(const_key_path), exist_ok=True)
                 write_generated_cs(const_key_path, const_key_text)
                 print(f"  Key  : {const_key_path}（{len(records)} 个）")
@@ -642,14 +696,14 @@ def main():
 
     parser = argparse.ArgumentParser(description="把 Excel 配置导出为 JSON 和 C# 结构")
     parser.add_argument("--excel-dir", default=os.path.join(base_dir, "Excel"), help="Excel 所在目录")
-    parser.add_argument("--json-dir", default=os.path.join(base_dir, "Assets", "Scripts", "Json"), help="JSON 输出目录")
-    parser.add_argument("--cs-dir", default=os.path.join(base_dir, "Assets", "Scripts", "Config"), help="C# 结构文件输出目录")
+    parser.add_argument("--json-dir", default="", help="原始数组 JSON 输出目录（可选，默认不生成）")
+    parser.add_argument("--cs-dir", default="", help="C# 结构文件输出目录（可选，默认不生成）")
     parser.add_argument("--runtime-json-dir", default=os.path.join(base_dir, "Assets", "Resources", "Config"),
-                        help="JSON 运行时副本目录（必须在 Resources 下，打包后才能读取）；传空字符串则不生成副本")
+                        help="游戏运行时读取的 JSON 目录（必须在 Resources 下）；传空字符串则不生成")
     parser.add_argument("--sheet", default="Sheet1", help="工作表名称")
     parser.add_argument("--namespace", default="EverydayGame.Config", help="生成的 C# 命名空间")
-    parser.add_argument("--const-key-path", default=os.path.join(base_dir, "Assets", "Scripts", "Common", "ConstKey.cs"),
-                        help=f"{CONST_TABLE} 的 Key 常量文件路径；传空字符串则不生成")
+    parser.add_argument("--const-key-path", default="",
+                        help=f"{CONST_TABLE} 的 Key 常量文件路径（可选，默认不生成）")
     args = parser.parse_args()
 
     if not os.path.isdir(args.excel_dir):

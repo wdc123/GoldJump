@@ -1,2 +1,7 @@
 Library/
 Logs/
+Temp/
+Obj/
+__pycache__/
+*.pyc
+Generated/

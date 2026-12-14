@@ -47,9 +47,9 @@ Assets/Resources/
 
 ## 配置
 
-数值全部在 `Assets/Resources/Config/*.json`，改完后重新 Play 即可生效。缺文件或 JSON 损坏时会回退到 `ConfigLoader` 内置默认值。
+数值源头是 `Excel/` 下的三张表：`ConstConfig.xlsx`（键值表，对应 `GlobalConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`GlobalConfig.json` 为单对象，`BarrierConfig/PlatformConfig.json` 为 `{"items":[...]}`），重新 Play 即可生效。缺文件或 JSON 损坏时回退到 `ConfigLoader` 内置默认值。
 
-- `GlobalConfig`：平台池数量、复活次数、金台尺寸/概率、计分、方向权重、跳跃距离与偏移、镜头、模拟广告等。
+- `GlobalConfig`：平台池数量、复活次数、金台尺寸/概率、计分、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`、镜头、模拟广告等。
 - `cameraOrthoSize` / `cameraOffsetX/Y/Z` / `cameraLookUp`：等距相机大小与跟随目标（镜头只跟随棋子，不再朝下一台取景）。
 - `platformBodyHeight` / `platformLayerCount` / `groundY` / `pawnScale`：台子叠层高度、层数、地面高度、棋子大小。
 - `lightEulerX/Y` / `lightIntensity` / `shadowStrength`：主光方向、亮度和阴影强度。
@@ -59,7 +59,7 @@ Assets/Resources/
 - `PlatformConfig`：按 `Weight` 权重抽取；`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名，普通台子按它显示配置图。贴图缺失时回退到 3D 几何体。
 - 金台固定使用 `goldPlatformFixedSize`，保持暖金色 3D 外观 + 点光源呼吸光；`goldPlatformPath` 暂未用于金台外观。
 
-> 工程根目录原有的 `Excel/ConstConfig.xlsx`、`Excel/BarrierConfig.xlsx` 是另一套“接车”玩法的旧表，字段与本策划案不一致，本实现没有读取它们。当前以 `Resources/Config` 下的 JSON 为准。
+> `excel_import.py` 的原始数组 JSON 与生成的 C# / ConstKey 会输出到 `Generated/`（在 `Assets` 外，不参与 Unity 编译，仅供查看）；游戏运行时读取的是 `Assets/Resources/Config/` 下按 `ConfigLoader` 格式生成的 JSON。
 
 ## 广告接入
 

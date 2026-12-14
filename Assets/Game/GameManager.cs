@@ -57,6 +57,7 @@ namespace GoldJump
         bool sureNextJump;
         bool newRecord;
         float hudTimer;
+        Vector3 smoothedFocus;
 
         void Awake()
         {
@@ -68,6 +69,8 @@ namespace GoldJump
 
             Instance = this;
             Application.targetFrameRate = 60;
+
+            LockPortrait();   // ← 新增，放在最前面
 
             Config = ConfigLoader.LoadGlobal();
             barriers = ConfigLoader.LoadBarriers();
@@ -94,6 +97,12 @@ namespace GoldJump
             generator = new PlatformGenerator(Config, barriers, platformConfigs);
 
             StartNewGame(true);
+        }
+
+        static void LockPortrait()
+        {
+            // 直接锁死正向竖屏，倒立也不允许
+            Screen.orientation = ScreenOrientation.Portrait;
         }
 
         void OnDestroy()
@@ -323,15 +332,22 @@ namespace GoldJump
             if (state == GameState.Dead || state == GameState.Result || state == GameState.Paused
                 || state == GameState.Modal)
             {
-                // 死亡/结算/暂停/金台弹窗时冻结镜头，避免弹窗或平台刷新期间画面继续漂移。
                 return;
             }
 
             Vector3 focus = CameraFocus();
-            Vector3 desired = focus + CameraOffset();
             float k = 1f - Mathf.Exp(-Config.cameraFollowLerp * Time.unscaledDeltaTime);
-            cam.transform.position = Vector3.Lerp(cam.transform.position, desired, k);
-            cam.transform.LookAt(focus);
+
+            // 关键：焦点做平滑，位置和朝向都用它
+            smoothedFocus = Vector3.Lerp(smoothedFocus, focus, k);
+
+            cam.transform.position = smoothedFocus + CameraOffset();
+            cam.transform.LookAt(smoothedFocus, Vector3.up);   // 显式 up，避免极端角度 roll 抖动
+
+            if (generator != null)
+            {
+                generator.CullOffscreen(cam);
+            }
         }
 
         Vector3 CameraFocus()
@@ -344,8 +360,9 @@ namespace GoldJump
         void SnapCamera()
         {
             Vector3 focus = CameraFocus();
+            smoothedFocus = focus;
             cam.transform.position = focus + CameraOffset();
-            cam.transform.LookAt(focus);
+            cam.transform.LookAt(focus, Vector3.up);
         }
 
         void BeginCharge()

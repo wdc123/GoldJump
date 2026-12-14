@@ -86,8 +86,8 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 只让“上一个 / 当前 / 下一个”保持可见（开局没有上一个时显示当前和下一个）。
-        /// 其余台子只保留数据，销毁 GameObject，避免画面堆叠和无限局对象累积。
+        /// 让“上一个 / 当前 / 下一个”保持可见（开局没有上一个时显示当前和下一个），
+        /// 窗口外更早的台子等离开屏幕后再由 CullOffscreen 销毁。
         /// </summary>
         void RefreshVisibleWindow()
         {
@@ -103,20 +103,55 @@ namespace GoldJump
                 }
             }
 
-            for (int i = 0; i < active.Count; i++)
+            // 这里只负责把窗口内的台子显示出来，不再立即销毁窗口外的台子。
+            // 窗口外的台子交给 CullOffscreen 在它真正离开屏幕之后再销毁，避免在玩家看得见的地方凭空消失。
+        }
+
+        /// <summary>
+        /// 销毁已经离开屏幕、且在“上一个 / 当前 / 下一个”窗口之外的台子。
+        /// 由 GameManager 在相机更新后每帧调用，保证台子不会在画面里被突兀删除。
+        /// </summary>
+        public void CullOffscreen(Camera camera)
+        {
+            if (camera == null)
             {
-                if (i >= from && i <= to)
+                return;
+            }
+
+            int keepFrom = Mathf.Max(0, currentActiveIndex - VisibleNeighborCount);
+            for (int i = 0; i < keepFrom && i < active.Count; i++)
+            {
+                PlatformData data = active[i];
+                if (data == null || data.View == null)
                 {
                     continue;
                 }
 
-                PlatformData data = active[i];
-                if (data != null && data.View != null)
+                if (IsOffscreen(camera, data))
                 {
                     Object.Destroy(data.View);
                     data.View = null;
                 }
             }
+        }
+
+        static bool IsOffscreen(Camera camera, PlatformData data)
+        {
+            Vector3 viewport = camera.WorldToViewportPoint(IsoWorld.ToWorld(data.Center));
+            if (viewport.z <= 0f)
+            {
+                return true;
+            }
+
+            // 按台子尺寸换算成视口边距，再留一点额外余量，确保整块台子完全离开屏幕才销毁。
+            float ortho = Mathf.Max(0.01f, camera.orthographicSize);
+            float aspect = Mathf.Max(0.01f, camera.aspect);
+            float padY = data.HalfSizeWorld / ortho;
+            float padX = data.HalfSizeWorld / (ortho * aspect);
+            const float basePad = 0.12f;
+
+            return viewport.x < -(basePad + padX) || viewport.x > 1f + basePad + padX
+                || viewport.y < -(basePad + padY) || viewport.y > 1f + basePad + padY;
         }
 
         /// <summary>从池头取出一个平台数据加入可视序列；是否真正显示由 RefreshVisibleWindow 决定。</summary>
@@ -207,7 +242,7 @@ namespace GoldJump
                 size = ConfigLoader.ComputePlatformSize(config, barriers, barrier, baseSize, step);
             }
 
-            Vector2 center = GeneratePosition(previous, size);
+            Vector2 center = GeneratePosition(previous, size, type);
             return new PlatformData
             {
                 Index = step,
@@ -220,10 +255,28 @@ namespace GoldJump
             };
         }
 
-        Vector2 GeneratePosition(PlatformData previous, float newSizePx)
+        Vector2 GeneratePosition(PlatformData previous, float newSizePx, PlatformType newType)
         {
             Vector2 previousCenter = previous.Center;
+
+            // 两个台子边缘之间的最小间隙由 platformMinDistance（世界单位）控制。
+            // 换成中心距离 = 两台外接半径之和 + 最小边缘间隙，保证台子不重叠且边缘至少间隔该值。
+            float radiusPrevious = PlatformShape.BoundingRadius(previous.Type, previous.HalfSizeWorld);
+            float newHalfWorld = newSizePx * 0.5f / ConfigLoader.PixelsPerUnit;
+            float radiusNew = PlatformShape.BoundingRadius(newType, newHalfWorld);
+            float minCenterDistance = radiusPrevious + radiusNew + config.platformMinDistance;
+
+            float minWorld = config.jumpDistanceMin / ConfigLoader.PixelsPerUnit;
+            float maxWorld = config.jumpDistanceMax / ConfigLoader.PixelsPerUnit;
+            if (maxWorld < minWorld)
+            {
+                maxWorld = minWorld;
+            }
+
             float rightWeight = ConfigLoader.GetDirectionRightWeight(config);
+            float horizontal = config.horizontalOffsetRange / ConfigLoader.PixelsPerUnit;
+            float vertical = config.verticalOffsetRange / ConfigLoader.PixelsPerUnit;
+
             Vector2 candidate = previousCenter;
             Vector2 fallback = previousCenter;
 
@@ -231,23 +284,24 @@ namespace GoldJump
             for (int attempt = 0; attempt < 18; attempt++)
             {
                 bool goRight = Random.value < rightWeight;
-                float distancePx = Random.Range(config.jumpDistanceMin, config.jumpDistanceMax);
+                // 距离在 [最小, 最大] 之间随机，但不小于上面算出的不重叠 / 最小距离。
+                float distance = Mathf.Max(Random.Range(minWorld, maxWorld), minCenterDistance);
                 Vector2 offset;
 
                 if (goRight)
                 {
-                    float dy = Random.Range(-config.verticalOffsetRange, config.verticalOffsetRange);
-                    float dx = Mathf.Sqrt(Mathf.Max(1f, distancePx * distancePx - dy * dy));
+                    float dy = Random.Range(-vertical, vertical);
+                    float dx = Mathf.Sqrt(Mathf.Max(0f, distance * distance - dy * dy));
                     offset = new Vector2(dx, dy);
                 }
                 else
                 {
-                    float dx = Random.Range(-config.horizontalOffsetRange, config.horizontalOffsetRange);
-                    float dy = Mathf.Sqrt(Mathf.Max(1f, distancePx * distancePx - dx * dx));
+                    float dx = Random.Range(-horizontal, horizontal);
+                    float dy = Mathf.Sqrt(Mathf.Max(0f, distance * distance - dx * dx));
                     offset = new Vector2(dx, dy);
                 }
 
-                candidate = previousCenter + offset / ConfigLoader.PixelsPerUnit;
+                candidate = previousCenter + offset;
                 fallback = candidate;
 
                 if (!Overlaps(candidate, newSizePx))

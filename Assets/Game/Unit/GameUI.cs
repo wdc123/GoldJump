@@ -133,30 +133,7 @@ namespace GoldJump
             UiFactory.SetAnchor(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 152f), new Vector2(900f, 46f));
 
-            BuildTopPill(hud);
             BuildShareButton(hud);
-        }
-
-        void BuildTopPill(RectTransform hud)
-        {
-            RectTransform pill = UiFactory.CreateRect("TopPill", hud);
-            UiFactory.SetAnchor(pill, new Vector2(1f, 1f), new Vector2(1f, 1f),
-                new Vector2(-38f, -70f), new Vector2(246f, 86f));
-            var bg = pill.gameObject.AddComponent<Image>();
-            bg.sprite = UiFactory.RoundedSprite;
-            bg.type = Image.Type.Sliced;
-            bg.color = PillColor;
-            bg.raycastTarget = true;
-
-            Button pause = UiFactory.CreateButton(pill, "Pause", "Ⅱ", new Vector2(110f, 70f),
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(8f, 0f),
-                new Color(1f, 1f, 1f, 0.001f), () => game.OnPauseClicked(), 30);
-            SetButtonText(pause, "Ⅱ", 30, Color.white);
-
-            Button info = UiFactory.CreateButton(pill, "Info", "···", new Vector2(110f, 70f),
-                new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-8f, 0f),
-                new Color(1f, 1f, 1f, 0.001f), () => Toast("长按蓄力，松手跳到下一块台子"), 30);
-            SetButtonText(info, "···", 30, Color.white);
         }
 
         void BuildShareButton(RectTransform hud)

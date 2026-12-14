@@ -47,6 +47,8 @@ namespace GoldJump
         public float jumpDistanceMax = 220f;
         public float horizontalOffsetRange = 40f;
         public float verticalOffsetRange = 40f;
+        // 相邻台子边缘之间的最小间隙（世界单位）。中心距离 = 两台外接半径之和 + 该值，保证台子不重叠且边缘至少间隔该值。
+        public float platformMinDistance = 1f;
 
         [Header("分段默认值（未匹配 BarrierConfig 时使用）")]
         public float defaultScaleReduceValue = 0.02f;
@@ -68,7 +70,7 @@ namespace GoldJump
         public float centerRadiusRatio = 0.34f;
 
         [Header("镜头（等距 3D）")]
-        public float cameraOrthoSize = 5f;
+        public float cameraOrthoSize = 3.5f;
         public float cameraFollowLerp = 5f;
         public float cameraLookAhead = 0.9f;
         public float cameraLookUp = 0.2f;
@@ -312,6 +314,7 @@ namespace GoldJump
             if (c.jumpDistanceMax <= c.jumpDistanceMin) c.jumpDistanceMax = c.jumpDistanceMin + 140f;
             if (c.horizontalOffsetRange < 0f) c.horizontalOffsetRange = 0f;
             if (c.verticalOffsetRange < 0f) c.verticalOffsetRange = 0f;
+            if (c.platformMinDistance < 0f) c.platformMinDistance = 0f;
             if (c.defaultScaleReduceValue < 0f) c.defaultScaleReduceValue = 0f;
             if (c.defaultGoldProbability < 0f || c.defaultGoldProbability > 1f) c.defaultGoldProbability = 0.1f;
             if (c.stepDoubleCount < 1) c.stepDoubleCount = 5;

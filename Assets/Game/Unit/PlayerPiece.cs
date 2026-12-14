@@ -7,6 +7,7 @@ namespace GoldJump
     public class PlayerPiece : MonoBehaviour
     {
         Transform visual;
+        Transform spin;
         Vector2 logicalPosition;
         float baseScale = 1.2f;
         bool visible = true;
@@ -32,17 +33,24 @@ namespace GoldJump
             visual.SetParent(transform, false);
             visual.localScale = Vector3.one * baseScale;
 
+            // 翻滚枢轴：放在棋子中心附近，跳跃时绕中心做前滚翻，而不是绕底座甩动。
+            const float pivotY = 0.28f;
+            spin = new GameObject("Spin").transform;
+            spin.SetParent(visual, false);
+            spin.localPosition = new Vector3(0f, pivotY, 0f);
+            Vector3 down = new Vector3(0f, -pivotY, 0f);
+
             // 底座
-            IsoMesh.Cylinder(visual, "Base", new Vector3(0f, 0.06f, 0f), 0.34f, 0.06f, IsoMaterials.Pawn);
+            IsoMesh.Cylinder(spin, "Base", new Vector3(0f, 0.06f, 0f) + down, 0.34f, 0.06f, IsoMaterials.Pawn);
             // 身体：下粗上细的截锥
-            IsoMesh.TaperedCylinder(visual, "Body", new Vector3(0f, 0.05f, 0f),
+            IsoMesh.TaperedCylinder(spin, "Body", new Vector3(0f, 0.05f, 0f) + down,
                 0.165f, 0.095f, 0.30f, IsoMaterials.Pawn);
             // 脖子/领口
-            IsoMesh.Cylinder(visual, "Collar", new Vector3(0f, 0.41f, 0f), 0.22f, 0.055f, IsoMaterials.Pawn);
+            IsoMesh.Cylinder(spin, "Collar", new Vector3(0f, 0.41f, 0f) + down, 0.22f, 0.055f, IsoMaterials.Pawn);
             // 头
-            IsoMesh.Sphere(visual, "Head", new Vector3(0f, 0.50f, 0f), 0.25f, IsoMaterials.Pawn);
+            IsoMesh.Sphere(spin, "Head", new Vector3(0f, 0.50f, 0f) + down, 0.25f, IsoMaterials.Pawn);
             // 头部高光，让深色棋子不至于成一团
-            IsoMesh.Sphere(visual, "Highlight", new Vector3(-0.035f, 0.545f, -0.055f), 0.075f, IsoMaterials.PawnHighlight);
+            IsoMesh.Sphere(spin, "Highlight", new Vector3(-0.035f, 0.545f, -0.055f) + down, 0.075f, IsoMaterials.PawnHighlight);
         }
 
         public void ResetTo(Vector2 position)
@@ -54,6 +62,10 @@ namespace GoldJump
             visual.localPosition = Vector3.zero;
             visual.localRotation = Quaternion.identity;
             visual.localScale = Vector3.one * baseScale;
+            if (spin != null)
+            {
+                spin.localRotation = Quaternion.identity;
+            }
         }
 
         public void Hide()
@@ -94,6 +106,8 @@ namespace GoldJump
             worldDirection = worldDirection.sqrMagnitude > 0.0001f ? worldDirection.normalized : Vector3.forward;
             Vector3 tiltAxis = Vector3.Cross(Vector3.up, worldDirection);
 
+            // 空中做一次完整前滚翻（绕与前进方向垂直的水平轴转 360°）。
+            const float spinDegrees = 360f;
             float elapsed = 0f;
             while (elapsed < duration)
             {
@@ -104,14 +118,15 @@ namespace GoldJump
                 Vector3 world = IsoWorld.ToWorld(logicalPosition) + Vector3.up * height;
                 transform.position = world;
 
-                float tilt = Mathf.Sin(t * Mathf.PI) * 10f;
-                visual.localRotation = Quaternion.AngleAxis(tilt, tiltAxis);
+                // 用平滑曲线控制翻滚，起跳和落地附近转得更缓，空中转得最快。
+                float eased = Mathf.SmoothStep(0f, 1f, t);
+                spin.localRotation = Quaternion.AngleAxis(spinDegrees * eased, tiltAxis);
                 yield return null;
             }
 
             logicalPosition = end;
             transform.position = IsoWorld.ToWorld(end);
-            visual.localRotation = Quaternion.identity;
+            spin.localRotation = Quaternion.identity;
         }
 
         public IEnumerator AnimateFall(float killY, float gravity)

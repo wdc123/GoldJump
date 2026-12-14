@@ -1,4 +1,4 @@
-﻿{
+{
   "gameVersion": "V1.5.0",
   "batchGenCount": 10,
   "initShowCount": 2,
@@ -17,6 +17,7 @@
   "jumpDistanceMax": 220,
   "horizontalOffsetRange": 40,
   "verticalOffsetRange": 40,
+  "platformMinDistance": 1.0,
   "defaultScaleReduceValue": 0.02,
   "defaultGoldProbability": 0.1,
   "stepDoubleCount": 5,
@@ -30,7 +31,7 @@
   "jumpArcHeight": 1.1,
   "fallGravity": 28,
   "centerRadiusRatio": 0.34,
-  "cameraOrthoSize": 5,
+  "cameraOrthoSize": 4,
   "cameraFollowLerp": 5,
   "cameraLookAhead": 0.9,
   "cameraLookUp": 0.2,
@@ -50,4 +51,3 @@
   "adSimulateSeconds": 1.6,
   "adSimulateFail": false
 }
-
