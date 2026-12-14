@@ -5,3 +5,4 @@ Obj/
 __pycache__/
 *.pyc
 Generated/
+.vs/
