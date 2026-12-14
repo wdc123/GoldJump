@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "Id": 1,
+      "startStep": 0,
+      "endStep": 9,
+      "scaleReduceValue": 0.01,
+      "goldProbability": 0.08
+    },
+    {
+      "Id": 2,
+      "startStep": 10,
+      "endStep": 24,
+      "scaleReduceValue": 0.02,
+      "goldProbability": 0.12
+    },
+    {
+      "Id": 3,
+      "startStep": 25,
+      "endStep": 999999,
+      "scaleReduceValue": 0.03,
+      "goldProbability": 0.18
+    }
+  ]
+}

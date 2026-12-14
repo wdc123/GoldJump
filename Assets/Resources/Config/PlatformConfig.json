@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "Id": 1,
+      "PhotoPath": "pf_1",
+      "Typ": 1,
+      "BaseSize": 140,
+      "Weight": 20
+    },
+    {
+      "Id": 2,
+      "PhotoPath": "pf_2",
+      "Typ": 2,
+      "BaseSize": 140,
+      "Weight": 20
+    },
+    {
+      "Id": 3,
+      "PhotoPath": "pf_3",
+      "Typ": 3,
+      "BaseSize": 140,
+      "Weight": 20
+    }
+  ]
+}
