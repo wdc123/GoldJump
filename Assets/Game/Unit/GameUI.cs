@@ -9,12 +9,13 @@ namespace GoldJump
     /// <summary>参考 demo.jpg 的浅色极简 UI：左上分数、右上胶囊按钮、左下分享，白色悬浮面板。</summary>
     public class GameUI : MonoBehaviour
     {
-        class GoldCard
+        class ItemSlotView
         {
             public GameObject Root;
-            public Text Title;
-            public Text Description;
             public Button Button;
+            public Image Background;
+            public Text Title;
+            public Text Subtitle;
         }
 
         static readonly Color Ink = new Color(0.16f, 0.16f, 0.19f, 1f);
@@ -41,9 +42,7 @@ namespace GoldJump
         GameObject chargeRoot;
         Image chargeFill;
 
-        GameObject goldPanel;
-        readonly List<GoldCard> goldCards = new List<GoldCard>();
-        Button goldCloseButton;
+        readonly List<ItemSlotView> itemSlots = new List<ItemSlotView>();
 
         GameObject deathPanel;
         Text deathScoreText;
@@ -54,6 +53,7 @@ namespace GoldJump
         Button endButton;
 
         GameObject resultPanel;
+        Text resultTitleText;
         Text resultScoreText;
         Text resultBestText;
         GameObject newRecordRoot;
@@ -92,8 +92,8 @@ namespace GoldJump
             root = canvas.GetComponent<RectTransform>();
 
             BuildHud();
+            BuildItemBar();
             BuildChargeBar();
-            BuildGoldPanel();
             BuildDeathPanel();
             BuildResultPanel();
             BuildPausePanel();
@@ -131,9 +131,85 @@ namespace GoldJump
 
             hintText = UiFactory.Label(hud, "Hint", "长按蓄力 · 松手跳跃", 24, Faint, TextAnchor.MiddleCenter);
             UiFactory.SetAnchor(hintText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 152f), new Vector2(900f, 46f));
+                new Vector2(0f, 256f), new Vector2(900f, 46f));
 
             BuildShareButton(hud);
+        }
+
+        /// <summary>界面下方三个道具框，用来存放当局获得的道具。</summary>
+        void BuildItemBar()
+        {
+            int slotCount = Mathf.Clamp(
+                game != null && game.Config != null ? game.Config.itemSlotCount : ItemInventory.DefaultSlotCount,
+                1, 6);
+            const float slotHeight = 136f;
+            const float gap = 12f;
+            const float maxTotalWidth = 1000f;
+            float slotWidth = Mathf.Min(196f, (maxTotalWidth - (slotCount - 1) * gap) / slotCount);
+            float spacing = slotWidth + gap;
+            float startX = -(slotCount - 1) * spacing * 0.5f;
+
+            for (int i = 0; i < slotCount; i++)
+            {
+                int slotIndex = i;
+                Image image = UiFactory.Panel(hudRoot, "ItemSlot" + i, new Vector2(slotWidth, slotHeight),
+                    new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                    new Vector2(startX + i * spacing, 42f), SoftColor, true);
+
+                var button = image.gameObject.AddComponent<Button>();
+                button.targetGraphic = image;
+                button.transition = Selectable.Transition.ColorTint;
+                var colors = button.colors;
+                colors.normalColor = Color.white;
+                colors.highlightedColor = new Color(0.95f, 0.95f, 0.96f, 1f);
+                colors.pressedColor = new Color(0.85f, 0.85f, 0.88f, 1f);
+                colors.disabledColor = new Color(0.82f, 0.82f, 0.85f, 0.75f);
+                colors.fadeDuration = 0.08f;
+                button.colors = colors;
+                button.onClick.AddListener(() => OnItemSlotClicked(slotIndex));
+
+                Text title = UiFactory.Label(image.transform, "Title", "空", 28, Ink, TextAnchor.MiddleCenter);
+                UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -18f), new Vector2(slotWidth - 12f, 42f));
+
+                Text subtitle = UiFactory.Label(image.transform, "Subtitle", string.Empty, 18, Muted, TextAnchor.UpperCenter);
+                UiFactory.SetAnchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -64f), new Vector2(slotWidth - 16f, 64f));
+
+                itemSlots.Add(new ItemSlotView
+                {
+                    Root = image.gameObject,
+                    Button = button,
+                    Background = image,
+                    Title = title,
+                    Subtitle = subtitle,
+                });
+            }
+        }
+
+        void OnItemSlotClicked(int index)
+        {
+            if (game != null)
+            {
+                game.OnItemSlotClicked(index);
+            }
+        }
+
+        public void SetItemSlots(List<ItemSlotDisplay> slots)
+        {
+            for (int i = 0; i < itemSlots.Count; i++)
+            {
+                ItemSlotView view = itemSlots[i];
+                ItemSlotDisplay data = slots != null && i < slots.Count ? slots[i] : null;
+                bool empty = data == null || data.Empty;
+                view.Title.text = empty ? "空" : (data.Title ?? string.Empty);
+                view.Subtitle.text = empty ? string.Empty : (data.Subtitle ?? string.Empty);
+                view.Title.color = empty ? Faint : Ink;
+                view.Subtitle.color = empty ? Faint : Muted;
+                view.Background.color = empty ? new Color(0.945f, 0.945f, 0.952f, 0.55f) : SoftColor;
+                // 空道具格不可点击；复活道具需要在坠落时使用，点击只给出提示。
+                view.Button.interactable = !empty;
+            }
         }
 
         void BuildShareButton(RectTransform hud)
@@ -150,7 +226,7 @@ namespace GoldJump
         {
             RectTransform chargeRect = UiFactory.CreateRect("ChargeBar", root);
             UiFactory.SetAnchor(chargeRect, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 104f), new Vector2(540f, 10f));
+                new Vector2(0f, 204f), new Vector2(540f, 10f));
             chargeRoot = chargeRect.gameObject;
 
             Image bg = chargeRect.gameObject.AddComponent<Image>();
@@ -173,60 +249,6 @@ namespace GoldJump
         }
 
         // ------------------------------------------------------------ panels
-
-        void BuildGoldPanel()
-        {
-            goldPanel = CreateModal("GoldPanel", new Color(0.08f, 0.08f, 0.1f, 0.32f),
-                new Vector2(880f, 1120f), out RectTransform panel);
-
-            Text title = UiFactory.Label(panel, "Title", "金色台子", 58, Ink, TextAnchor.MiddleCenter);
-            UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -64f), new Vector2(700f, 90f));
-
-            Text subtitle = UiFactory.Label(panel, "Subtitle", "选择一项增益 · 观看完整广告后生效", 26, Muted);
-            UiFactory.SetAnchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -142f), new Vector2(760f, 44f));
-
-            for (int i = 0; i < 3; i++)
-            {
-                goldCards.Add(CreateGoldCard(panel, i));
-            }
-
-            goldCloseButton = MakeButton(panel, "Close", "放弃增益", new Vector2(360f, 78f),
-                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f),
-                new Color(1f, 1f, 1f, 0.001f), Muted, 26, null);
-        }
-
-        GoldCard CreateGoldCard(RectTransform parent, int index)
-        {
-            Image image = UiFactory.Panel(parent, "Card" + index, new Vector2(760f, 182f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -198f - index * 198f), SoftColor, true);
-
-            var button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            var colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(0.96f, 0.96f, 0.97f, 1f);
-            colors.pressedColor = new Color(0.88f, 0.88f, 0.9f, 1f);
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-
-            Image accent = UiFactory.Panel(image.transform, "Accent", new Vector2(7f, 118f),
-                new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(26f, 0f), Gold, false);
-            accent.raycastTarget = false;
-
-            Text title = UiFactory.Label(image.transform, "CardTitle", "增益", 36, Ink, TextAnchor.MiddleLeft);
-            UiFactory.SetAnchor(title.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(60f, -28f), new Vector2(640f, 50f));
-
-            Text desc = UiFactory.Label(image.transform, "CardDesc", string.Empty, 23, Muted, TextAnchor.UpperLeft);
-            UiFactory.SetAnchor(desc.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(60f, -84f), new Vector2(650f, 74f));
-
-            return new GoldCard { Root = image.gameObject, Title = title, Description = desc, Button = button };
-        }
 
         void BuildDeathPanel()
         {
@@ -269,8 +291,8 @@ namespace GoldJump
             resultPanel = CreateModal("ResultPanel", new Color(0.08f, 0.08f, 0.1f, 0.32f),
                 new Vector2(800f, 860f), out RectTransform panel);
 
-            Text title = UiFactory.Label(panel, "Title", "本局结算", 48, Muted, TextAnchor.MiddleCenter);
-            UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+            resultTitleText = UiFactory.Label(panel, "Title", "本局结算", 48, Muted, TextAnchor.MiddleCenter);
+            UiFactory.SetAnchor(resultTitleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -64f), new Vector2(600f, 76f));
 
             Text label = UiFactory.Label(panel, "ScoreLabel", "本局得分", 24, Faint);
@@ -408,7 +430,7 @@ namespace GoldJump
 
             RectTransform pill = UiFactory.CreateRect("ToastPill", toastRoot.transform);
             UiFactory.SetAnchor(pill, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 240f), new Vector2(640f, 76f));
+                new Vector2(0f, 340f), new Vector2(640f, 76f));
             var bg = pill.gameObject.AddComponent<Image>();
             bg.sprite = UiFactory.RoundedSprite;
             bg.type = Image.Type.Sliced;
@@ -566,58 +588,21 @@ namespace GoldJump
             }
         }
 
-        public void ShowGoldPanel(List<BuffOption> options, Action<BuffType> onPick, Action onClose)
-        {
-            for (int i = 0; i < goldCards.Count; i++)
-            {
-                GoldCard card = goldCards[i];
-                bool show = options != null && i < options.Count;
-                card.Root.SetActive(show);
-                if (!show)
-                {
-                    continue;
-                }
-
-                BuffOption option = options[i];
-                card.Title.text = option.Title;
-                card.Description.text = option.Description;
-                card.Button.onClick.RemoveAllListeners();
-                BuffType type = option.Type;
-                card.Button.onClick.AddListener(() => onPick(type));
-            }
-
-            goldCloseButton.onClick.RemoveAllListeners();
-            if (onClose != null)
-            {
-                goldCloseButton.onClick.AddListener(() => onClose());
-            }
-
-            goldPanel.SetActive(true);
-            SetChargeVisible(false);
-        }
-
-        public void HideGoldPanel()
-        {
-            if (goldPanel != null)
-            {
-                goldPanel.SetActive(false);
-            }
-        }
-
-        public void ShowDeath(int score, int revivesLeft, bool reviveReady, Action onRevive, Action onEnd)
+        public void ShowDeath(int score, int reviveItemCount, bool reviveAdReady, Action onRevive, Action onEnd)
         {
             deathScoreText.text = score.ToString();
-            deathInfoText.text = "剩余复活次数 " + revivesLeft;
+            deathInfoText.text = "复活道具 ×" + reviveItemCount;
 
-            bool canRevive = revivesLeft > 0;
+            bool canRevive = reviveItemCount > 0;
             reviveButton.gameObject.SetActive(canRevive);
-            reviveButton.interactable = reviveReady;
+            reviveButton.interactable = canRevive && reviveAdReady;
 
             if (canRevive)
             {
-                reviveLabel.text = reviveReady
-                    ? "观看广告复活（剩 " + revivesLeft + " 次）"
-                    : "广告未就绪（剩 " + revivesLeft + " 次）";
+                reviveLabel.text = reviveAdReady
+                    ? "看广告使用复活道具（剩 " + reviveItemCount + " 个）"
+                    : "广告未就绪（剩 " + reviveItemCount + " 个）";
+                deathNoteText.text = "观看完整广告后消耗复活道具，回到上一个成功平台";
                 deathNoteText.gameObject.SetActive(true);
             }
             else
@@ -653,8 +638,14 @@ namespace GoldJump
             }
         }
 
-        public void ShowResult(int score, int best, bool newRecord, Action onRestart)
+        public void ShowResult(int score, int best, bool newRecord, Action onRestart, bool stageCleared = false)
         {
+            if (resultTitleText != null)
+            {
+                resultTitleText.text = stageCleared ? "恭喜通关！" : "本局结算";
+                resultTitleText.color = stageCleared ? Gold : Muted;
+            }
+
             resultScoreText.text = score.ToString();
             resultBestText.text = "历史最高 " + best;
             newRecordRoot.SetActive(newRecord);
@@ -765,7 +756,6 @@ namespace GoldJump
         public void HideAllModals()
         {
             HideStart();
-            HideGoldPanel();
             HideDeath();
             HideResult();
             HidePause();

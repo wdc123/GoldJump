@@ -3,61 +3,192 @@ using UnityEngine;
 
 namespace GoldJump
 {
+    /// <summary>BuffConfig.Type 对应的效果类型。</summary>
     public enum BuffType
     {
-        StepDouble = 0,
-        TimeDouble = 1,
-        SureNextJump = 2,
+        Revive = 1,
+        SureJump = 2,
+        TimeDouble = 3,
+        StepDouble = 4,
     }
 
-    public class BuffOption
+    /// <summary>单个道具格在 UI 上的显示数据。</summary>
+    public class ItemSlotDisplay
     {
-        public BuffType Type;
         public string Title;
-        public string Description;
+        public string Subtitle;
+        public bool Empty;
+        public bool Dimmed;
     }
 
-    public static class BuffCatalog
+    /// <summary>
+    /// 单局道具栏：固定 3 个道具格，存放本局获得的道具（ItemConfig）。
+    /// 道具栏数据为单局临时数据，不持久化。
+    /// </summary>
+    public class ItemInventory
     {
-        /// <summary>金色台子弹窗里的可选项。sureNextJumpEnable 关闭时不显示“下一步必定成功”。</summary>
-        public static List<BuffOption> BuildOptions(GlobalConfig config)
+        public const int DefaultSlotCount = 3;
+
+        readonly ItemConfig[] slots;
+
+        public int SlotCount
         {
-            var options = new List<BuffOption>
-            {
-                new BuffOption
-                {
-                    Type = BuffType.StepDouble,
-                    Title = "步数积分翻倍",
-                    Description = "后续 " + config.stepDoubleCount + " 次有效跳跃得分翻倍（可叠加）",
-                },
-                new BuffOption
-                {
-                    Type = BuffType.TimeDouble,
-                    Title = "限时积分翻倍",
-                    Description = config.timeDoubleSec.ToString("0.#") + " 秒内得分翻倍（可叠加）",
-                },
-            };
+            get { return slots.Length; }
+        }
 
-            if (config.sureNextJumpEnable)
+        public ItemInventory() : this(DefaultSlotCount)
+        {
+        }
+
+        public ItemInventory(int slotCount)
+        {
+            slots = new ItemConfig[Mathf.Clamp(slotCount, 1, 6)];
+        }
+
+        public ItemConfig Get(int index)
+        {
+            if (index < 0 || index >= slots.Length)
             {
-                options.Add(new BuffOption
-                {
-                    Type = BuffType.SureNextJump,
-                    Title = "下一步必定成功",
-                    Description = "下一次跳跃强制落地，不会坠落（仅生效一次）",
-                });
+                return null;
             }
 
-            // 洗牌
-            for (int i = options.Count - 1; i > 0; i--)
+            return slots[index];
+        }
+
+        public int EmptySlotCount
+        {
+            get
             {
-                int j = Random.Range(0, i + 1);
-                BuffOption tmp = options[i];
-                options[i] = options[j];
-                options[j] = tmp;
+                int count = 0;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    if (slots[i] == null)
+                    {
+                        count++;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+        public bool HasItem(int itemId)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] != null && slots[i].Id == itemId)
+                {
+                    return true;
+                }
             }
 
-            return options;
+            return false;
+        }
+
+        public bool HasBuff(int buffId)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] != null && slots[i].BuffId == buffId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>把道具放入第一个空位，返回所在格子下标；没有空位返回 -1。</summary>
+        public int Add(ItemConfig item)
+        {
+            if (item == null)
+            {
+                return -1;
+            }
+
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i] == null)
+                {
+                    slots[i] = item;
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        /// <summary>把道具放入指定格子（用于开局赠送复活道具到第一格）。</summary>
+        public bool SetSlot(int index, ItemConfig item)
+        {
+            if (index < 0 || index >= slots.Length)
+            {
+                return false;
+            }
+
+            slots[index] = item;
+            return true;
+        }
+
+        public ItemConfig RemoveAt(int index)
+        {
+            if (index < 0 || index >= slots.Length)
+            {
+                return null;
+            }
+
+            ItemConfig item = slots[index];
+            slots[index] = null;
+            return item;
+        }
+
+        public int FindSlotByBuffType(BuffType type, List<BuffConfig> buffConfigs)
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                ItemConfig item = slots[i];
+                if (item == null)
+                {
+                    continue;
+                }
+
+                BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, item.BuffId);
+                if (buff != null && buff.Type == (int)type)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        public int CountByBuffType(BuffType type, List<BuffConfig> buffConfigs)
+        {
+            int count = 0;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                ItemConfig item = slots[i];
+                if (item == null)
+                {
+                    continue;
+                }
+
+                BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, item.BuffId);
+                if (buff != null && buff.Type == (int)type)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                slots[i] = null;
+            }
         }
     }
 }

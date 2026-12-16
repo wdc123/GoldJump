@@ -8,21 +8,40 @@ namespace GoldJump
         public int Index;
         public int Step;
         public Vector2 Center;
-        public float SizePx;
+        /// <summary>外半径（设计像素）：平台中心到最远点的距离，控制台面面积。</summary>
+        public float OuterRadiusPx;
+        /// <summary>内半径（设计像素）：平台中心判定圆半径。</summary>
+        public float InnerRadiusPx;
         public PlatformType Type;
         public string PhotoPath;
         public bool IsGold;
         public bool GoldRewardConsumed;
         public GameObject View;
 
+        /// <summary>台子外直径（设计像素），用于贴图显示尺寸换算。</summary>
+        public float SizePx
+        {
+            get { return OuterRadiusPx * 2f; }
+        }
+
         public float SizeWorld
         {
             get { return SizePx / ConfigLoader.PixelsPerUnit; }
         }
 
+        public float OuterRadiusWorld
+        {
+            get { return OuterRadiusPx / ConfigLoader.PixelsPerUnit; }
+        }
+
+        public float InnerRadiusWorld
+        {
+            get { return InnerRadiusPx / ConfigLoader.PixelsPerUnit; }
+        }
+
         public float HalfSizeWorld
         {
-            get { return SizeWorld * 0.5f; }
+            get { return OuterRadiusWorld; }
         }
 
         public void Reveal(Transform root, GlobalConfig config)
@@ -43,13 +62,14 @@ namespace GoldJump
     }
 
     /// <summary>
-    /// 台子外观：普通台子使用 PlatformConfig.PhotoPath 配置的贴图，金台使用 3D 叠层 + 呼吸光。
-    /// 同时负责出现动画。
+    /// 台子外观：统一使用配置的资源贴图展示（普通台子取 PlatformConfig.PhotoPath，金色台子取 goldPlatformPath），
+    /// 不再使用 3D 叠层；金色台子额外保留金色点光源呼吸光。同时负责出现动画。
     /// </summary>
     public class PlatformView : MonoBehaviour
     {
-        const float TopPlateHeight = 0.028f;
-        const float BodyTopOffset = -0.02f;
+        // 正交相机下沿相机前向（远离相机方向）平移不会改变屏幕位置，但能让平台贴图整体位于棋子后方，
+        // 避免平台贴图平面从棋子模型中间切过造成棋子“穿透/被台面盖住”的观感。
+        const float PlatformDepthOffset = 0.6f;
 
         float popTime = 0.18f;
         float elapsed;
@@ -66,11 +86,21 @@ namespace GoldJump
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
 
-            // 普通台子优先使用配置里的贴图；贴图缺失时才回退到程序化 3D 台子。
-            // 金台保持金色 3D 外观，避免普通贴图被染成不自然的颜色。
-            if (gold || !BuildSprite(data))
+            // 所有台子（含金色台子）都直接展示配置的资源图；资源缺失时才用程序化圆形贴图兜底。
+            if (!BuildSprite(data))
             {
-                BuildBlock(data, config);
+                BuildFallbackSprite(data);
+            }
+
+            if (gold)
+            {
+                AddGoldLight();
+            }
+
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                visual.position = transform.position + cam.transform.forward * PlatformDepthOffset;
             }
 
             visual.localScale = new Vector3(0.82f, 0.88f, 0.82f);
@@ -84,6 +114,25 @@ namespace GoldJump
                 return false;
             }
 
+            float widthRatio = Mathf.Max(0.01f, SpriteFactory.GetPlatformSpriteWidthRatio(data.PhotoPath, data.Type));
+            float desiredWidth = data.SizeWorld / widthRatio;
+            CreateSpriteObject(sprite, desiredWidth);
+            return true;
+        }
+
+        void BuildFallbackSprite(PlatformData data)
+        {
+            Sprite sprite = gold ? SpriteFactory.GoldPlatform : SpriteFactory.Circle;
+            if (sprite == null)
+            {
+                return;
+            }
+
+            CreateSpriteObject(sprite, data.SizeWorld);
+        }
+
+        void CreateSpriteObject(Sprite sprite, float desiredWidth)
+        {
             var go = new GameObject("Sprite");
             go.transform.SetParent(visual, false);
 
@@ -91,8 +140,6 @@ namespace GoldJump
             renderer.sprite = sprite;
             renderer.color = Color.white;
 
-            float widthRatio = Mathf.Max(0.01f, SpriteFactory.GetPlatformSpriteWidthRatio(data.PhotoPath, data.Type));
-            float desiredWidth = data.SizeWorld / widthRatio;
             float spriteWidth = sprite.bounds.size.x;
             float scale = spriteWidth > 0.0001f ? desiredWidth / spriteWidth : 1f;
             go.transform.localScale = new Vector3(scale, scale, 1f);
@@ -103,71 +150,20 @@ namespace GoldJump
             {
                 visual.rotation = cam.transform.rotation;
             }
-
-            return true;
         }
 
-        void BuildBlock(PlatformData data, GlobalConfig config)
+        void AddGoldLight()
         {
-            int layers = Mathf.Max(1, config.platformLayerCount);
-            float bodyHeight = Mathf.Max(0.2f, config.platformBodyHeight);
-            float layerHeight = bodyHeight / layers;
-            float size = data.SizeWorld;
-
-            for (int i = 0; i < layers; i++)
-            {
-                float topY = BodyTopOffset - i * layerHeight;
-                Material material;
-                if (gold)
-                {
-                    material = (i % 2 == 0) ? IsoMaterials.GoldSideLight : IsoMaterials.GoldSide;
-                }
-                else if (i == layers - 1)
-                {
-                    material = IsoMaterials.SideDark;
-                }
-                else
-                {
-                    material = (i % 2 == 0) ? IsoMaterials.SideLight : IsoMaterials.SideMid;
-                }
-
-                CreateShape(visual, "Layer_" + i, new Vector3(0f, topY, 0f), size, layerHeight, data.Type, material);
-            }
-
-            // 顶面单独一层，保证台面是浅色，侧面由叠层材质表现。
-            CreateShape(visual, "TopPlate", Vector3.zero, size,
-                TopPlateHeight, data.Type, gold ? IsoMaterials.GoldTop : IsoMaterials.Top);
-
-            if (gold)
-            {
-                var lightGo = new GameObject("GoldLight");
-                lightGo.transform.SetParent(transform, false);
-                lightGo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-                goldLight = lightGo.AddComponent<Light>();
-                goldLight.type = LightType.Point;
-                goldLight.color = new Color(1f, 0.78f, 0.28f);
-                goldLight.range = 3.2f;
-                goldLight.intensity = 0.75f;
-                goldLight.shadows = LightShadows.None;
-                goldLightBase = goldLight.intensity;
-            }
-        }
-
-        static void CreateShape(Transform parent, string name, Vector3 topCenter, float size, float height,
-            PlatformType type, Material material)
-        {
-            switch (type)
-            {
-                case PlatformType.Square:
-                    IsoMesh.Cube(parent, name, topCenter, size, height, material);
-                    break;
-                case PlatformType.Triangle:
-                    IsoMesh.Prism(parent, name, topCenter, size, height, material);
-                    break;
-                default:
-                    IsoMesh.Cylinder(parent, name, topCenter, size, height, material);
-                    break;
-            }
+            var lightGo = new GameObject("GoldLight");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            goldLight = lightGo.AddComponent<Light>();
+            goldLight.type = LightType.Point;
+            goldLight.color = new Color(1f, 0.78f, 0.28f);
+            goldLight.range = 3.2f;
+            goldLight.intensity = 0.75f;
+            goldLight.shadows = LightShadows.None;
+            goldLightBase = goldLight.intensity;
         }
 
         void Update()

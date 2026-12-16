@@ -6,7 +6,7 @@ namespace GoldJump
     [Serializable]
     public class PlayerSaveData
     {
-        public string dataVersion = "V1.5.0";
+        public string dataVersion = "V1.0.1";
         public int bestScore;
     }
 

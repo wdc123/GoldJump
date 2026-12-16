@@ -39,6 +39,8 @@ namespace GoldJump
 
         List<BarrierConfig> barriers;
         List<PlatformConfig> platformConfigs;
+        List<ItemConfig> itemConfigs;
+        List<BuffConfig> buffConfigs;
 
         GameState state = GameState.Start;
         float chargeTime;
@@ -46,15 +48,14 @@ namespace GoldJump
         int combo;
         int step;
         int bestScore;
-        int revivesLeft;
         PlatformData currentPlatform;
         PlatformData targetPlatform;
 
+        ItemInventory inventory = new ItemInventory();
         int stepDoubleStacks;
         int stepDoubleRemaining;
         int timeDoubleStacks;
         float timeDoubleRemaining;
-        bool sureNextJump;
         bool newRecord;
         float hudTimer;
         Vector3 smoothedFocus;
@@ -75,6 +76,9 @@ namespace GoldJump
             Config = ConfigLoader.LoadGlobal();
             barriers = ConfigLoader.LoadBarriers();
             platformConfigs = ConfigLoader.LoadPlatforms();
+            itemConfigs = ConfigLoader.LoadItems();
+            buffConfigs = ConfigLoader.LoadBuffs(Config);
+            inventory = new ItemInventory(Config.itemSlotCount);
 
             PlayerData = new PlayerDataStore();
             PlayerData.Load(Config.gameVersion);
@@ -159,21 +163,7 @@ namespace GoldJump
             QualitySettings.shadowDistance = 60f;
             QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 4);
 
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
-            ground.transform.position = new Vector3(0f, Config.groundY, 0f);
-            ground.transform.localScale = new Vector3(80f, 1f, 80f);
-            Collider collider = ground.GetComponent<Collider>();
-            if (collider != null)
-            {
-                Destroy(collider);
-            }
-
-            var groundRenderer = ground.GetComponent<MeshRenderer>();
-            groundRenderer.sharedMaterial = IsoMaterials.Ground;
-            groundRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            groundRenderer.receiveShadows = true;
-
+            // 不创建可见地面：背景保持纯色，groundY 仅作为棋子坠落停止高度。
             var sunGo = new GameObject("Sun");
             sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -194,15 +184,16 @@ namespace GoldJump
             score = 0;
             combo = 0;
             step = 0;
-            revivesLeft = Config.singleGameReviveMax;
             stepDoubleStacks = 0;
             stepDoubleRemaining = 0;
             timeDoubleStacks = 0;
             timeDoubleRemaining = 0f;
-            sureNextJump = false;
             newRecord = false;
             chargeTime = 0f;
             hudTimer = 0f;
+
+            inventory.Clear();
+            GrantStartingItem();
 
             if (platformRoot != null)
             {
@@ -233,6 +224,7 @@ namespace GoldJump
             ui.SetCharge(0f);
             ui.SetChargeVisible(false);
             RefreshHud();
+            RefreshItems();
             SnapCamera();
 
             if (showStartPanel)
@@ -243,11 +235,45 @@ namespace GoldJump
             }
             else
             {
-                state = GameState.Ready;
                 SetWorldVisible(true);
                 ui.HideStart();
-                ui.Toast("长按屏幕蓄力，松手起跳");
+                if (targetPlatform == null)
+                {
+                    TriggerStageClear();
+                }
+                else
+                {
+                    state = GameState.Ready;
+                    ui.Toast("长按屏幕蓄力，松手起跳");
+                }
             }
+        }
+
+        /// <summary>BarrierConfig 中已经没有后续步数对应的分段：提示恭喜通关并进入结算。</summary>
+        void TriggerStageClear()
+        {
+            if (state == GameState.Result)
+            {
+                return;
+            }
+
+            Time.timeScale = 1f;
+            ui.HideAllModals();
+            ui.SetChargeVisible(false);
+
+            bool isNewRecord;
+            PlayerData.TryUpdateBest(score, out isNewRecord);
+            bestScore = PlayerData.BestScore;
+            newRecord = isNewRecord;
+
+            state = GameState.Result;
+            RefreshHud();
+            ui.ShowResult(score, bestScore, newRecord, () =>
+            {
+                ui.HideResult();
+                StartNewGame(false);
+            }, true);
+            ui.Toast("恭喜通关！");
         }
 
         /// <summary>开始页展示时隐藏棋子和平台，避免背景物件与标题、最高分文字重叠。</summary>
@@ -431,40 +457,23 @@ namespace GoldJump
             targetPlatform = generator.NextTarget;
             if (targetPlatform == null)
             {
-                state = GameState.Ready;
+                TriggerStageClear();
                 return;
             }
 
             Vector2 localTarget = end - targetPlatform.Center;
-            bool onTarget = PlatformShape.Contains(targetPlatform.Type, localTarget, targetPlatform.HalfSizeWorld);
-            bool forced = false;
-
-            if (!onTarget && sureNextJump && currentPlatform != null)
-            {
-                Vector2 localCurrent = end - currentPlatform.Center;
-                bool stillOnCurrent = PlatformShape.Contains(currentPlatform.Type, localCurrent, currentPlatform.HalfSizeWorld);
-                if (!stillOnCurrent)
-                {
-                    sureNextJump = false;
-                    forced = true;
-                    end = targetPlatform.Center;
-                    player.ResetTo(end);
-                    localTarget = Vector2.zero;
-                    onTarget = true;
-                    ui.Toast("“下一步必定成功”已生效");
-                }
-            }
+            bool onTarget = PlatformShape.Contains(targetPlatform, localTarget);
 
             if (onTarget)
             {
-                LandOnTarget(end, localTarget, forced);
+                LandOnTarget(end, localTarget);
                 return;
             }
 
             if (currentPlatform != null)
             {
                 Vector2 localCurrent = end - currentPlatform.Center;
-                if (PlatformShape.Contains(currentPlatform.Type, localCurrent, currentPlatform.HalfSizeWorld))
+                if (PlatformShape.Contains(currentPlatform, localCurrent))
                 {
                     combo = 0;
                     player.ResetTo(end);
@@ -478,13 +487,9 @@ namespace GoldJump
             Die(end);
         }
 
-        void LandOnTarget(Vector2 end, Vector2 localTarget, bool forced)
+        void LandOnTarget(Vector2 end, Vector2 localTarget)
         {
-            bool center = !forced && PlatformShape.ContainsCenter(
-                targetPlatform.Type,
-                localTarget,
-                targetPlatform.HalfSizeWorld,
-                Config.centerRadiusRatio);
+            bool center = PlatformShape.ContainsCenter(localTarget, targetPlatform.InnerRadiusWorld);
 
             if (center)
             {
@@ -510,6 +515,7 @@ namespace GoldJump
             player.ResetTo(end);
             generator.Advance();
             targetPlatform = generator.NextTarget;
+            bool stageCleared = targetPlatform == null;
 
             RefreshHud();
 
@@ -527,15 +533,19 @@ namespace GoldJump
                 ui.Toast("+" + gain);
             }
 
+            if (stageCleared)
+            {
+                // 下一块平台在 BarrierConfig 中没有对应步数分段：不再生成平台，直接提示恭喜通关。
+                TriggerStageClear();
+                return;
+            }
+
             if (gold)
             {
-                state = GameState.Modal;
-                StartCoroutine(ShowGoldPanelAfterDelay());
+                GrantGoldItem();
             }
-            else
-            {
-                state = GameState.Ready;
-            }
+
+            state = GameState.Ready;
         }
 
         int CalculateScore(bool center)
@@ -549,92 +559,272 @@ namespace GoldJump
             int stacks = 0;
             if (stepDoubleStacks > 0 && stepDoubleRemaining > 0) stacks += stepDoubleStacks;
             if (timeDoubleStacks > 0 && timeDoubleRemaining > 0f) stacks += timeDoubleStacks;
-            int multiplier = 1 << Mathf.Min(8, stacks);
+            int multiplier = 1 << Mathf.Min(MaxScoreDoubleStacks, stacks);
             return raw * multiplier;
         }
 
-        IEnumerator ShowGoldPanelAfterDelay()
+        // ------------------------------------------------------------ 道具 / 增益
+
+        ItemConfig FindItemByBuffType(BuffType type)
         {
-            yield return new WaitForSeconds(0.32f);
-            if (state != GameState.Modal)
+            if (itemConfigs == null)
             {
-                yield break;
+                return null;
             }
 
-            Time.timeScale = 0f;
-            List<BuffOption> options = BuffCatalog.BuildOptions(Config);
-            ui.ShowGoldPanel(options, OnBuffPicked, OnGoldPanelClosed);
+            for (int i = 0; i < itemConfigs.Count; i++)
+            {
+                ItemConfig item = itemConfigs[i];
+                if (item == null)
+                {
+                    continue;
+                }
+
+                BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, item.BuffId);
+                if (buff != null && buff.Type == (int)type)
+                {
+                    return item;
+                }
+            }
+
+            return null;
         }
 
-        void OnBuffPicked(BuffType type)
+        /// <summary>每次游戏开始赠送一个复活道具，默认放在道具格第一格。</summary>
+        void GrantStartingItem()
         {
-            if (!ads.IsReady("buff"))
+            ItemConfig revive = FindItemByBuffType(BuffType.Revive);
+            if (revive != null)
+            {
+                inventory.SetSlot(0, revive);
+            }
+        }
+
+        void RefreshItems()
+        {
+            if (ui == null)
+            {
+                return;
+            }
+
+            var displays = new List<ItemSlotDisplay>(inventory.SlotCount);
+            for (int i = 0; i < inventory.SlotCount; i++)
+            {
+                ItemConfig item = inventory.Get(i);
+                if (item == null)
+                {
+                    displays.Add(new ItemSlotDisplay { Empty = true });
+                    continue;
+                }
+
+                BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, item.BuffId);
+                displays.Add(new ItemSlotDisplay
+                {
+                    Empty = false,
+                    Title = buff != null && !string.IsNullOrEmpty(buff.Name) ? buff.Name : item.Desc,
+                    Subtitle = item.Desc,
+                });
+            }
+
+            ui.SetItemSlots(displays);
+        }
+
+        /// <summary>到达金色台子：过滤掉当前已有的道具，从道具池随机取一个放入道具框；没有空位则跳过。</summary>
+        void GrantGoldItem()
+        {
+            if (inventory.EmptySlotCount <= 0)
+            {
+                ui.Toast("道具栏已满，跳过金色台子奖励");
+                return;
+            }
+
+            var candidates = new List<ItemConfig>();
+            if (itemConfigs != null)
+            {
+                for (int i = 0; i < itemConfigs.Count; i++)
+                {
+                    ItemConfig item = itemConfigs[i];
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
+                    if (inventory.HasItem(item.Id) || inventory.HasBuff(item.BuffId))
+                    {
+                        continue;
+                    }
+
+                    candidates.Add(item);
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                ui.Toast("没有可获得的道具，跳过金色台子奖励");
+                return;
+            }
+
+            ItemConfig picked = candidates[Random.Range(0, candidates.Count)];
+            if (inventory.Add(picked) < 0)
+            {
+                return;
+            }
+
+            RefreshItems();
+            BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, picked.BuffId);
+            string title = buff != null && !string.IsNullOrEmpty(buff.Name) ? buff.Name : picked.Desc;
+            ui.Toast("获得道具：" + title + "（点击下方道具框使用）");
+        }
+
+        /// <summary>点击道具框：使用道具后立刻生效。</summary>
+        public void OnItemSlotClicked(int index)
+        {
+            if (state != GameState.Ready)
+            {
+                return;
+            }
+
+            ItemConfig item = inventory.Get(index);
+            if (item == null)
+            {
+                return;
+            }
+
+            BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, item.BuffId);
+            if (buff == null)
+            {
+                ui.Toast("道具配置缺失");
+                return;
+            }
+
+            BuffType type = (BuffType)buff.Type;
+            if (type == BuffType.Revive)
+            {
+                ui.Toast("复活道具会在坠落时使用（需观看广告）");
+                return;
+            }
+
+            if (type == BuffType.SureJump && (generator == null || generator.NextTarget == null))
+            {
+                ui.Toast("暂无可跳向的平台");
+                return;
+            }
+
+            if (!ads.IsReady("item"))
             {
                 ui.Toast("广告未就绪，请稍后再试");
                 return;
             }
 
-            ui.HideGoldPanel();
-            ads.ShowRewarded("buff", success =>
+            // 使用下方道具需要观看激励视频：完整播放后才消耗道具并生效。
+            state = GameState.Modal;
+            ui.SetChargeVisible(false);
+            ads.ShowRewarded("item", success =>
             {
-                if (success)
+                if (state != GameState.Modal)
                 {
-                    ActivateBuff(type);
-                    ui.Toast("获得增益：" + BuffTitle(type));
-                }
-                else
-                {
-                    ui.Toast("广告未完成，未获得增益");
+                    return;
                 }
 
-                ResumeFromModal();
+                if (!success)
+                {
+                    state = GameState.Ready;
+                    RefreshHud();
+                    ui.Toast("广告未完成，未使用道具");
+                    return;
+                }
+
+                ApplyItemEffect(index, buff);
             });
         }
 
-        void OnGoldPanelClosed()
+        /// <summary>广告完整播放后真正消耗道具并生效。</summary>
+        void ApplyItemEffect(int index, BuffConfig buff)
         {
-            ui.HideGoldPanel();
-            ResumeFromModal();
-        }
-
-        void ActivateBuff(BuffType type)
-        {
-            switch (type)
+            if (inventory.Get(index) == null)
             {
-                case BuffType.StepDouble:
-                    stepDoubleStacks++;
-                    stepDoubleRemaining += Config.stepDoubleCount;
+                state = GameState.Ready;
+                return;
+            }
+
+            switch ((BuffType)buff.Type)
+            {
+                case BuffType.SureJump:
+                    StartSureJumpItem(index);
                     break;
+
                 case BuffType.TimeDouble:
+                {
+                    inventory.RemoveAt(index);
+                    float seconds = buff.Value > 0f ? buff.Value : Config.timeDoubleSec;
                     timeDoubleStacks++;
-                    timeDoubleRemaining += Config.timeDoubleSec;
+                    timeDoubleRemaining += Mathf.Max(0.1f, seconds);
+                    state = GameState.Ready;
+                    RefreshHud();
+                    RefreshItems();
+                    ui.Toast(buff.Name + "生效：" + seconds.ToString("0.#") + "秒内得分翻倍");
                     break;
-                case BuffType.SureNextJump:
-                    sureNextJump = true;
-                    break;
-            }
-        }
+                }
 
-        string BuffTitle(BuffType type)
-        {
-            switch (type)
-            {
                 case BuffType.StepDouble:
-                    return "步数积分翻倍";
-                case BuffType.TimeDouble:
-                    return "限时积分翻倍";
+                {
+                    inventory.RemoveAt(index);
+                    int steps = buff.Value > 0f ? Mathf.RoundToInt(buff.Value) : Config.stepDoubleCount;
+                    steps = Mathf.Max(1, steps);
+                    stepDoubleStacks++;
+                    stepDoubleRemaining += steps;
+                    state = GameState.Ready;
+                    RefreshHud();
+                    RefreshItems();
+                    ui.Toast(buff.Name + "生效：后续" + steps + "次有效跳跃得分翻倍");
+                    break;
+                }
+
                 default:
-                    return "下一步必定成功";
+                    state = GameState.Ready;
+                    ui.Toast("未知道具效果");
+                    break;
             }
         }
 
-        void ResumeFromModal()
+        void StartSureJumpItem(int index)
         {
-            Time.timeScale = 1f;
-            state = GameState.Ready;
-            ui.HideAd();
+            if (generator == null || generator.NextTarget == null)
+            {
+                ui.Toast("暂无可跳向的平台");
+                return;
+            }
+
+            inventory.RemoveAt(index);
+            state = GameState.Jumping;
             ui.SetChargeVisible(false);
+            player.ClearCharging();
             RefreshHud();
+            RefreshItems();
+            StartCoroutine(SureJumpItemRoutine());
+        }
+
+        /// <summary>100%跳跃：系统帮助直接跳到下一个平台中心。</summary>
+        IEnumerator SureJumpItemRoutine()
+        {
+            targetPlatform = generator.NextTarget;
+            if (targetPlatform == null)
+            {
+                state = GameState.Ready;
+                yield break;
+            }
+
+            Vector2 start = player.Position;
+            Vector2 end = targetPlatform.Center;
+            Vector2 direction = end - start;
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
+            float distanceWorld = Vector2.Distance(start, end);
+            float maxWorld = Mathf.Max(0.01f, Config.maxChargeDistance / ConfigLoader.PixelsPerUnit);
+            float duration = Mathf.Lerp(Config.jumpDurationMin, Config.jumpDurationMax,
+                Mathf.Clamp01(distanceWorld / maxWorld));
+            yield return player.AnimateJump(start, end, duration, Config.jumpArcHeight, direction);
+            player.ResetTo(end);
+            LandOnTarget(end, Vector2.zero);
         }
 
         void TickBuffs(float dt)
@@ -651,6 +841,7 @@ namespace GoldJump
                 {
                     timeDoubleRemaining = 0f;
                     timeDoubleStacks = 0;
+                    RefreshHud();
                 }
             }
         }
@@ -680,24 +871,33 @@ namespace GoldJump
 
         IEnumerator DieRoutine()
         {
-            float killY = Config.groundY - 2f;
-            yield return player.AnimateFall(killY, Config.fallGravity);
+            // 棋子下落到地面高度后停在地面上，不再穿透地面继续下落。
+            yield return player.AnimateFall(Config.groundY, Config.fallGravity);
             Time.timeScale = 0f;
             ShowDeathPanel();
         }
 
         void ShowDeathPanel()
         {
-            ui.ShowDeath(score, revivesLeft, ads.IsReady("revive"), OnReviveClicked, OnEndClicked);
+            ui.ShowDeath(score, inventory.CountByBuffType(BuffType.Revive, buffConfigs),
+                ads.IsReady("revive"), OnReviveClicked, OnEndClicked);
         }
 
         void OnReviveClicked()
         {
-            if (revivesLeft <= 0)
+            int slot = inventory.FindSlotByBuffType(BuffType.Revive, buffConfigs);
+            if (slot < 0)
             {
                 return;
             }
 
+            if (!ads.IsReady("revive"))
+            {
+                ui.Toast("广告未就绪，请稍后再试");
+                return;
+            }
+
+            // 使用复活道具同样需要观看激励视频：完整播放后才消耗道具并复活。
             ads.ShowRewarded("revive", success =>
             {
                 if (!success)
@@ -707,16 +907,23 @@ namespace GoldJump
                     return;
                 }
 
-                revivesLeft--;
+                int reviveSlot = inventory.FindSlotByBuffType(BuffType.Revive, buffConfigs);
+                if (reviveSlot < 0)
+                {
+                    ShowDeathPanel();
+                    return;
+                }
+
+                // 消耗复活道具并立刻生效：回到上一个成功平台，不重置分数 / 步数 / 增益。
+                inventory.RemoveAt(reviveSlot);
                 ui.HideDeath();
                 Time.timeScale = 1f;
                 player.ResetTo(currentPlatform != null ? currentPlatform.Center : Vector2.zero);
-                // 策划案 3.3：复活只回到上一个成功平台，不额外重置分数 / 步数 / 增益。
-                // 连击已在坠落时按 3.2 清零，这里不再重复处理。
                 state = GameState.Ready;
                 targetPlatform = generator.NextTarget;
                 RefreshHud();
-                ui.Toast("复活成功，继续挑战！");
+                RefreshItems();
+                ui.Toast("使用复活道具成功，继续挑战！");
             });
         }
 
@@ -744,6 +951,12 @@ namespace GoldJump
             SetWorldVisible(true);
             SnapCamera();
             ui.HideStart();
+            if (targetPlatform == null)
+            {
+                TriggerStageClear();
+                return;
+            }
+
             state = GameState.Ready;
             ui.Toast("长按屏幕蓄力，松手起跳");
         }
@@ -788,9 +1001,14 @@ namespace GoldJump
             }
         }
 
+        int MaxScoreDoubleStacks
+        {
+            get { return Mathf.Clamp(Config.scoreDoubleMaxStacks, 1, 20); }
+        }
+
         string BuildBuffText()
         {
-            if (stepDoubleStacks <= 0 && timeDoubleStacks <= 0 && !sureNextJump)
+            if (stepDoubleStacks <= 0 && timeDoubleStacks <= 0)
             {
                 return string.Empty;
             }
@@ -798,19 +1016,14 @@ namespace GoldJump
             var builder = new System.Text.StringBuilder();
             if (stepDoubleStacks > 0 && stepDoubleRemaining > 0)
             {
-                builder.Append("步数翻倍 ×").Append(1 << Mathf.Min(8, stepDoubleStacks))
-                    .Append("（剩 ").Append(stepDoubleRemaining).Append(" 跳）\n");
+                builder.Append("步数翻倍 ×").Append(1 << Mathf.Min(MaxScoreDoubleStacks, stepDoubleStacks))
+                    .Append("（剩余 ").Append(stepDoubleRemaining).Append(" 步）\n");
             }
 
             if (timeDoubleStacks > 0 && timeDoubleRemaining > 0f)
             {
-                builder.Append("限时翻倍 ×").Append(1 << Mathf.Min(8, timeDoubleStacks))
-                    .Append("（").Append(timeDoubleRemaining.ToString("0.0")).Append("s）\n");
-            }
-
-            if (sureNextJump)
-            {
-                builder.Append("下一步必定成功\n");
+                builder.Append("限时翻倍 ×").Append(1 << Mathf.Min(MaxScoreDoubleStacks, timeDoubleStacks))
+                    .Append("（剩余 ").Append(timeDoubleRemaining.ToString("0.0")).Append("s）\n");
             }
 
             return builder.ToString();

@@ -43,6 +43,11 @@ namespace GoldJump
         {
             if (running)
             {
+                if (onComplete != null)
+                {
+                    onComplete(false);
+                }
+
                 return;
             }
 
@@ -84,7 +89,7 @@ namespace GoldJump
         {
             running = true;
             const string title = "激励视频";
-            string subtitle = placement == "revive" ? "观看完整广告后复活" : "观看完整广告后获得增益";
+            string subtitle = placement == "revive" ? "观看完整广告后复活" : "观看完整广告后使用道具";
             ui.ShowAd(title, subtitle + "\n（当前为模拟广告，真实广告播放完成才发放奖励）");
 
             float duration = Mathf.Max(0.3f, config != null ? config.adSimulateSeconds : 1.6f);

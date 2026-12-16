@@ -2,23 +2,40 @@
   "items": [
     {
       "Id": 1,
-      "PhotoPath": "pf_1",
+      "PhotoPath": [
+        "pf_1_1",
+        "pf_1_2",
+        "pf_1_3",
+        "pf_1_4"
+      ],
       "Typ": 1,
-      "BaseSize": 140.0,
+      "Radius_Small": 15.0,
+      "Radius_Big": 60.0,
       "Weight": 20.0
     },
     {
       "Id": 2,
-      "PhotoPath": "pf_2",
+      "PhotoPath": [
+        "pf_2_1",
+        "pf_2_2",
+        "pf_2_3",
+        "pf_2_4"
+      ],
       "Typ": 2,
-      "BaseSize": 140.0,
+      "Radius_Small": 15.0,
+      "Radius_Big": 60.0,
       "Weight": 20.0
     },
     {
       "Id": 3,
-      "PhotoPath": "pf_3",
+      "PhotoPath": [
+        "pf_3_1",
+        "pf_3_2",
+        "pf_3_3"
+      ],
       "Typ": 3,
-      "BaseSize": 140.0,
+      "Radius_Small": 15.0,
+      "Radius_Big": 60.0,
       "Weight": 20.0
     }
   ]

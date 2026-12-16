@@ -11,6 +11,7 @@ namespace GoldJump
         Vector2 logicalPosition;
         float baseScale = 1.2f;
         bool visible = true;
+        bool usesSprite;
 
         public Vector2 Position
         {
@@ -23,11 +24,11 @@ namespace GoldJump
             root.transform.SetParent(parent, false);
             var piece = root.AddComponent<PlayerPiece>();
             piece.baseScale = Mathf.Max(0.5f, config.pawnScale);
-            piece.BuildVisuals();
+            piece.BuildVisuals(config);
             return piece;
         }
 
-        void BuildVisuals()
+        void BuildVisuals(GlobalConfig config)
         {
             visual = new GameObject("Visual").transform;
             visual.SetParent(transform, false);
@@ -38,6 +39,40 @@ namespace GoldJump
             spin = new GameObject("Spin").transform;
             spin.SetParent(visual, false);
             spin.localPosition = new Vector3(0f, pivotY, 0f);
+
+            // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 棋子。
+            Sprite pawnSprite = SpriteFactory.LoadPawnSprite(config != null ? config.pawnResourcePath : null);
+            if (pawnSprite != null)
+            {
+                usesSprite = true;
+                BuildSpritePawn(pawnSprite, pivotY);
+            }
+            else
+            {
+                BuildMeshPawn(pivotY);
+            }
+        }
+
+        void BuildSpritePawn(Sprite sprite, float pivotY)
+        {
+            var go = new GameObject("Sprite");
+            go.transform.SetParent(spin, false);
+            // 贴图高度已归一化为 PawnReferenceHeight(0.6)，中心对齐内置 3D 棋子的中心(约 y=0.03)。
+            go.transform.localPosition = new Vector3(0f, 0.03f - pivotY, 0f);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.color = Color.white;
+
+            // 让贴图正对相机，保持 2D 资源替换后的立体视角观感。
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                go.transform.rotation = cam.transform.rotation;
+            }
+        }
+
+        void BuildMeshPawn(float pivotY)
+        {
             Vector3 down = new Vector3(0f, -pivotY, 0f);
 
             // 底座
@@ -129,14 +164,17 @@ namespace GoldJump
             spin.localRotation = Quaternion.identity;
         }
 
-        public IEnumerator AnimateFall(float killY, float gravity)
+        /// <summary>
+        /// 坠落表现：棋子受重力下落，到达地面高度 groundY 后停在地面上并恢复站立姿态，不会穿透地面。
+        /// </summary>
+        public IEnumerator AnimateFall(float groundY, float gravity)
         {
             float elapsed = 0f;
             float vy = -0.4f;
             Vector3 position = transform.position;
-            Vector3 startScale = visual.localScale;
+            float timeout = 2.5f;
 
-            while (elapsed < 1.35f && position.y > killY)
+            while (elapsed < timeout)
             {
                 float dt = Time.deltaTime;
                 elapsed += dt;
@@ -144,18 +182,25 @@ namespace GoldJump
                 position.y += vy * dt;
                 position.x += 0.18f * dt;
                 transform.position = position;
-                visual.Rotate(Vector3.right, -180f * dt, Space.Self);
 
-                if (elapsed > 0.4f)
+                if (position.y <= groundY)
                 {
-                    float k = Mathf.Clamp01((elapsed - 0.4f) / 0.55f);
-                    visual.localScale = startScale * Mathf.Lerp(1f, 0.55f, k);
+                    position.y = groundY;
+                    transform.position = position;
+                    break;
                 }
 
+                visual.Rotate(Vector3.right, -180f * dt, Space.Self);
                 yield return null;
             }
 
-            Hide();
+            // 落地后保持在地面上，等待死亡面板操作（复活或结算）；不隐藏、不下沉到地面以下。
+            visual.localRotation = Quaternion.identity;
+            visual.localScale = Vector3.one * baseScale;
+            if (spin != null)
+            {
+                spin.localRotation = Quaternion.identity;
+            }
         }
     }
 }

@@ -19,15 +19,15 @@ namespace GoldJump
     [Serializable]
     public class GlobalConfig
     {
-        public string gameVersion = "V1.5.0";
+        public string gameVersion = "V1.0.1";
 
         [Header("平台池")]
         public int batchGenCount = 10;
         public int initShowCount = 2;
         public int poolSupplementThreshold = 2;
 
-        [Header("复活")]
-        public int singleGameReviveMax = 2;
+        [Header("道具栏")]
+        public int itemSlotCount = 3;
 
         [Header("金色平台")]
         public string goldPlatformPath = "pf_1";
@@ -39,6 +39,8 @@ namespace GoldJump
         public int baseScorePerJump = 1;
         public float comboMultiply = 0.2f;
         public int comboMaxLimit = 5;
+        // 积分翻倍（步数/限时）最多叠加的层数，得分倍率 = 2^层数。
+        public int scoreDoubleMaxStacks = 8;
 
         [Header("平台生成")]
         public float directionRightWeight = 0.5f;
@@ -49,15 +51,15 @@ namespace GoldJump
         public float verticalOffsetRange = 40f;
         // 相邻台子边缘之间的最小间隙（世界单位）。中心距离 = 两台外接半径之和 + 该值，保证台子不重叠且边缘至少间隔该值。
         public float platformMinDistance = 1f;
-
-        [Header("分段默认值（未匹配 BarrierConfig 时使用）")]
-        public float defaultScaleReduceValue = 0.02f;
-        public float defaultGoldProbability = 0.1f;
+        // 开始台尺寸倍率（相对 PlatformConfig.Radius_Big）。
+        public float startPlatformScale = 1.1f;
+        // PlatformConfig 缺失/无效时的回退半径（设计像素）。
+        public float defaultPlatformOuterRadius = 70f;
+        public float defaultPlatformInnerRadius = 30f;
 
         [Header("增益")]
         public int stepDoubleCount = 5;
         public float timeDoubleSec = 8f;
-        public bool sureNextJumpEnable = true;
 
         [Header("操作/物理（扩展参数）")]
         public float maxChargeTime = 1.15f;
@@ -67,22 +69,22 @@ namespace GoldJump
         public float jumpDurationMax = 0.62f;
         public float jumpArcHeight = 1.1f;
         public float fallGravity = 28f;
-        public float centerRadiusRatio = 0.34f;
 
         [Header("镜头（等距 3D）")]
         public float cameraOrthoSize = 3.5f;
         public float cameraFollowLerp = 5f;
-        public float cameraLookAhead = 0.9f;
         public float cameraLookUp = 0.2f;
         public float cameraOffsetX = 9f;
         public float cameraOffsetY = 8f;
         public float cameraOffsetZ = -9f;
 
         [Header("等距场景表现")]
-        public float platformBodyHeight = 0.9f;
-        public int platformLayerCount = 5;
-        public float groundY = -0.9f;
+        // 地面高度：放在所有平台贴图底部之下；棋子坠落时停在该地面高度上，不再穿透地面。
+        public float groundY = -2.8f;
+        // 棋子整体大小倍率，同时作用于内置 3D 棋子和棋子贴图。
         public float pawnScale = 1.5f;
+        // 棋子贴图资源路径（Resources/UI 下，如 "pawn_1"；为空或找不到时使用内置 3D 棋子）。
+        public string pawnResourcePath = "";
         public float lightEulerX = 50f;
         public float lightEulerY = 35f;
         public float lightIntensity = 0.9f;
@@ -102,26 +104,58 @@ namespace GoldJump
         }
     }
 
-    /// <summary>分段难度。startStep/endStep 为闭区间，按当前步数匹配。</summary>
+    /// <summary>
+    /// 分段难度。startStep/endStep 为闭区间，按当前步数匹配。
+    /// 每个步数先生成一次缩小判定：按 shrinkProbability 判断是否缩小，缩小时在
+    /// [scaleReduceMin, scaleReduceMax] 中随机一个值作为本次累计缩小比例增量。
+    /// </summary>
     [Serializable]
     public class BarrierConfig
     {
         public int Id;
         public int startStep;
         public int endStep;
-        public float scaleReduceValue;
+        public float scaleReduceMin;
+        public float scaleReduceMax;
+        public float shrinkProbability;
         public float goldProbability;
     }
 
-    /// <summary>台子资源池配置。Typ 对应 PlatformType，Weight 为抽中权重。</summary>
+    /// <summary>
+    /// 台子资源池配置。Typ 对应 PlatformType，Weight 为抽中权重。
+    /// Radius_Big：外半径（设计像素），平台中心到最远点的距离，决定台面面积；
+    /// Radius_Small：内半径（设计像素），平台中心判定圆的半径。
+    /// </summary>
     [Serializable]
     public class PlatformConfig
     {
         public int Id;
-        public string PhotoPath;
+        /// <summary>台子贴图资源路径数组，生成台子时从数组中随机取一个。</summary>
+        public string[] PhotoPath;
         public int Typ;
-        public float BaseSize;
+        public float Radius_Small;
+        public float Radius_Big;
         public float Weight;
+    }
+
+    /// <summary>道具配置。BuffId 对应 BuffConfig.Id。</summary>
+    [Serializable]
+    public class ItemConfig
+    {
+        public int Id;
+        public string Desc;
+        public int BuffId;
+    }
+
+    /// <summary>增益/道具效果配置。Type 对应 BuffType：1 复活、2 百分百跳跃、3 限时积分翻倍、4 步数积分翻倍；Value 为效果数值。</summary>
+    [Serializable]
+    public class BuffConfig
+    {
+        public int Id;
+        public string Name;
+        public int Type;
+        public float Value;
+        public string Desc;
     }
 
     [Serializable]
@@ -134,6 +168,18 @@ namespace GoldJump
     internal class PlatformConfigList
     {
         public PlatformConfig[] items;
+    }
+
+    [Serializable]
+    internal class ItemConfigList
+    {
+        public ItemConfig[] items;
+    }
+
+    [Serializable]
+    internal class BuffConfigList
+    {
+        public BuffConfig[] items;
     }
 
     /// <summary>从 Resources/Config 读取 JSON；文件缺失或损坏时回退到内置默认值。</summary>
@@ -178,7 +224,9 @@ namespace GoldJump
                     var wrapper = JsonUtility.FromJson<BarrierConfigList>(asset.text);
                     if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
                     {
-                        return new List<BarrierConfig>(wrapper.items);
+                        var list = new List<BarrierConfig>(wrapper.items);
+                        ValidateBarriers(list);
+                        return list;
                     }
                 }
                 catch (Exception e)
@@ -200,7 +248,9 @@ namespace GoldJump
                     var wrapper = JsonUtility.FromJson<PlatformConfigList>(asset.text);
                     if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
                     {
-                        return new List<PlatformConfig>(wrapper.items);
+                        var list = new List<PlatformConfig>(wrapper.items);
+                        ValidatePlatforms(list);
+                        return list;
                     }
                 }
                 catch (Exception e)
@@ -212,13 +262,65 @@ namespace GoldJump
             return CreateDefaultPlatforms();
         }
 
+        public static List<ItemConfig> LoadItems()
+        {
+            var asset = Resources.Load<TextAsset>("Config/ItemConfig");
+            if (asset != null)
+            {
+                try
+                {
+                    var wrapper = JsonUtility.FromJson<ItemConfigList>(asset.text);
+                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
+                    {
+                        return new List<ItemConfig>(wrapper.items);
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError("[Config] ItemConfig 解析失败，使用默认道具池：" + e.Message);
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[Config] 未找到 Resources/Config/ItemConfig.json，使用内置默认道具池。");
+            }
+
+            return CreateDefaultItems();
+        }
+
+        public static List<BuffConfig> LoadBuffs(GlobalConfig config)
+        {
+            var asset = Resources.Load<TextAsset>("Config/BuffConfig");
+            if (asset != null)
+            {
+                try
+                {
+                    var wrapper = JsonUtility.FromJson<BuffConfigList>(asset.text);
+                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
+                    {
+                        return new List<BuffConfig>(wrapper.items);
+                    }
+                }
+                catch (Exception e)
+                {
+                    Debug.LogError("[Config] BuffConfig 解析失败，使用默认增益：" + e.Message);
+                }
+            }
+            else
+            {
+                Debug.LogWarning("[Config] 未找到 Resources/Config/BuffConfig.json，使用内置默认增益。");
+            }
+
+            return CreateDefaultBuffs(config);
+        }
+
         public static List<BarrierConfig> CreateDefaultBarriers()
         {
             return new List<BarrierConfig>
             {
-                new BarrierConfig { Id = 1, startStep = 0, endStep = 9, scaleReduceValue = 0.01f, goldProbability = 0.08f },
-                new BarrierConfig { Id = 2, startStep = 10, endStep = 24, scaleReduceValue = 0.02f, goldProbability = 0.12f },
-                new BarrierConfig { Id = 3, startStep = 25, endStep = 999999, scaleReduceValue = 0.03f, goldProbability = 0.18f },
+                new BarrierConfig { Id = 1, startStep = 0, endStep = 9, scaleReduceMin = 0.01f, scaleReduceMax = 0.03f, shrinkProbability = 0.5f, goldProbability = 0.08f },
+                new BarrierConfig { Id = 2, startStep = 10, endStep = 24, scaleReduceMin = 0.02f, scaleReduceMax = 0.06f, shrinkProbability = 0.5f, goldProbability = 0.12f },
+                new BarrierConfig { Id = 3, startStep = 25, endStep = 999999, scaleReduceMin = 0.03f, scaleReduceMax = 0.09f, shrinkProbability = 0.5f, goldProbability = 0.18f },
             };
         }
 
@@ -226,10 +328,147 @@ namespace GoldJump
         {
             return new List<PlatformConfig>
             {
-                new PlatformConfig { Id = 1, PhotoPath = "pf_1", Typ = 1, BaseSize = 140f, Weight = 20f },
-                new PlatformConfig { Id = 2, PhotoPath = "pf_2", Typ = 2, BaseSize = 140f, Weight = 20f },
-                new PlatformConfig { Id = 3, PhotoPath = "pf_3", Typ = 3, BaseSize = 140f, Weight = 20f },
+                new PlatformConfig { Id = 1, PhotoPath = new[] { "pf_1" }, Typ = 1, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
+                new PlatformConfig { Id = 2, PhotoPath = new[] { "pf_2" }, Typ = 2, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
+                new PlatformConfig { Id = 3, PhotoPath = new[] { "pf_3" }, Typ = 3, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
             };
+        }
+
+        public static List<ItemConfig> CreateDefaultItems()
+        {
+            return new List<ItemConfig>
+            {
+                new ItemConfig { Id = 1, Desc = "复活一次，回到上一平台", BuffId = 1 },
+                new ItemConfig { Id = 2, Desc = "跳到下一个平台中心", BuffId = 2 },
+                new ItemConfig { Id = 3, Desc = "一段时间内得分翻倍", BuffId = 3 },
+                new ItemConfig { Id = 4, Desc = "N步内得分翻倍", BuffId = 4 },
+            };
+        }
+
+        public static List<BuffConfig> CreateDefaultBuffs(GlobalConfig config)
+        {
+            int stepCount = config != null ? Mathf.Max(1, config.stepDoubleCount) : 5;
+            float timeSec = config != null ? Mathf.Max(0.1f, config.timeDoubleSec) : 8f;
+            return new List<BuffConfig>
+            {
+                new BuffConfig { Id = 1, Name = "复活", Type = (int)BuffType.Revive, Value = 1f, Desc = "使用后立即复活并回到上一个成功平台，保留分数与增益" },
+                new BuffConfig { Id = 2, Name = "100%跳跃", Type = (int)BuffType.SureJump, Value = 1f, Desc = "使用后系统帮助跳到下一个平台中心" },
+                new BuffConfig { Id = 3, Name = "限时积分翻倍", Type = (int)BuffType.TimeDouble, Value = timeSec, Desc = timeSec.ToString("0.#") + "秒内得分翻倍（可叠加）" },
+                new BuffConfig { Id = 4, Name = "步数积分翻倍", Type = (int)BuffType.StepDouble, Value = stepCount, Desc = "后续" + stepCount + "次有效跳跃得分翻倍（可叠加）" },
+            };
+        }
+
+        /// <summary>从台子配置的 PhotoPath 数组中随机取一个非空资源路径；数组为空时返回 fallback。</summary>
+        public static string PickPhotoPath(PlatformConfig pc, string fallback)
+        {
+            if (pc == null || pc.PhotoPath == null || pc.PhotoPath.Length == 0)
+            {
+                return fallback;
+            }
+
+            int validCount = 0;
+            for (int i = 0; i < pc.PhotoPath.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(pc.PhotoPath[i]))
+                {
+                    validCount++;
+                }
+            }
+
+            if (validCount == 0)
+            {
+                return fallback;
+            }
+
+            int pick = UnityEngine.Random.Range(0, validCount);
+            for (int i = 0; i < pc.PhotoPath.Length; i++)
+            {
+                if (string.IsNullOrEmpty(pc.PhotoPath[i]))
+                {
+                    continue;
+                }
+
+                if (pick == 0)
+                {
+                    return pc.PhotoPath[i];
+                }
+
+                pick--;
+            }
+
+            return fallback;
+        }
+
+        static void ValidateBarriers(List<BarrierConfig> list)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                BarrierConfig item = list[i];
+                if (item == null)
+                {
+                    continue;
+                }
+
+                if (item.endStep < item.startStep)
+                {
+                    item.endStep = item.startStep;
+                }
+
+                item.scaleReduceMin = Mathf.Max(0f, item.scaleReduceMin);
+                item.scaleReduceMax = Mathf.Max(item.scaleReduceMin, item.scaleReduceMax);
+                item.shrinkProbability = Mathf.Clamp01(item.shrinkProbability);
+                item.goldProbability = Mathf.Clamp01(item.goldProbability);
+            }
+        }
+
+        static void ValidatePlatforms(List<PlatformConfig> list)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                PlatformConfig pc = list[i];
+                if (pc == null)
+                {
+                    continue;
+                }
+
+                if (pc.Radius_Big <= 0f)
+                {
+                    pc.Radius_Big = 70f;
+                }
+
+                if (pc.Radius_Small <= 0f)
+                {
+                    pc.Radius_Small = pc.Radius_Big * 0.4f;
+                }
+
+                if (pc.Radius_Small > pc.Radius_Big)
+                {
+                    pc.Radius_Small = pc.Radius_Big;
+                }
+
+                if (pc.Weight < 0f)
+                {
+                    pc.Weight = 0f;
+                }
+            }
+        }
+
+        public static BuffConfig FindBuff(List<BuffConfig> buffs, int id)
+        {
+            if (buffs == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < buffs.Count; i++)
+            {
+                if (buffs[i] != null && buffs[i].Id == id)
+                {
+                    return buffs[i];
+                }
+            }
+
+            return null;
         }
 
         public static BarrierConfig FindBarrier(List<BarrierConfig> barriers, int step)
@@ -251,42 +490,55 @@ namespace GoldJump
             return null;
         }
 
-        public static float ComputePlatformSize(GlobalConfig config, List<BarrierConfig> barriers,
-            BarrierConfig currentBarrier, float baseSize, int step)
+        /// <summary>
+        /// 按当前步数对应分段的缩小概率和缩小比例范围，生成该步是否缩小以及本次缩小比例增量。
+        /// </summary>
+        public static bool TryRollShrink(BarrierConfig barrier, out float shrinkAmount)
         {
-            float reduction;
-            if (currentBarrier == null || barriers == null || barriers.Count == 0)
+            shrinkAmount = 0f;
+            if (barrier == null)
             {
-                // 没有匹配分段时使用全局默认缩小比例。
-                reduction = Mathf.Max(0f, config.defaultScaleReduceValue) * Mathf.Max(0, step);
-            }
-            else
-            {
-                // 累计扣减：每个已经走过的分段按自己的比例缩小，避免跨段时尺寸突然回弹。
-                reduction = 0f;
-                for (int i = 0; i < barriers.Count; i++)
-                {
-                    BarrierConfig item = barriers[i];
-                    if (item == null || step <= item.startStep)
-                    {
-                        continue;
-                    }
-
-                    int elapsed = Mathf.Min(step, item.endStep) - item.startStep;
-                    if (elapsed > 0)
-                    {
-                        reduction += Mathf.Max(0f, item.scaleReduceValue) * elapsed;
-                    }
-                }
+                return false;
             }
 
-            float size = baseSize * (1f - reduction);
-            return Mathf.Max(config.normalPlatformMinSize, size);
+            float probability = Mathf.Clamp01(barrier.shrinkProbability);
+            if (probability <= 0f || UnityEngine.Random.value >= probability)
+            {
+                return false;
+            }
+
+            float min = Mathf.Max(0f, Mathf.Min(barrier.scaleReduceMin, barrier.scaleReduceMax));
+            float max = Mathf.Max(min, Mathf.Max(barrier.scaleReduceMin, barrier.scaleReduceMax));
+            shrinkAmount = UnityEngine.Random.Range(min, max);
+            return shrinkAmount > 0f;
         }
 
-        public static float GetGoldProbability(GlobalConfig config, BarrierConfig barrier)
+        /// <summary>
+        /// 根据累计缩小比例计算台子外半径（设计像素）。配置中的 Radius_Big 是初始外半径，
+        /// normalPlatformMinSize 是最小外直径，因此外半径下限为 normalPlatformMinSize / 2。
+        /// </summary>
+        public static float ComputeShrunkOuterRadius(GlobalConfig config, float baseOuterRadius, float accumulatedReduction)
         {
-            return barrier != null ? barrier.goldProbability : config.defaultGoldProbability;
+            float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, accumulatedReduction));
+            float minRadius = Mathf.Max(10f, config.normalPlatformMinSize) * 0.5f;
+            return Mathf.Max(minRadius, radius);
+        }
+
+        /// <summary>内半径（中心判定圆）随台子外半径同比例缩放，保证台子变小时中心判定区不会超过台面。</summary>
+        public static float ComputeInnerRadius(float configInnerRadius, float configOuterRadius, float actualOuterRadius)
+        {
+            if (configOuterRadius <= 0f)
+            {
+                return 0f;
+            }
+
+            float scale = actualOuterRadius / configOuterRadius;
+            return Mathf.Clamp(configInnerRadius * scale, 0f, actualOuterRadius);
+        }
+
+        public static float GetGoldProbability(BarrierConfig barrier)
+        {
+            return barrier != null ? barrier.goldProbability : 0f;
         }
 
         public static float GetDirectionRightWeight(GlobalConfig config)
@@ -303,8 +555,11 @@ namespace GoldJump
             if (c.initShowCount < 1) c.initShowCount = 2;
             if (c.initShowCount > c.batchGenCount) c.initShowCount = c.batchGenCount;
             if (c.poolSupplementThreshold < 0) c.poolSupplementThreshold = 2;
-            if (c.singleGameReviveMax < 0) c.singleGameReviveMax = 0;
+            if (c.itemSlotCount < 1) c.itemSlotCount = 3;
+            if (c.itemSlotCount > 6) c.itemSlotCount = 6;
             if (c.comboMaxLimit < 1) c.comboMaxLimit = 5;
+            if (c.scoreDoubleMaxStacks < 1) c.scoreDoubleMaxStacks = 8;
+            if (c.scoreDoubleMaxStacks > 20) c.scoreDoubleMaxStacks = 20;
             if (c.centerBonusScore < 0) c.centerBonusScore = 0;
             if (c.baseScorePerJump < 1) c.baseScorePerJump = 1;
             if (c.comboMultiply < 0f) c.comboMultiply = 0.2f;
@@ -315,8 +570,11 @@ namespace GoldJump
             if (c.horizontalOffsetRange < 0f) c.horizontalOffsetRange = 0f;
             if (c.verticalOffsetRange < 0f) c.verticalOffsetRange = 0f;
             if (c.platformMinDistance < 0f) c.platformMinDistance = 0f;
-            if (c.defaultScaleReduceValue < 0f) c.defaultScaleReduceValue = 0f;
-            if (c.defaultGoldProbability < 0f || c.defaultGoldProbability > 1f) c.defaultGoldProbability = 0.1f;
+            if (c.startPlatformScale <= 0.1f) c.startPlatformScale = 1.1f;
+            if (c.defaultPlatformOuterRadius <= 0f) c.defaultPlatformOuterRadius = 70f;
+            if (c.defaultPlatformInnerRadius <= 0f) c.defaultPlatformInnerRadius = 30f;
+            if (c.defaultPlatformInnerRadius > c.defaultPlatformOuterRadius)
+                c.defaultPlatformInnerRadius = c.defaultPlatformOuterRadius;
             if (c.stepDoubleCount < 1) c.stepDoubleCount = 5;
             if (c.timeDoubleSec < 0.1f) c.timeDoubleSec = 8f;
             if (c.maxChargeTime < 0.1f) c.maxChargeTime = 1.15f;
@@ -328,10 +586,8 @@ namespace GoldJump
             if (c.jumpDurationMax < c.jumpDurationMin) c.jumpDurationMax = c.jumpDurationMin + 0.2f;
             if (c.jumpArcHeight < 0.05f) c.jumpArcHeight = 1.1f;
             if (c.fallGravity < 1f) c.fallGravity = 28f;
-            if (c.centerRadiusRatio <= 0f || c.centerRadiusRatio > 0.9f) c.centerRadiusRatio = 0.34f;
             if (c.cameraOrthoSize < 2f) c.cameraOrthoSize = 5f;
             if (c.cameraFollowLerp < 0.1f) c.cameraFollowLerp = 5f;
-            if (c.cameraLookAhead < 0f) c.cameraLookAhead = 0.9f;
             if (c.cameraLookUp < 0f) c.cameraLookUp = 0.2f;
             if (c.cameraOffsetX == 0f && c.cameraOffsetZ == 0f)
             {
@@ -341,11 +597,9 @@ namespace GoldJump
             }
 
             if (c.cameraOffsetY < 1f) c.cameraOffsetY = 8f;
-            if (c.platformBodyHeight < 0.2f) c.platformBodyHeight = 0.9f;
-            if (c.platformLayerCount < 1) c.platformLayerCount = 5;
-            if (c.platformLayerCount > 10) c.platformLayerCount = 10;
-            if (c.groundY > -0.1f) c.groundY = -0.9f;
+            if (c.groundY > -0.1f) c.groundY = -2.8f;
             if (c.pawnScale < 0.5f) c.pawnScale = 1.5f;
+            if (c.pawnResourcePath == null) c.pawnResourcePath = "";
             if (c.lightIntensity < 0.1f) c.lightIntensity = 0.9f;
             if (c.shadowStrength < 0f || c.shadowStrength > 1f) c.shadowStrength = 0.5f;
             if (c.platformPopTime < 0.01f) c.platformPopTime = 0.18f;

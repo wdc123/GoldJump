@@ -12,9 +12,11 @@
 - 松手：棋子自动朝“下一块平台”的方向抛物线起跳，蓄力决定跳跃距离。
 - 二维逻辑中的“向右/向上”会分别投影到等距画面的右上 / 左上，和 demo 的平台分布一致。
 - 落点完全离开下一块平台且没有踩回当前平台：坠落死亡。
-- 落在平台中心区域：中心命中特效 + 连击 +1，加分。
-- 金台：落地后暂停，弹出 3 选 1 增益，观看（模拟）激励视频后生效。
-- 死亡：可看广告复活，回到上一个成功平台，分数 / 步数 / 增益保留。
+- 落在平台中心区域（`PlatformConfig.Radius_Small` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。
+- 道具栏：界面下方 3 个道具框；开局赠送 1 个复活道具放在第一格。使用下方道具需要观看激励视频广告，完整播放后才消耗道具并生效；广告关闭/加载失败/未播放完成时不消耗道具、不生效；广告未就绪时道具不可用。
+- 金台：落地后过滤掉当前已有的道具，从 `ItemConfig` 道具池随机取 1 个放入道具框；没有空位则跳过。
+- 道具效果：复活（坠落时使用，回到上一个成功平台并保留分数/步数/增益）、100%跳跃（立刻跳到下一个平台中心）、限时积分翻倍、步数积分翻倍（HUD 展示剩余倒计时/剩余步数）。
+- 死亡：有复活道具时可立即复活；没有则只能结算。
 
 ## 目录
 
@@ -29,9 +31,9 @@ Assets/Game/
     PlatformData.cs         平台数据 + 配置贴图外观、金台 3D 外观与灯光、弹入动画
     PlayerPiece.cs          3D 棋子外观、蓄力形变、抛物线跳跃、坠落
     PlatformGenerator.cs    平台池预生成、方向/距离/偏移/避免重叠；画面只保留上一个/当前/下一个三块台子
-    BuffSystem.cs           三种增益的定义与随机选项
-    AdService.cs            激励视频中间层（默认模拟广告）
-    GameUI.cs               浅色极简 HUD、金台/死亡/结算/暂停/开始界面
+    BuffSystem.cs           道具栏（3 格）与 BuffType 定义
+    AdService.cs            激励视频中间层（预留，默认模拟广告）
+    GameUI.cs               浅色极简 HUD、下方三个道具框、死亡/结算/暂停/开始界面
   Tool/
     PlatformShape.cs        圆形 / 正方形 / 等边三角形落点判定（二维逻辑）
     IsoFactory.cs           二维逻辑坐标到等距 3D 的映射、材质、几何体
@@ -40,24 +42,31 @@ Assets/Game/
 Assets/Resources/
   Config/GlobalConfig.json  全局数值与等距表现参数
   Config/BarrierConfig.json 分段难度
-  Config/PlatformConfig.json 台子池
+  Config/PlatformConfig.json 台子池（外半径 Radius_Big / 内半径 Radius_Small）
+  Config/ItemConfig.json     道具池（Id、Desc、BuffId）
+  Config/BuffConfig.json     增益效果（Id、Name、Type、Value、Desc）
   UI/demo.jpg               表现参考图
   UI/pf_1..3.png            普通台子贴图（由 PlatformConfig.PhotoPath 指定）
 ```
 
 ## 配置
 
-数值源头是 `Excel/` 下的三张表：`ConstConfig.xlsx`（键值表，对应 `GlobalConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`GlobalConfig.json` 为单对象，`BarrierConfig/PlatformConfig.json` 为 `{"items":[...]}`），重新 Play 即可生效。缺文件或 JSON 损坏时回退到 `ConfigLoader` 内置默认值。
+数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `GlobalConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`GlobalConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。缺文件或 JSON 损坏时回退到 `ConfigLoader` 内置默认值。
 
-- `GlobalConfig`：平台池数量、复活次数、金台尺寸/概率、计分、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`、镜头、模拟广告等。
+- `GlobalConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
+- 通关规则：`PlatformGenerator` 只生成在 `BarrierConfig` 中有对应步数分段的平台；当下一步数没有匹配到任何分段时停止生成新平台，玩家走完最后一块有效平台后进入结算并提示“恭喜通关！”（将最后一段的 `endStep` 改为有限值即可限定通关步数，例如 `endStep = 24` 表示走完该段后通关）。
+- 棋子配置：`pawnScale` 控制棋子整体大小（同时作用于 3D 棋子和贴图棋子）；`pawnResourcePath` 填 `Resources/UI` 下的贴图名（如 `pawn_1`，也可写完整 `UI/pawn_1`），生成棋子时优先使用该贴图并自动面向相机，为空或找不到资源时回退到内置 3D 棋子。
 - `cameraOrthoSize` / `cameraOffsetX/Y/Z` / `cameraLookUp`：等距相机大小与跟随目标（镜头只跟随棋子，不再朝下一台取景）。
-- `platformBodyHeight` / `platformLayerCount` / `groundY` / `pawnScale`：台子叠层高度、层数、地面高度、棋子大小。
+- `groundY` / `pawnScale`：坠落停止高度（地面不显示，背景保持纯色，棋子坠落时停在 `groundY` 高度，不会穿透到更下方）、棋子大小。
 - `lightEulerX/Y` / `lightIntensity` / `shadowStrength`：主光方向、亮度和阴影强度。
-- `BarrierConfig`：`startStep` ~ `endStep` 闭区间。按台子生成序号（即玩家到达该台时的步数）累计缩小：
-  `size = BaseSize × (1 - Σ(scaleReduceValue × 该分段已走步数))`，最后夹到 `normalPlatformMinSize`。
-  这样跨分段时台子尺寸不会突然回弹。
-- `PlatformConfig`：按 `Weight` 权重抽取；`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名，普通台子按它显示配置图。贴图缺失时回退到 3D 几何体。
-- 金台固定使用 `goldPlatformFixedSize`，保持暖金色 3D 外观 + 点光源呼吸光；`goldPlatformPath` 暂未用于金台外观。
+- `BarrierConfig`：`startStep` ~ `endStep` 闭区间。按台子生成序号（即玩家到达该台时的步数）匹配分段。
+  每个步数生成平台时：先按当前分段的 `shrinkProbability`（0~1）判定本次是否缩小；若缩小，则在 `[scaleReduceMin, scaleReduceMax]` 中随机一个值作为本次缩小比例增量并累计到总缩小比例。未触发缩小则维持当前尺寸。
+  `外半径 = Radius_Big × (1 - 累计缩小比例)`（累计缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`。
+  内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。若某一步数没有匹配到任何分段，则不再生成该步数的平台，走完前面的平台后提示“恭喜通关”。
+- `PlatformConfig`：按 `Weight` 权重抽取；`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名数组（Excel 中类型为 `[]string`，多个用逗号分隔），生成台子时从数组中随机取一个作为该台子的贴图。`Radius_Big` 是外半径（中心到最远点距离），决定台面面积；`Radius_Small` 是内半径（中心判定圆半径）。贴图缺失时回退到 3D 几何体。
+- 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 随机抽到的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。每张台子图在 `SpriteFactory` 中登记了实际的顶面中心与有效宽度（如 `pf_1_4`、`pf_2_2` 为高底座造型，顶面在图片上方且保留完整底部），保证棋子落在逻辑中心时视觉上正好站在台面中心、台子底部不被裁切或遮挡。金色台子固定使用 `goldPlatformFixedSize`（外直径，不受缩小比例影响），并保留金色点光源呼吸光。
+- `ItemConfig`：`Id`、`Desc`、`BuffId`（对应 `BuffConfig.Id`）。
+- `BuffConfig`：`Id`、`Name`、`Type`（1 复活 / 2 百分百跳跃 / 3 限时积分翻倍 / 4 步数积分翻倍）、`Value`（限时秒数 / 步数）、`Desc`。
 
 > `excel_import.py` 的原始数组 JSON 与生成的 C# / ConstKey 会输出到 `Generated/`（在 `Assets` 外，不参与 Unity 编译，仅供查看）；游戏运行时读取的是 `Assets/Resources/Config/` 下按 `ConfigLoader` 格式生成的 JSON。
 
@@ -74,11 +83,11 @@ AdService.Provider = new MyWechatRewardedAdProvider();
 接口只有：
 
 ```csharp
-bool IsReady(string placement);                 // placement: "buff" / "revive"
+bool IsReady(string placement);                 // placement: "item" / "revive"
 void Show(string placement, Action<bool> onComplete); // 完整播放才回调 true
 ```
 
-游戏逻辑只会在 `IsReady == true` 时允许播放；复活按钮在广告未就绪时会置灰，增益广告未就绪时点击会提示且不扣奖励。
+游戏逻辑只会在 `IsReady == true` 时允许播放；道具使用与复活按钮都会先检查广告是否就绪，未就绪时按钮置灰或提示，且不会消耗道具。
 
 ## 数据
 
@@ -91,14 +100,13 @@ void Show(string placement, Action<bool> onComplete); // 完整播放才回调 t
 
 - 生成、跳跃、碰撞全部在二维逻辑平面计算；渲染时通过 `IsoWorld.ToWorld` 旋转到等距 3D 世界。
 - 落点使用棋子中心点判定，正好压到台面边缘也算落上（`<=`）。
-- 正方形顶面使用 `|x| + |y| <= 半宽`；在等距画面中它自然显示为菱形。
-- 等边三角形按三个半平面判定，3D 版用三棱柱网格显示。
-- 中心区域为同一形状按 `centerRadiusRatio` 缩小后的范围。
+- 圆形：`|p| <= Radius_Big`；正方形顶面：轴对齐正方形，`|x| <= Radius_Big/√2` 且 `|y| <= Radius_Big/√2`（四个顶点到中心距离等于外半径，在等距画面中投影为菱形，与资源图一致）；等边三角形：外接圆半径等于 `Radius_Big`，逻辑顶点角度为 -15° / 105° / 225°（在等距画面中投影为左上、右上、下方三个角，与资源图朝向一致），按三个半平面判定。
+- 中心区域为以台面中心为圆心、半径 `Radius_Small`（按台子缩放比例换算后）的圆。
 - 台子顶面统一在逻辑高度 `y = 0`，棋子和所有落点都在该平面；台身向下叠层。
 
 ## 其他
 
 - 连击上限 `comboMaxLimit` 同时限制层数与倍率；非中心落地清空连击。
-- 步数翻倍 / 限时翻倍可叠加，得分倍率为 `2^层数`。
-- “下一步必定成功”是保险：下一次本来会坠落的跳跃强制落到目标平台中心附近（按非中心结算）。
-- 坠落时按策划案清空连击；复活只回到上一个成功平台，分数、步数、增益保持不变，复活流程不额外重置连击。
+- 步数翻倍 / 限时翻倍可叠加，得分倍率为 `2^层数`，最大叠加层数由 `scoreDoubleMaxStacks` 配置。
+- 道具栏格子数量由 `itemSlotCount` 配置（默认 3，最多 6），单局临时数据不持久化；使用道具需先完整观看激励视频广告（`AdService` placement：`item` / `revive`），广告完成后立刻生效并消耗道具，广告失败则保留道具。复活道具在死亡面板使用，点击道具框只提示。
+- 坠落时按策划案清空连击；使用复活道具只回到上一个成功平台，分数、步数、增益保持不变，复活流程不额外重置连击。

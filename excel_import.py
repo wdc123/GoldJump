@@ -4,7 +4,7 @@ Excel 配置导入工具（Unity 版）
 读取 Excel 目录下每个 .xlsx 文件的工作表（默认 Sheet1），默认只生成游戏运行时读取的 JSON：
   Assets/Resources/Config/<...>.json
     - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
-    - BarrierConfig / PlatformConfig -> {"items":[...]}（JsonUtility 需要对象包裹）
+    - BarrierConfig / PlatformConfig / ItemConfig / BuffConfig -> {"items":[...]}（JsonUtility 需要对象包裹）
 
 以下为可选产物，默认不生成（需要时再传对应参数）：
   - 原始数组 JSON        -> --json-dir <目录>
@@ -68,10 +68,10 @@ CONST_KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 
 # 这几张表的运行时 JSON 需要按游戏 ConfigLoader 的格式输出：
 #   - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
-#   - BarrierConfig / PlatformConfig -> {"items":[...]}（游戏用 JsonUtility 包一层对象解析）
+#   - BarrierConfig / PlatformConfig / ItemConfig / BuffConfig -> {"items":[...]}（游戏用 JsonUtility 包一层对象解析）
 # 其它表仍按普通数组输出。
 CONST_RUNTIME_NAME = "GlobalConfig"
-WRAPPED_RUNTIME_TABLES = {"BarrierConfig", "PlatformConfig"}
+WRAPPED_RUNTIME_TABLES = {"BarrierConfig", "PlatformConfig", "ItemConfig", "BuffConfig"}
 
 
 # ----------------------------------------------------------------------
@@ -243,7 +243,14 @@ def parse_array_cell(value, elem_type):
     else:
         text = str(value).strip()
         if text.startswith("["):
-            items = json.loads(text)
+            try:
+                items = json.loads(text)
+            except json.JSONDecodeError:
+                # 兼容 []string 在 Excel 里写成 [a,b,c]（不带 JSON 引号）的写法
+                if elem_type != "string":
+                    raise
+                inner = text[1:-1] if text.endswith("]") else text[1:]
+                items = [part.strip().strip("\"'") for part in inner.split(",") if part.strip() != ""]
         elif elem_type == "string":
             items = [part.strip() for part in text.split(",") if part.strip() != ""]
         else:

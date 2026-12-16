@@ -21,6 +21,11 @@ namespace GoldJump
         Transform root;
         int currentActiveIndex;
         int nextIndex;
+        // 当 nextIndex 在 BarrierConfig 中没有匹配的分段时置为 true，之后不再生成新平台（通关）。
+        bool generationFinished;
+        // 当前累计的台子缩小比例：每生成一个平台先按该步分段的缩小概率判定是否缩小，
+        // 若缩小则在 [scaleReduceMin, scaleReduceMax] 中随机一个值累加进来。
+        float accumulatedShrink;
 
         public PlatformGenerator(GlobalConfig config, List<BarrierConfig> barriers, List<PlatformConfig> platformConfigs)
         {
@@ -61,6 +66,8 @@ namespace GoldJump
             active.Clear();
             currentActiveIndex = 0;
             nextIndex = 0;
+            generationFinished = false;
+            accumulatedShrink = 0f;
 
             PlatformData start = CreateStartPlatform();
             active.Add(start);
@@ -182,11 +189,24 @@ namespace GoldJump
 
         void GenerateBatch()
         {
+            if (generationFinished)
+            {
+                return;
+            }
+
             int count = Mathf.Max(1, config.batchGenCount);
             for (int i = 0; i < count; i++)
             {
+                // BarrierConfig 里没有对应步数的分段时不再生成平台，玩家走完最后一块有效平台后通关。
+                BarrierConfig barrier = ConfigLoader.FindBarrier(barriers, nextIndex);
+                if (barrier == null)
+                {
+                    generationFinished = true;
+                    break;
+                }
+
                 PlatformData previous = LastGenerated();
-                PlatformData data = CreatePlatform(previous, nextIndex);
+                PlatformData data = CreatePlatform(previous, nextIndex, barrier);
                 nextIndex++;
                 pool.Add(data);
             }
@@ -207,63 +227,82 @@ namespace GoldJump
             // 开始台固定用方块，因此从配置里优先挑一个正方形台子的资源，保证贴图和落点判定一致。
             PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
             PlatformType type = PlatformType.Square;
-            float size = (pc != null ? pc.BaseSize : 140f) * 1.1f;
+            float baseOuter = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
+            float baseInner = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
+            float startScale = config.startPlatformScale > 0.1f ? config.startPlatformScale : 1.1f;
+            float outerRadius = baseOuter * startScale;
+            float innerRadius = ConfigLoader.ComputeInnerRadius(baseInner, baseOuter, outerRadius);
             return new PlatformData
             {
                 Index = 0,
                 Step = 0,
                 Center = Vector2.zero,
-                SizePx = size,
+                OuterRadiusPx = outerRadius,
+                InnerRadiusPx = innerRadius,
                 Type = type,
-                PhotoPath = pc != null ? pc.PhotoPath : "pf_2",
+                PhotoPath = ConfigLoader.PickPhotoPath(pc, "pf_2"),
                 IsGold = false,
             };
         }
 
-        PlatformData CreatePlatform(PlatformData previous, int step)
+        PlatformData CreatePlatform(PlatformData previous, int step, BarrierConfig barrier)
         {
-            BarrierConfig barrier = ConfigLoader.FindBarrier(barriers, step);
             PlatformConfig pc = PickPlatformConfig();
             PlatformType type = ToPlatformType(pc != null ? pc.Typ : 1);
 
-            bool gold = Random.value < ConfigLoader.GetGoldProbability(config, barrier);
-            float size;
+            // 先按当前步数所在分段的缩小概率判断本次是否缩小；若缩小，再从该分段的缩小比例范围内随机一个值累加。
+            float shrinkAmount;
+            if (ConfigLoader.TryRollShrink(barrier, out shrinkAmount))
+            {
+                accumulatedShrink = Mathf.Min(0.9f, accumulatedShrink + shrinkAmount);
+            }
+
+            bool gold = Random.value < ConfigLoader.GetGoldProbability(barrier);
+            float outerRadius;
+            float innerRadius;
             string photoPath;
             if (gold)
             {
+                // 金色平台固定尺寸，不受分段缩小比例影响；外直径由 goldPlatformFixedSize 决定。
                 type = PlatformType.Circle;
                 photoPath = config.goldPlatformPath;
-                size = config.goldPlatformFixedSize;
+                outerRadius = config.goldPlatformFixedSize * 0.5f;
+                float innerCfg = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
+                float outerCfg = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
+                innerRadius = ConfigLoader.ComputeInnerRadius(innerCfg, outerCfg, outerRadius);
             }
             else
             {
-                photoPath = pc != null ? pc.PhotoPath : "pf_1";
-                float baseSize = pc != null ? pc.BaseSize : 140f;
-                size = ConfigLoader.ComputePlatformSize(config, barriers, barrier, baseSize, step);
+                // 普通台子从该配置的 PhotoPath 数组中随机获取贴图资源路径。
+                photoPath = ConfigLoader.PickPhotoPath(pc, "pf_1");
+                float baseOuter = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
+                float baseInner = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
+                outerRadius = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, accumulatedShrink);
+                innerRadius = ConfigLoader.ComputeInnerRadius(baseInner, baseOuter, outerRadius);
             }
 
-            Vector2 center = GeneratePosition(previous, size, type);
+            Vector2 center = GeneratePosition(previous, outerRadius, type);
             return new PlatformData
             {
                 Index = step,
                 Step = step,
                 Center = center,
-                SizePx = size,
+                OuterRadiusPx = outerRadius,
+                InnerRadiusPx = innerRadius,
                 Type = type,
                 PhotoPath = photoPath,
                 IsGold = gold,
             };
         }
 
-        Vector2 GeneratePosition(PlatformData previous, float newSizePx, PlatformType newType)
+        Vector2 GeneratePosition(PlatformData previous, float newOuterRadiusPx, PlatformType newType)
         {
             Vector2 previousCenter = previous.Center;
 
             // 两个台子边缘之间的最小间隙由 platformMinDistance（世界单位）控制。
-            // 换成中心距离 = 两台外接半径之和 + 最小边缘间隙，保证台子不重叠且边缘至少间隔该值。
-            float radiusPrevious = PlatformShape.BoundingRadius(previous.Type, previous.HalfSizeWorld);
-            float newHalfWorld = newSizePx * 0.5f / ConfigLoader.PixelsPerUnit;
-            float radiusNew = PlatformShape.BoundingRadius(newType, newHalfWorld);
+            // 换成中心距离 = 两台外半径之和 + 最小边缘间隙，保证台子不重叠且边缘至少间隔该值。
+            float radiusPrevious = previous.OuterRadiusWorld;
+            float radiusNew = newOuterRadiusPx / ConfigLoader.PixelsPerUnit;
             float minCenterDistance = radiusPrevious + radiusNew + config.platformMinDistance;
 
             float minWorld = config.jumpDistanceMin / ConfigLoader.PixelsPerUnit;
@@ -304,7 +343,7 @@ namespace GoldJump
                 candidate = previousCenter + offset;
                 fallback = candidate;
 
-                if (!Overlaps(candidate, newSizePx))
+                if (!Overlaps(candidate, newOuterRadiusPx))
                 {
                     return candidate;
                 }
@@ -313,7 +352,7 @@ namespace GoldJump
             return fallback;
         }
 
-        bool Overlaps(Vector2 center, float sizePx)
+        bool Overlaps(Vector2 center, float outerRadiusPx)
         {
             int checkCount = Mathf.Min(2, active.Count + pool.Count);
             for (int i = 0; i < checkCount; i++)
@@ -327,7 +366,7 @@ namespace GoldJump
                     continue;
                 }
 
-                float minDistance = (sizePx + other.SizePx) * 0.5f * 0.85f / ConfigLoader.PixelsPerUnit;
+                float minDistance = (outerRadiusPx + other.OuterRadiusPx) * 0.85f / ConfigLoader.PixelsPerUnit;
                 if (Vector2.Distance(center, other.Center) < minDistance)
                 {
                     return true;
