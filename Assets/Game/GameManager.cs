@@ -791,6 +791,8 @@ namespace GoldJump
         {
             if (generator == null || generator.NextTarget == null)
             {
+                // 广告已经看完但没有可跳的平台：不消耗道具，并恢复到可操作状态，避免停留在 Modal 卡死。
+                state = GameState.Ready;
                 ui.Toast("暂无可跳向的平台");
                 return;
             }
@@ -885,6 +887,11 @@ namespace GoldJump
 
         void OnReviveClicked()
         {
+            if (state != GameState.Dead)
+            {
+                return;
+            }
+
             int slot = inventory.FindSlotByBuffType(BuffType.Revive, buffConfigs);
             if (slot < 0)
             {
@@ -900,6 +907,12 @@ namespace GoldJump
             // 使用复活道具同样需要观看激励视频：完整播放后才消耗道具并复活。
             ads.ShowRewarded("revive", success =>
             {
+                // 广告播放期间玩家可能已经点了“结束本局”或重开，此时不能再复活。
+                if (state != GameState.Dead)
+                {
+                    return;
+                }
+
                 if (!success)
                 {
                     ui.Toast("广告未完成，无法复活");

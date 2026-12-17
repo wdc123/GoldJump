@@ -83,58 +83,79 @@ namespace GoldJump
             }
         }
 
-        // 未登记贴图的兜底底部裁剪比例（去掉底部水印）；已登记贴图使用各自的裁剪比例。
-        const float PlatformSpriteBottomCut = 0.045f;
+        // ------------------------------------------------------------------ 台子出图规范
+        // 所有台子贴图（含金色台子）统一按项目根目录《台子出图规范.md》出图，
+        // 代码不再为单张图登记数据。检查脚本：项目根目录 python check_platform_art.py。
+        // 修改以下规范值时，要同步修改 check_platform_art.py 和《台子出图规范.md》。
+        /// <summary>规范画布宽度（像素）。</summary>
+        public const float ArtCanvasWidth = 1152f;
+        /// <summary>规范画布高度（像素）。</summary>
+        public const float ArtCanvasHeight = 2048f;
+        /// <summary>顶面中心横坐标占画布宽度的比例（从左往右）。</summary>
+        public const float ArtAnchorX = 0.5f;
+        /// <summary>顶面中心纵坐标占画布高度的比例（从上往下），即第 900 行。</summary>
+        public const float ArtAnchorY = 900f / 2048f;
+        /// <summary>顶面在屏幕水平方向的宽度占画布宽度的比例（691 像素）。</summary>
+        public const float ArtTopWidthRatio = 0.6f;
+        /// <summary>底部留空区域占画布高度的比例（约 100 像素），加载时裁掉，用于去除水印。</summary>
+        public const float ArtBottomCut = 0.045f;
 
         struct PlatformSpriteMeta
         {
             // 顶面中心在原始图片中的归一化位置：AnchorX 从左向右，AnchorY 从上向下。
             public float AnchorX;
             public float AnchorY;
-            // 有效台面最大宽度占整张贴图宽度的比例，用于把配置外半径换算成实际显示尺寸。
+            // 顶面在屏幕水平方向的宽度占整张贴图宽度的比例。
             public float WidthRatio;
-            // 从底部裁掉的贴图比例（用于去掉底部水印，不能裁到平台本体）。
+            // 从底部裁掉的贴图比例。
             public float BottomCut;
         }
 
-        // 不同资源图的台面位置/宽度不一致（例如 pf_1_4、pf_2_2 是高底座造型，顶面在图片较上方），
-        // 这里为每张台子图记录实际的顶面中心与有效宽度，保证棋子落在逻辑中心时视觉上正好站在台面中心。
-        static readonly Dictionary<string, PlatformSpriteMeta> PlatformMeta = BuildPlatformMeta();
-
-        static Dictionary<string, PlatformSpriteMeta> BuildPlatformMeta()
+        static readonly PlatformSpriteMeta SpecMeta = new PlatformSpriteMeta
         {
+            AnchorX = ArtAnchorX,
+            AnchorY = ArtAnchorY,
+            WidthRatio = ArtTopWidthRatio,
+            BottomCut = ArtBottomCut,
+        };
+
+        // 【过渡期兼容】以下旧贴图不符合出图规范，暂时保留实测数据，保证替换前显示与判定一致。
+        // 美术按规范重新出图并通过 check_platform_art.py 检查后，删除对应行即可；全部删完后可删除整个表。
+        // 新资源不要再往这里加。
+        static readonly Dictionary<string, PlatformSpriteMeta> LegacyMeta = BuildLegacyMeta();
+
+        static Dictionary<string, PlatformSpriteMeta> BuildLegacyMeta()
+        {
+            // 2026-12-17：旧图已全部按规范重出，表已清空。仅在临时引入不合规贴图时使用，例如：
+            // AddLegacy(map, "pf_x_x", 顶面中心行号, 顶面宽度占比, 顶面中心横向占比);
             var map = new Dictionary<string, PlatformSpriteMeta>();
-            // 圆形台子
-            AddPlatformMeta(map, "pf_1_1", 802f, 2048f, 0.726f, 0.045f);
-            AddPlatformMeta(map, "pf_1_2", 887f, 2048f, 0.643f, 0.045f);
-            AddPlatformMeta(map, "pf_1_3", 851f, 2048f, 0.858f, 0.045f);
-            AddPlatformMeta(map, "pf_1_4", 787f, 2048f, 0.842f, 0.045f, 0.5052f);
-            AddPlatformMeta(map, "pf_1_5", 689f, 2048f, 0.706f, 0.045f);
-            // 正方形台子
-            AddPlatformMeta(map, "pf_2_1", 800f, 2048f, 0.646f, 0.045f);
-            AddPlatformMeta(map, "pf_2_2", 752f, 2048f, 0.651f, 0.045f);
-            AddPlatformMeta(map, "pf_2_3", 908f, 2048f, 0.743f, 0.045f);
-            AddPlatformMeta(map, "pf_2_4", 932f, 2048f, 0.614f, 0.045f);
-            AddPlatformMeta(map, "pf_2_5", 944f, 2048f, 0.665f, 0.045f, 0.501f);
-            // 三角形台子：顶面中心按实际顶面重心设置（当前资源为 pf_3_1 黄色三角形、pf_3_2 粉色玻璃三角形）
-            AddPlatformMeta(map, "pf_3_1", 752f, 2048f, 0.675f, 0.045f, 0.4855f);
-            AddPlatformMeta(map, "pf_3_2", 805f, 2048f, 0.729f, 0.045f, 0.4905f);
             return map;
         }
 
-        static void AddPlatformMeta(Dictionary<string, PlatformSpriteMeta> map, string photoPath,
-            float anchorRow, float imageHeight, float widthRatio, float bottomCut, float anchorX = 0.5f)
+        static void AddLegacy(Dictionary<string, PlatformSpriteMeta> map, string photoPath,
+            float anchorRow, float widthRatio, float anchorX = 0.5f)
         {
             map[photoPath] = new PlatformSpriteMeta
             {
                 AnchorX = anchorX,
-                AnchorY = anchorRow / Mathf.Max(1f, imageHeight),
+                AnchorY = anchorRow / ArtCanvasHeight,
                 WidthRatio = widthRatio,
-                BottomCut = bottomCut,
+                BottomCut = ArtBottomCut,
             };
         }
 
-        /// <summary>按 Resources/UI 下的配置名字加载台子图，按该资源图的实际顶面位置设置轴心并裁掉底部水印。</summary>
+        static PlatformSpriteMeta GetMeta(string photoPath)
+        {
+            PlatformSpriteMeta meta;
+            if (!string.IsNullOrEmpty(photoPath) && LegacyMeta.TryGetValue(photoPath, out meta))
+            {
+                return meta;
+            }
+
+            return SpecMeta;
+        }
+
+        /// <summary>按 Resources/UI 下的配置名字加载台子图：轴心放在规范规定的顶面中心，并裁掉底部留空区域。</summary>
         public static Sprite LoadPlatformSprite(string photoPath, PlatformType type)
         {
             if (string.IsNullOrEmpty(photoPath))
@@ -142,7 +163,7 @@ namespace GoldJump
                 return null;
             }
 
-            string cacheKey = photoPath + "|" + (int)type;
+            string cacheKey = photoPath;
             Sprite cached;
             if (PlatformCache.TryGetValue(cacheKey, out cached) && cached != null)
             {
@@ -167,24 +188,18 @@ namespace GoldJump
                 return null;
             }
 
-            float cut;
-            float pivotX = 0.5f;
-            float pivotY;
-            PlatformSpriteMeta meta;
-            if (PlatformMeta.TryGetValue(photoPath, out meta))
+            if (!Mathf.Approximately(texture.width * ArtCanvasHeight, texture.height * ArtCanvasWidth))
             {
-                cut = meta.BottomCut;
-                float kept = Mathf.Max(0.05f, 1f - cut);
-                pivotX = Mathf.Clamp(meta.AnchorX, 0.01f, 0.99f);
-                pivotY = Mathf.Clamp((kept - meta.AnchorY) / kept, 0.05f, 0.95f);
-            }
-            else
-            {
-                cut = PlatformSpriteBottomCut;
-                pivotY = GetPlatformSpritePivotY(type);
+                Debug.LogWarning("[Visual] 台子贴图 " + photoPath + " 尺寸 " + texture.width + "x" + texture.height
+                                 + " 不符合出图规范的 " + ArtCanvasWidth + "x" + ArtCanvasHeight + " 比例，显示位置可能偏移。");
             }
 
-            cut = Mathf.Clamp(cut, 0f, 0.4f);
+            PlatformSpriteMeta meta = GetMeta(photoPath);
+            float cut = Mathf.Clamp(meta.BottomCut, 0f, 0.4f);
+            float kept = Mathf.Max(0.05f, 1f - cut);
+            float pivotX = Mathf.Clamp(meta.AnchorX, 0.01f, 0.99f);
+            float pivotY = Mathf.Clamp((kept - meta.AnchorY) / kept, 0.05f, 0.95f);
+
             var rect = new Rect(0f, texture.height * cut, texture.width, texture.height * (1f - cut));
             Sprite sprite = Sprite.Create(
                 texture,
@@ -267,41 +282,10 @@ namespace GoldJump
             return sprite;
         }
 
-        /// <summary>台子贴图中“有效台面”大约占整张贴图宽度的比例，用于把配置尺寸换算成实际显示尺寸。</summary>
+        /// <summary>台子贴图中顶面水平宽度占整张贴图宽度的比例（规范值 0.6，过渡期旧图用实测值）。</summary>
         public static float GetPlatformSpriteWidthRatio(string photoPath, PlatformType type)
         {
-            PlatformSpriteMeta meta;
-            if (!string.IsNullOrEmpty(photoPath) && PlatformMeta.TryGetValue(photoPath, out meta))
-            {
-                return meta.WidthRatio;
-            }
-
-            switch (type)
-            {
-                case PlatformType.Square:
-                    return 0.735f;
-                case PlatformType.Triangle:
-                    return 0.62f;
-                default:
-                    return 0.76f;
-            }
-        }
-
-        /// <summary>
-        /// 裁剪后贴图中“台面中心”的归一化高度（相对裁剪区域底边）。
-        /// 让棋子的脚正好落在贴图顶面中心，而不是贴图中心。
-        /// </summary>
-        static float GetPlatformSpritePivotY(PlatformType type)
-        {
-            switch (type)
-            {
-                case PlatformType.Square:
-                    return 0.57f;
-                case PlatformType.Triangle:
-                    return 0.55f;
-                default:
-                    return 0.54f;
-            }
+            return GetMeta(photoPath).WidthRatio;
         }
 
         static Sprite CreateCircleSprite()

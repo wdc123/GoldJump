@@ -12,7 +12,7 @@
 - 松手：棋子自动朝“下一块平台”的方向抛物线起跳，蓄力决定跳跃距离。
 - 二维逻辑中的“向右/向上”会分别投影到等距画面的右上 / 左上，和 demo 的平台分布一致。
 - 落点完全离开下一块平台且没有踩回当前平台：坠落死亡。
-- 落在平台中心区域（`PlatformConfig.Radius_Small` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。
+- 落在平台中心区域（`PlatformConfig.Radius` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。
 - 道具栏：界面下方 3 个道具框；开局赠送 1 个复活道具放在第一格。使用下方道具需要观看激励视频广告，完整播放后才消耗道具并生效；广告关闭/加载失败/未播放完成时不消耗道具、不生效；广告未就绪时道具不可用。
 - 金台：落地后过滤掉当前已有的道具，从 `ItemConfig` 道具池随机取 1 个放入道具框；没有空位则跳过。
 - 道具效果：复活（坠落时使用，回到上一个成功平台并保留分数/步数/增益）、100%跳跃（立刻跳到下一个平台中心）、限时积分翻倍、步数积分翻倍（HUD 展示剩余倒计时/剩余步数）。
@@ -42,7 +42,7 @@ Assets/Game/
 Assets/Resources/
   Config/GlobalConfig.json  全局数值与等距表现参数
   Config/BarrierConfig.json 分段难度
-  Config/PlatformConfig.json 台子池（外半径 Radius_Big / 内半径 Radius_Small）
+  Config/PlatformConfig.json 台子池（PhotoPath / Typ / Radius 中心半径 / Length 边长或半径 / Angle 摆放角度）
   Config/ItemConfig.json     道具池（Id、Desc、BuffId）
   Config/BuffConfig.json     增益效果（Id、Name、Type、Value、Desc）
   UI/demo.jpg               表现参考图
@@ -53,7 +53,7 @@ Assets/Resources/
 
 数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `GlobalConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`GlobalConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。缺文件或 JSON 损坏时回退到 `ConfigLoader` 内置默认值。
 
-- `GlobalConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
+- `GlobalConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`（世界单位，1 = 100 设计像素；相邻台子中心距离在 `[max(jumpDistanceMin, 两台外接半径之和 + 该间隙), jumpDistanceMax]` 内均匀随机）、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
 - 通关规则：`PlatformGenerator` 只生成在 `BarrierConfig` 中有对应步数分段的平台；当下一步数没有匹配到任何分段时停止生成新平台，玩家走完最后一块有效平台后进入结算并提示“恭喜通关！”（将最后一段的 `endStep` 改为有限值即可限定通关步数，例如 `endStep = 24` 表示走完该段后通关）。
 - 棋子配置：`pawnScale` 控制棋子整体大小（同时作用于 3D 棋子和贴图棋子）；`pawnResourcePath` 填 `Resources/UI` 下的贴图名（如 `pawn_1`，也可写完整 `UI/pawn_1`），生成棋子时优先使用该贴图并自动面向相机，为空或找不到资源时回退到内置 3D 棋子。
 - `cameraOrthoSize` / `cameraOffsetX/Y/Z` / `cameraLookUp`：等距相机大小与跟随目标（镜头只跟随棋子，不再朝下一台取景）。
@@ -61,10 +61,10 @@ Assets/Resources/
 - `lightEulerX/Y` / `lightIntensity` / `shadowStrength`：主光方向、亮度和阴影强度。
 - `BarrierConfig`：`startStep` ~ `endStep` 闭区间。按台子生成序号（即玩家到达该台时的步数）匹配分段。
   每个步数生成平台时：先按当前分段的 `shrinkProbability`（0~1）判定本次是否缩小；若缩小，则在 `[scaleReduceMin, scaleReduceMax]` 中随机一个值作为本次缩小比例增量并累计到总缩小比例。未触发缩小则维持当前尺寸。
-  `外半径 = Radius_Big × (1 - 累计缩小比例)`（累计缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`。
+  `外接半径 = 配置外接半径 × (1 - 累计缩小比例)`（配置外接半径由 `Typ + Length` 推导，累计缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`；`Length` 与 `Radius` 按同一比例缩放。
   内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。若某一步数没有匹配到任何分段，则不再生成该步数的平台，走完前面的平台后提示“恭喜通关”。
-- `PlatformConfig`：按 `Weight` 权重抽取；`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名数组（Excel 中类型为 `[]string`，多个用逗号分隔），生成台子时从数组中随机取一个作为该台子的贴图。`Radius_Big` 是外半径（中心到最远点距离），决定台面面积；`Radius_Small` 是内半径（中心判定圆半径）。贴图缺失时回退到 3D 几何体。
-- 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 随机抽到的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。每张台子图在 `SpriteFactory` 中登记了实际的顶面中心与有效宽度（如 `pf_1_4`、`pf_2_2` 为高底座造型，顶面在图片上方且保留完整底部），保证棋子落在逻辑中心时视觉上正好站在台面中心、台子底部不被裁切或遮挡。金色台子固定使用 `goldPlatformFixedSize`（外直径，不受缩小比例影响），并保留金色点光源呼吸光。
+- `PlatformConfig`：生成台子时先在有可用配置（`Weight > 0`）的形状里等概率随机一个形状，再在该形状的配置里按 `Weight` 权重抽取；`Weight = 0` 的配置不会被抽到。`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名；`Radius` 是顶部台面中心判定圆半径（超过台面内切圆时截断并打警告）；`Length` 圆形为半径、正方形 / 等边三角形为边长；`Angle` 是摆放角度（度），即台面的边与 x 轴的夹角（x 轴为屏幕水平方向，从台面上方看逆时针为正，边按逆时针方向计），圆形忽略。正方形 `Angle=0` 边与屏幕水平、`Angle=45` 呈菱形；等边三角形 `Angle=0` 底边水平尖朝上，`Angle=60`（等价 180 / 300）顶边水平尖朝下（与现有三角形资源图一致）。贴图按台面的屏幕投影宽度缩放。
+- 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 指定的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。所有台子贴图统一按项目根目录《台子出图规范.md》出图（画布 1152×2048、顶面中心 (576, 900)、顶面宽 691 像素），代码按规范计算轴心和缩放，新资源不需要改代码；用 `python check_platform_art.py` 检查贴图是否合规。现有旧图暂由 `SpriteFactory.LegacyMeta` 兼容，重出后删除对应行。金色台子形状由 `goldPlatformTyp` / `goldPlatformAngle` 配置（默认正方形、45°），尺寸固定为 `goldPlatformFixedSize`（外接圆直径，不受缩小比例影响），并保留金色点光源呼吸光。
 - `ItemConfig`：`Id`、`Desc`、`BuffId`（对应 `BuffConfig.Id`）。
 - `BuffConfig`：`Id`、`Name`、`Type`（1 复活 / 2 百分百跳跃 / 3 限时积分翻倍 / 4 步数积分翻倍）、`Value`（限时秒数 / 步数）、`Desc`。
 
@@ -100,7 +100,7 @@ void Show(string placement, Action<bool> onComplete); // 完整播放才回调 t
 
 - 生成、跳跃、碰撞全部在二维逻辑平面计算；渲染时通过 `IsoWorld.ToWorld` 旋转到等距 3D 世界。
 - 落点使用棋子中心点判定，正好压到台面边缘也算落上（`<=`）。
-- 圆形：`|p| <= Radius_Big`；正方形顶面：轴对齐正方形，`|x| <= Radius_Big/√2` 且 `|y| <= Radius_Big/√2`（四个顶点到中心距离等于外半径，在等距画面中投影为菱形，与资源图一致）；等边三角形：外接圆半径等于 `Radius_Big`，逻辑顶点角度为 -15° / 105° / 225°（在等距画面中投影为左上、右上、下方三个角，与资源图朝向一致），按三个半平面判定。
+- 圆形：`|p| <= Length`；正方形 / 等边三角形：按 `Length`（边长）与 `Angle` 生成顶点（外接半径分别为 `Length/√2`、`Length/√3`），做凸多边形半平面判定。
 - 中心区域为以台面中心为圆心、半径 `Radius_Small`（按台子缩放比例换算后）的圆。
 - 台子顶面统一在逻辑高度 `y = 0`，棋子和所有落点都在该平面；台身向下叠层。
 

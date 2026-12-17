@@ -8,9 +8,13 @@ namespace GoldJump
         public int Index;
         public int Step;
         public Vector2 Center;
-        /// <summary>外半径（设计像素）：平台中心到最远点的距离，控制台面面积。</summary>
+        /// <summary>台面尺寸（设计像素，已按分段缩小）：圆形为半径，正方形 / 等边三角形为边长。对应 PlatformConfig.Length。</summary>
+        public float LengthPx;
+        /// <summary>摆放角度（度）：台面的边与 x 轴（屏幕水平方向）的夹角。对应 PlatformConfig.Angle。</summary>
+        public float Angle;
+        /// <summary>外接圆半径（设计像素）：由 Type + LengthPx 推导，平台中心到最远点的距离。</summary>
         public float OuterRadiusPx;
-        /// <summary>内半径（设计像素）：平台中心判定圆半径。</summary>
+        /// <summary>中心判定圆半径（设计像素，已按分段缩小）。对应 PlatformConfig.Radius。</summary>
         public float InnerRadiusPx;
         public PlatformType Type;
         public string PhotoPath;
@@ -27,6 +31,17 @@ namespace GoldJump
         public float SizeWorld
         {
             get { return SizePx / ConfigLoader.PixelsPerUnit; }
+        }
+
+        public float LengthWorld
+        {
+            get { return LengthPx / ConfigLoader.PixelsPerUnit; }
+        }
+
+        /// <summary>台面在屏幕水平方向的投影宽度（世界单位），贴图按此宽度缩放，保证外观与判定区域一致。</summary>
+        public float ScreenWidthWorld
+        {
+            get { return PlatformShape.ScreenWidth(Type, LengthWorld, Angle); }
         }
 
         public float OuterRadiusWorld
@@ -115,7 +130,7 @@ namespace GoldJump
             }
 
             float widthRatio = Mathf.Max(0.01f, SpriteFactory.GetPlatformSpriteWidthRatio(data.PhotoPath, data.Type));
-            float desiredWidth = data.SizeWorld / widthRatio;
+            float desiredWidth = data.ScreenWidthWorld / widthRatio;
             CreateSpriteObject(sprite, desiredWidth);
             return true;
         }

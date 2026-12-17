@@ -30,8 +30,12 @@ namespace GoldJump
         public int itemSlotCount = 3;
 
         [Header("金色平台")]
-        public string goldPlatformPath = "pf_1";
+        public string goldPlatformPath = "pf_gold";
+        // 金色台子固定尺寸：外接圆直径（设计像素），不受分段缩小影响；正方形菱形摆放时等于屏幕宽度。
         public float goldPlatformFixedSize = 120f;
+        // 金色台子形状：1 圆形 / 2 正方形 / 3 等边三角形；角度含义同 PlatformConfig.Angle。
+        public int goldPlatformTyp = 2;
+        public float goldPlatformAngle = 45f;
         public float normalPlatformMinSize = 60f;
 
         [Header("计分")]
@@ -51,9 +55,9 @@ namespace GoldJump
         public float verticalOffsetRange = 40f;
         // 相邻台子边缘之间的最小间隙（世界单位）。中心距离 = 两台外接半径之和 + 该值，保证台子不重叠且边缘至少间隔该值。
         public float platformMinDistance = 1f;
-        // 开始台尺寸倍率（相对 PlatformConfig.Radius_Big）。
+        // 开始台尺寸倍率（相对 PlatformConfig.Length / Radius）。
         public float startPlatformScale = 1.1f;
-        // PlatformConfig 缺失/无效时的回退半径（设计像素）。
+        // PlatformConfig 缺失/无效时的回退尺寸（设计像素）：外接圆半径与中心判定圆半径。
         public float defaultPlatformOuterRadius = 70f;
         public float defaultPlatformInnerRadius = 30f;
 
@@ -122,19 +126,21 @@ namespace GoldJump
     }
 
     /// <summary>
-    /// 台子资源池配置。Typ 对应 PlatformType，Weight 为抽中权重。
-    /// Radius_Big：外半径（设计像素），平台中心到最远点的距离，决定台面面积；
-    /// Radius_Small：内半径（设计像素），平台中心判定圆的半径。
+    /// 台子资源池配置。Typ 对应 PlatformType，Weight 为抽中权重。尺寸单位为设计像素。
+    /// PhotoPath：Resources/UI 下的贴图资源名；
+    /// Radius：顶部台面中心判定圆半径；
+    /// Length：圆形为半径，正方形 / 等边三角形为边长；
+    /// Angle：摆放角度（度），台面的边与 x 轴（屏幕水平方向）的夹角，圆形忽略。
     /// </summary>
     [Serializable]
     public class PlatformConfig
     {
         public int Id;
-        /// <summary>台子贴图资源路径数组，生成台子时从数组中随机取一个。</summary>
-        public string[] PhotoPath;
+        public string PhotoPath;
         public int Typ;
-        public float Radius_Small;
-        public float Radius_Big;
+        public float Radius;
+        public float Length;
+        public float Angle;
         public float Weight;
     }
 
@@ -328,9 +334,9 @@ namespace GoldJump
         {
             return new List<PlatformConfig>
             {
-                new PlatformConfig { Id = 1, PhotoPath = new[] { "pf_1" }, Typ = 1, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
-                new PlatformConfig { Id = 2, PhotoPath = new[] { "pf_2" }, Typ = 2, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
-                new PlatformConfig { Id = 3, PhotoPath = new[] { "pf_3" }, Typ = 3, Radius_Small = 30f, Radius_Big = 70f, Weight = 20f },
+                new PlatformConfig { Id = 1, PhotoPath = "pf_1_1", Typ = 1, Radius = 10f, Length = 70f, Angle = 0f, Weight = 20f },
+                new PlatformConfig { Id = 2, PhotoPath = "pf_2_1", Typ = 2, Radius = 10f, Length = 99f, Angle = 45f, Weight = 20f },
+                new PlatformConfig { Id = 3, PhotoPath = "pf_3_1", Typ = 3, Radius = 10f, Length = 121f, Angle = 60f, Weight = 20f },
             };
         }
 
@@ -358,45 +364,15 @@ namespace GoldJump
             };
         }
 
-        /// <summary>从台子配置的 PhotoPath 数组中随机取一个非空资源路径；数组为空时返回 fallback。</summary>
+        /// <summary>台子配置的贴图资源名；为空时返回 fallback。</summary>
         public static string PickPhotoPath(PlatformConfig pc, string fallback)
         {
-            if (pc == null || pc.PhotoPath == null || pc.PhotoPath.Length == 0)
+            if (pc == null || string.IsNullOrEmpty(pc.PhotoPath))
             {
                 return fallback;
             }
 
-            int validCount = 0;
-            for (int i = 0; i < pc.PhotoPath.Length; i++)
-            {
-                if (!string.IsNullOrEmpty(pc.PhotoPath[i]))
-                {
-                    validCount++;
-                }
-            }
-
-            if (validCount == 0)
-            {
-                return fallback;
-            }
-
-            int pick = UnityEngine.Random.Range(0, validCount);
-            for (int i = 0; i < pc.PhotoPath.Length; i++)
-            {
-                if (string.IsNullOrEmpty(pc.PhotoPath[i]))
-                {
-                    continue;
-                }
-
-                if (pick == 0)
-                {
-                    return pc.PhotoPath[i];
-                }
-
-                pick--;
-            }
-
-            return fallback;
+            return pc.PhotoPath.Trim();
         }
 
         static void ValidateBarriers(List<BarrierConfig> list)
@@ -431,25 +407,43 @@ namespace GoldJump
                     continue;
                 }
 
-                if (pc.Radius_Big <= 0f)
+                if (pc.Length <= 0f)
                 {
-                    pc.Radius_Big = 70f;
+                    pc.Length = 70f;
                 }
 
-                if (pc.Radius_Small <= 0f)
+                // 中心判定圆不能超过台面内切圆（圆 = 半径，正方形 = 边长/2，等边三角形 = 边长/(2√3)）。
+                float inscribed = InscribedRadius((PlatformType)pc.Typ, pc.Length);
+                if (pc.Radius <= 0f)
                 {
-                    pc.Radius_Small = pc.Radius_Big * 0.4f;
+                    pc.Radius = inscribed * 0.4f;
                 }
 
-                if (pc.Radius_Small > pc.Radius_Big)
+                if (pc.Radius > inscribed)
                 {
-                    pc.Radius_Small = pc.Radius_Big;
+                    Debug.LogWarning("[Config] PlatformConfig Id=" + pc.Id + " 中心半径 Radius=" + pc.Radius
+                                     + " 超出台面内切圆半径 " + inscribed.ToString("0.##") + "，已截断。");
+                    pc.Radius = inscribed;
                 }
 
                 if (pc.Weight < 0f)
                 {
                     pc.Weight = 0f;
                 }
+            }
+        }
+
+        /// <summary>台面内切圆半径（设计像素）。</summary>
+        public static float InscribedRadius(PlatformType type, float length)
+        {
+            switch (type)
+            {
+                case PlatformType.Square:
+                    return length * 0.5f;
+                case PlatformType.Triangle:
+                    return length / (2f * 1.73205081f);
+                default:
+                    return length;
             }
         }
 
@@ -514,26 +508,14 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 根据累计缩小比例计算台子外半径（设计像素）。配置中的 Radius_Big 是初始外半径，
-        /// normalPlatformMinSize 是最小外直径，因此外半径下限为 normalPlatformMinSize / 2。
+        /// 根据累计缩小比例计算台子外接圆半径（设计像素）。baseOuterRadius 由 PlatformConfig 的 Typ + Length 推导，
+        /// normalPlatformMinSize 是最小外直径，因此外接半径下限为 normalPlatformMinSize / 2。
         /// </summary>
         public static float ComputeShrunkOuterRadius(GlobalConfig config, float baseOuterRadius, float accumulatedReduction)
         {
             float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, accumulatedReduction));
             float minRadius = Mathf.Max(10f, config.normalPlatformMinSize) * 0.5f;
             return Mathf.Max(minRadius, radius);
-        }
-
-        /// <summary>内半径（中心判定圆）随台子外半径同比例缩放，保证台子变小时中心判定区不会超过台面。</summary>
-        public static float ComputeInnerRadius(float configInnerRadius, float configOuterRadius, float actualOuterRadius)
-        {
-            if (configOuterRadius <= 0f)
-            {
-                return 0f;
-            }
-
-            float scale = actualOuterRadius / configOuterRadius;
-            return Mathf.Clamp(configInnerRadius * scale, 0f, actualOuterRadius);
         }
 
         public static float GetGoldProbability(BarrierConfig barrier)
@@ -564,6 +546,7 @@ namespace GoldJump
             if (c.baseScorePerJump < 1) c.baseScorePerJump = 1;
             if (c.comboMultiply < 0f) c.comboMultiply = 0.2f;
             if (c.goldPlatformFixedSize < 20f) c.goldPlatformFixedSize = 120f;
+            if (c.goldPlatformTyp < 1 || c.goldPlatformTyp > 3) c.goldPlatformTyp = 2;
             if (c.normalPlatformMinSize < 10f) c.normalPlatformMinSize = 60f;
             if (c.jumpDistanceMin < 10f) c.jumpDistanceMin = 80f;
             if (c.jumpDistanceMax <= c.jumpDistanceMin) c.jumpDistanceMax = c.jumpDistanceMin + 140f;

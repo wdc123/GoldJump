@@ -227,21 +227,30 @@ namespace GoldJump
             // 开始台固定用方块，因此从配置里优先挑一个正方形台子的资源，保证贴图和落点判定一致。
             PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
             PlatformType type = PlatformType.Square;
-            float baseOuter = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
-            float baseInner = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
             float startScale = config.startPlatformScale > 0.1f ? config.startPlatformScale : 1.1f;
-            float outerRadius = baseOuter * startScale;
-            float innerRadius = ConfigLoader.ComputeInnerRadius(baseInner, baseOuter, outerRadius);
+            float baseLength = pc != null ? pc.Length : PlatformShape.LengthFromCircumRadius(type, config.defaultPlatformOuterRadius);
+            float baseRadius = pc != null ? pc.Radius : config.defaultPlatformInnerRadius;
+            float angle = pc != null ? pc.Angle : 45f;
+            return BuildData(0, Vector2.zero, type, baseLength * startScale, baseRadius * startScale, angle,
+                ConfigLoader.PickPhotoPath(pc, "pf_2_1"), false);
+        }
+
+        static PlatformData BuildData(int step, Vector2 center, PlatformType type, float lengthPx, float centerRadiusPx,
+            float angle, string photoPath, bool gold)
+        {
+            float inscribed = ConfigLoader.InscribedRadius(type, lengthPx);
             return new PlatformData
             {
-                Index = 0,
-                Step = 0,
-                Center = Vector2.zero,
-                OuterRadiusPx = outerRadius,
-                InnerRadiusPx = innerRadius,
+                Index = step,
+                Step = step,
+                Center = center,
+                LengthPx = lengthPx,
+                Angle = angle,
+                OuterRadiusPx = PlatformShape.CircumRadius(type, lengthPx),
+                InnerRadiusPx = Mathf.Clamp(centerRadiusPx, 0f, inscribed),
                 Type = type,
-                PhotoPath = ConfigLoader.PickPhotoPath(pc, "pf_2"),
-                IsGold = false,
+                PhotoPath = photoPath,
+                IsGold = gold,
             };
         }
 
@@ -258,41 +267,37 @@ namespace GoldJump
             }
 
             bool gold = Random.value < ConfigLoader.GetGoldProbability(barrier);
-            float outerRadius;
-            float innerRadius;
+            float baseLength = pc != null ? pc.Length : PlatformShape.LengthFromCircumRadius(type, config.defaultPlatformOuterRadius);
+            float baseRadius = pc != null ? pc.Radius : config.defaultPlatformInnerRadius;
+            float baseOuter = PlatformShape.CircumRadius(type, baseLength);
+            float length;
+            float centerRadius;
+            float angle = pc != null ? pc.Angle : 0f;
             string photoPath;
             if (gold)
             {
-                // 金色平台固定尺寸，不受分段缩小比例影响；外直径由 goldPlatformFixedSize 决定。
-                type = PlatformType.Circle;
+                // 金色平台固定尺寸（外接圆直径 goldPlatformFixedSize），不受分段缩小比例影响；
+                // 形状 / 角度由 goldPlatformTyp / goldPlatformAngle 配置；中心圆按所抽配置的 中心半径/外接半径 比例换算。
                 photoPath = config.goldPlatformPath;
-                outerRadius = config.goldPlatformFixedSize * 0.5f;
-                float innerCfg = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
-                float outerCfg = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
-                innerRadius = ConfigLoader.ComputeInnerRadius(innerCfg, outerCfg, outerRadius);
+                float goldOuter = config.goldPlatformFixedSize * 0.5f;
+                centerRadius = baseOuter > 0f ? baseRadius * goldOuter / baseOuter : config.defaultPlatformInnerRadius;
+                type = ToPlatformType(config.goldPlatformTyp);
+                length = PlatformShape.LengthFromCircumRadius(type, goldOuter);
+                angle = config.goldPlatformAngle;
             }
             else
             {
-                // 普通台子从该配置的 PhotoPath 数组中随机获取贴图资源路径。
-                photoPath = ConfigLoader.PickPhotoPath(pc, "pf_1");
-                float baseOuter = pc != null ? pc.Radius_Big : config.defaultPlatformOuterRadius;
-                float baseInner = pc != null ? pc.Radius_Small : config.defaultPlatformInnerRadius;
-                outerRadius = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, accumulatedShrink);
-                innerRadius = ConfigLoader.ComputeInnerRadius(baseInner, baseOuter, outerRadius);
+                // 按累计缩小比例缩小外接半径（并保证不小于 normalPlatformMinSize），边长/半径与中心圆同比例缩放。
+                photoPath = ConfigLoader.PickPhotoPath(pc, "pf_1_1");
+                float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, accumulatedShrink);
+                float scale = baseOuter > 0f ? outer / baseOuter : 1f;
+                length = baseLength * scale;
+                centerRadius = baseRadius * scale;
             }
 
+            float outerRadius = PlatformShape.CircumRadius(type, length);
             Vector2 center = GeneratePosition(previous, outerRadius, type);
-            return new PlatformData
-            {
-                Index = step,
-                Step = step,
-                Center = center,
-                OuterRadiusPx = outerRadius,
-                InnerRadiusPx = innerRadius,
-                Type = type,
-                PhotoPath = photoPath,
-                IsGold = gold,
-            };
+            return BuildData(step, center, type, length, centerRadius, angle, photoPath, gold);
         }
 
         Vector2 GeneratePosition(PlatformData previous, float newOuterRadiusPx, PlatformType newType)
@@ -319,12 +324,20 @@ namespace GoldJump
             Vector2 candidate = previousCenter;
             Vector2 fallback = previousCenter;
 
+            // 中心距离在 [max(jumpDistanceMin, 不重叠最小距离), jumpDistanceMax] 内均匀随机。
+            // 先抬高下限再随机，避免“随机值总小于不重叠距离而被截成固定值”，保证台子间距真正随机。
+            float lo = Mathf.Max(minWorld, minCenterDistance);
+            float hi = Mathf.Max(lo, maxWorld);
+            if (hi - lo < 0.01f)
+            {
+                Debug.LogWarning("[Platform] jumpDistanceMax 不大于台子不重叠所需的最小中心距离，台子间距无法随机，请调大 jumpDistanceMax 或调小 platformMinDistance。");
+            }
+
             // 先按配置方向/距离随机；若与最近台子重叠则重试。
             for (int attempt = 0; attempt < 18; attempt++)
             {
                 bool goRight = Random.value < rightWeight;
-                // 距离在 [最小, 最大] 之间随机，但不小于上面算出的不重叠 / 最小距离。
-                float distance = Mathf.Max(Random.Range(minWorld, maxWorld), minCenterDistance);
+                float distance = Random.Range(lo, hi);
                 Vector2 offset;
 
                 if (goRight)
@@ -376,6 +389,10 @@ namespace GoldJump
             return false;
         }
 
+        /// <summary>
+        /// 抽取台子配置：先在“至少有一条权重 &gt; 0 的配置”的形状中等概率随机一个形状，
+        /// 再在该形状的配置里按 Weight 权重抽取。
+        /// </summary>
         PlatformConfig PickPlatformConfig()
         {
             if (platformConfigs == null || platformConfigs.Count == 0)
@@ -383,31 +400,32 @@ namespace GoldJump
                 return null;
             }
 
-            float total = 0f;
+            var types = new List<PlatformType>(3);
             for (int i = 0; i < platformConfigs.Count; i++)
             {
-                total += Mathf.Max(0f, platformConfigs[i].Weight);
-            }
-
-            if (total <= 0f)
-            {
-                return platformConfigs[Random.Range(0, platformConfigs.Count)];
-            }
-
-            float roll = Random.value * total;
-            for (int i = 0; i < platformConfigs.Count; i++)
-            {
-                roll -= Mathf.Max(0f, platformConfigs[i].Weight);
-                if (roll <= 0f)
+                PlatformConfig pc = platformConfigs[i];
+                if (pc == null || pc.Weight <= 0f)
                 {
-                    return platformConfigs[i];
+                    continue;
+                }
+
+                PlatformType type = ToPlatformType(pc.Typ);
+                if (!types.Contains(type))
+                {
+                    types.Add(type);
                 }
             }
 
-            return platformConfigs[platformConfigs.Count - 1];
+            if (types.Count == 0)
+            {
+                // 全部权重为 0：退化为在所有配置里等概率抽取。
+                return platformConfigs[Random.Range(0, platformConfigs.Count)];
+            }
+
+            return PickPlatformConfig(types[Random.Range(0, types.Count)]);
         }
 
-        /// <summary>按形状从配置里抽取台子，用于开始台等需要固定形状的场景。</summary>
+        /// <summary>在指定形状的配置里按 Weight 权重抽取；权重 &lt;= 0 的配置不会被抽到（除非该形状全部为 0）。</summary>
         PlatformConfig PickPlatformConfig(PlatformType type)
         {
             if (platformConfigs == null || platformConfigs.Count == 0)
@@ -416,30 +434,7 @@ namespace GoldJump
             }
 
             float total = 0f;
-            for (int i = 0; i < platformConfigs.Count; i++)
-            {
-                PlatformConfig pc = platformConfigs[i];
-                if (pc != null && ToPlatformType(pc.Typ) == type)
-                {
-                    total += Mathf.Max(0f, pc.Weight);
-                }
-            }
-
-            if (total <= 0f)
-            {
-                for (int i = 0; i < platformConfigs.Count; i++)
-                {
-                    PlatformConfig pc = platformConfigs[i];
-                    if (pc != null && ToPlatformType(pc.Typ) == type)
-                    {
-                        return pc;
-                    }
-                }
-
-                return null;
-            }
-
-            float roll = Random.value * total;
+            PlatformConfig firstOfType = null;
             for (int i = 0; i < platformConfigs.Count; i++)
             {
                 PlatformConfig pc = platformConfigs[i];
@@ -448,14 +443,42 @@ namespace GoldJump
                     continue;
                 }
 
-                roll -= Mathf.Max(0f, pc.Weight);
-                if (roll <= 0f)
+                if (firstOfType == null)
+                {
+                    firstOfType = pc;
+                }
+
+                if (pc.Weight > 0f)
+                {
+                    total += pc.Weight;
+                }
+            }
+
+            if (total <= 0f)
+            {
+                return firstOfType;
+            }
+
+            float roll = Random.value * total;
+            PlatformConfig lastPositive = null;
+            for (int i = 0; i < platformConfigs.Count; i++)
+            {
+                PlatformConfig pc = platformConfigs[i];
+                if (pc == null || pc.Weight <= 0f || ToPlatformType(pc.Typ) != type)
+                {
+                    continue;
+                }
+
+                lastPositive = pc;
+                roll -= pc.Weight;
+                if (roll < 0f)
                 {
                     return pc;
                 }
             }
 
-            return null;
+            // 浮点误差兜底：返回最后一条权重 > 0 的配置。
+            return lastPositive;
         }
 
         static PlatformType ToPlatformType(int value)

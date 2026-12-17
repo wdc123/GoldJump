@@ -1,29 +1,29 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
 {
     /// <summary>
-    /// 台面形状判定。局部坐标以台面中心为原点。
-    /// outerRadius 为外半径（台面中心到最远点的距离，世界单位），由 PlatformConfig.Radius_Big 换算；
-    /// innerRadius 为内半径（平台中心判定圆半径，世界单位），由 PlatformConfig.Radius_Small 换算。
+    /// 顶部台面形状判定。局部坐标以台面中心为原点，全部在二维逻辑平面计算（世界单位）。
+    /// 形状由 PlatformConfig 决定：
+    ///   Typ    1 圆形 / 2 正方形 / 3 等边三角形
+    ///   Length 圆形为半径；正方形、等边三角形为边长
+    ///   Angle  摆放角度（度）：台面的边与 x 轴的夹角，圆形忽略。
+    ///          x 轴 = 屏幕水平向右方向在台面上的投影；从台面正上方看逆时针为正；边按逆时针方向计。
+    ///   Radius 中心判定圆半径
+    /// 例：正方形 Angle = 0 时边与屏幕水平，Angle = 45 时在画面中呈菱形；
+    ///     等边三角形 Angle = 0 时底边水平、尖朝上，Angle = 60（等价 180 / 300）时顶边水平、尖朝下。
     /// 棋子中心刚好压在台面边缘也算落在台面上（全部使用 &lt;= 判定）。
     /// </summary>
     public static class PlatformShape
     {
-        // 三角形资源图的顶面在图片中朝向/透视各不相同，这里记录每张图实际顶面三角形在屏幕空间中
-        // 相对顶面重心、以外半径为 1 归一化的三个顶点（屏幕右/上方向，单位：外半径）。
-        // 落点判定直接用这些顶点做屏幕空间三角形判定，保证“看着落在台面角上也一定算落在台面上”。
-        static readonly Dictionary<string, Vector2[]> TriangleScreenHits = new Dictionary<string, Vector2[]>
-        {
-            { "pf_3_1", new[] { new Vector2(-0.9494f, 0.3033f), new Vector2(1.0506f, 0.2828f), new Vector2(-0.1011f, -0.5861f) } },
-            { "pf_3_2", new[] { new Vector2(-0.9762f, 0.3095f), new Vector2(1.0238f, 0.2976f), new Vector2(-0.0476f, -0.6071f) } },
-        };
+        const float Sqrt2 = 1.41421356f;
+        const float Sqrt3 = 1.73205081f;
+        // 屏幕水平向右在逻辑平面中的方向角：逻辑 +X 投到屏幕右上、+Y 投到左上，屏幕右 = 逻辑 (1, -1)/√2，即 -45°。
+        const float ScreenXAxisLogicalDeg = -45f;
+        // 浮点误差容差，保证“正好压边”判定为落上。
+        const float Epsilon = 1e-5f;
 
-        // 视觉顶面判定只留很小的容差用于覆盖抗锯齿/圆角边缘，避免判定范围明显大于可见台面。
-        const float VisualHitExpand = 1.02f;
-
-        /// <summary>台子落点判定入口：优先使用资源图对应的实际顶面形状，未登记的资源回退到通用形状判定。</summary>
+        /// <summary>台子落点判定入口。</summary>
         public static bool Contains(PlatformData platform, Vector2 local)
         {
             if (platform == null)
@@ -31,123 +31,149 @@ namespace GoldJump
                 return false;
             }
 
-            if (platform.Type == PlatformType.Triangle && !string.IsNullOrEmpty(platform.PhotoPath))
-            {
-                Vector2[] poly;
-                if (TriangleScreenHits.TryGetValue(platform.PhotoPath, out poly))
-                {
-                    float radius = platform.OuterRadiusWorld;
-                    if (radius <= 0f)
-                    {
-                        return false;
-                    }
-
-                    Vector2 screen = LogicalToScreen(local) / (radius * VisualHitExpand);
-                    return ContainsPolygon(poly, screen);
-                }
-            }
-
-            return Contains(platform.Type, local, platform.OuterRadiusWorld);
+            return Contains(platform.Type, local, platform.LengthWorld, platform.Angle);
         }
 
-        /// <summary>把逻辑平面内相对台子中心的偏移投影到相机屏幕平面（右/上，世界单位）。</summary>
-        public static Vector2 LogicalToScreen(Vector2 local)
+        /// <summary>按形状、尺寸（圆=半径，正方形/三角形=边长）、摆放角度判定点是否在顶部台面内。</summary>
+        public static bool Contains(PlatformType type, Vector2 local, float length, float angleDeg)
         {
-            Vector3 world = IsoWorld.ToWorld(local);
+            if (length <= 0f)
+            {
+                return false;
+            }
+
+            if (type == PlatformType.Circle)
+            {
+                return local.sqrMagnitude <= length * length + Epsilon;
+            }
+
+            Vector2[] vertices = GetVertices(type, length, angleDeg);
+            return ContainsConvexPolygon(vertices, local);
+        }
+
+        /// <summary>中心圆判定：棋子中心落在中心判定圆内（含边界）。</summary>
+        public static bool ContainsCenter(Vector2 local, float centerRadius)
+        {
+            return centerRadius > 0f && local.sqrMagnitude <= centerRadius * centerRadius + Epsilon;
+        }
+
+        /// <summary>
+        /// 外接圆半径（中心到最远点的距离）：圆 = Length，正方形 = Length/√2，等边三角形 = Length/√3。
+        /// 用于生成时避免台子重叠、离屏剔除等。
+        /// </summary>
+        public static float CircumRadius(PlatformType type, float length)
+        {
+            switch (type)
+            {
+                case PlatformType.Square:
+                    return length / Sqrt2;
+                case PlatformType.Triangle:
+                    return length / Sqrt3;
+                default:
+                    return length;
+            }
+        }
+
+        /// <summary>CircumRadius 的反算：由外接圆半径得到 Length。</summary>
+        public static float LengthFromCircumRadius(PlatformType type, float circumRadius)
+        {
+            switch (type)
+            {
+                case PlatformType.Square:
+                    return circumRadius * Sqrt2;
+                case PlatformType.Triangle:
+                    return circumRadius * Sqrt3;
+                default:
+                    return circumRadius;
+            }
+        }
+
+        /// <summary>多边形台面的顶点（逻辑平面，逆时针）。圆形返回 null。</summary>
+        public static Vector2[] GetVertices(PlatformType type, float length, float angleDeg)
+        {
+            int count;
+            switch (type)
+            {
+                case PlatformType.Square:
+                    count = 4;
+                    break;
+                case PlatformType.Triangle:
+                    count = 3;
+                    break;
+                default:
+                    return null;
+            }
+
+            float radius = CircumRadius(type, length);
+            float step = 360f / count;
+            // Angle 是“边与 x 轴的夹角”：正多边形顶点 i 在 φ + step·i 时，顶点 0→1 这条边（逆时针方向）的方向角为
+            // φ + 90° + step/2，因此 φ = Angle - 90° - step/2；再加上屏幕 x 轴在逻辑平面中的方向角。
+            float firstVertexDeg = angleDeg - 90f - step * 0.5f + ScreenXAxisLogicalDeg;
+            var vertices = new Vector2[count];
+            for (int i = 0; i < count; i++)
+            {
+                float rad = (firstVertexDeg + step * i) * Mathf.Deg2Rad;
+                vertices[i] = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * radius;
+            }
+
+            return vertices;
+        }
+
+        /// <summary>
+        /// 台面在屏幕水平方向上的投影宽度（世界单位），用于把贴图缩放到与判定区域一致的宽度。
+        /// </summary>
+        public static float ScreenWidth(PlatformType type, float length, float angleDeg)
+        {
+            if (type == PlatformType.Circle)
+            {
+                return length * 2f;
+            }
+
+            Vector2[] vertices = GetVertices(type, length, angleDeg);
+            if (vertices == null)
+            {
+                return length * 2f;
+            }
+
+            float min = float.MaxValue;
+            float max = float.MinValue;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float x = LogicalToScreenX(vertices[i]);
+                min = Mathf.Min(min, x);
+                max = Mathf.Max(max, x);
+            }
+
+            return max - min;
+        }
+
+        /// <summary>逻辑平面偏移投影到相机屏幕水平方向（世界单位）。</summary>
+        static float LogicalToScreenX(Vector2 local)
+        {
             Camera cam = Camera.main;
             if (cam != null)
             {
-                Vector3 right = cam.transform.right;
-                Vector3 up = cam.transform.up;
-                return new Vector2(
-                    world.x * right.x + world.y * right.y + world.z * right.z,
-                    world.x * up.x + world.y * up.y + world.z * up.z);
+                return Vector3.Dot(IsoWorld.ToWorld(local), cam.transform.right);
             }
 
-            return new Vector2(0.7071068f * (local.x - local.y), 0.3763f * (local.x + local.y));
+            return 0.70710678f * (local.x - local.y);
         }
 
-        static bool ContainsPolygon(Vector2[] polygon, Vector2 point)
+        /// <summary>凸多边形包含判定（顶点逆时针），边界上的点算在内。</summary>
+        static bool ContainsConvexPolygon(Vector2[] polygon, Vector2 point)
         {
-            bool hasPositive = false;
-            bool hasNegative = false;
             for (int i = 0; i < polygon.Length; i++)
             {
                 Vector2 a = polygon[i];
                 Vector2 b = polygon[(i + 1) % polygon.Length];
                 float cross = (b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x);
-                if (cross > 0f) hasPositive = true;
-                else if (cross < 0f) hasNegative = true;
-                if (hasPositive && hasNegative)
+                if (cross < -Epsilon)
                 {
                     return false;
                 }
             }
 
             return true;
-        }
-
-        public static bool Contains(PlatformType type, Vector2 local, float outerRadius)
-        {
-            if (outerRadius <= 0f)
-            {
-                return false;
-            }
-
-            switch (type)
-            {
-                case PlatformType.Circle:
-                    // 外半径即圆的半径。
-                    return local.sqrMagnitude <= outerRadius * outerRadius;
-
-                case PlatformType.Square:
-                    // 轴对齐正方形（半边长 = 外半径 / √2），在等距画面中投影为 45° 菱形，与资源图一致；
-                    // 四个顶点到中心距离均为外半径。
-                    float halfSide = outerRadius * 0.7071068f;
-                    return Mathf.Abs(local.x) <= halfSide && Mathf.Abs(local.y) <= halfSide;
-
-                case PlatformType.Triangle:
-                    // 等边三角形旋转 -45°，使其在等距画面中投影为“左上/右上两个角 + 下方一个角”，与资源图一致。
-                    return ContainsTriangle(local, outerRadius);
-
-                default:
-                    return local.sqrMagnitude <= outerRadius * outerRadius;
-            }
-        }
-
-        /// <summary>中心圆判定：棋子中心落在以内半径画出的圆内（含边界）。</summary>
-        public static bool ContainsCenter(Vector2 local, float innerRadius)
-        {
-            return local.sqrMagnitude <= innerRadius * innerRadius;
-        }
-
-        /// <summary>台子外接圆半径即外半径，用于生成时保证相邻台子不重叠。</summary>
-        public static float BoundingRadius(float outerRadius)
-        {
-            return outerRadius;
-        }
-
-        static bool ContainsTriangle(Vector2 p, float outerRadius)
-        {
-            // 等边三角形，顶点在逻辑平面中的角度为 -15°、105°、225°（外接圆半径 R = outerRadius）。
-            // 经 IsoWorld + 相机投影后，屏幕上对应右上、左上、正下方三个顶点。
-            Vector2 a = new Vector2(0.9659258f, -0.2588190f) * outerRadius;
-            Vector2 b = new Vector2(-0.2588190f, 0.9659258f) * outerRadius;
-            Vector2 c = new Vector2(-0.7071068f, -0.7071068f) * outerRadius;
-
-            return SameSide(p, a, b, c) && SameSide(p, b, c, a) && SameSide(p, c, a, b);
-        }
-
-        static bool SameSide(Vector2 p, Vector2 a, Vector2 b, Vector2 opposite)
-        {
-            float crossP = Cross(b - a, p - a);
-            float crossO = Cross(b - a, opposite - a);
-            return crossP * crossO >= 0f;
-        }
-
-        static float Cross(Vector2 a, Vector2 b)
-        {
-            return a.x * b.y - a.y * b.x;
         }
     }
 }
