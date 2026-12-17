@@ -390,8 +390,10 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 抽取台子配置：先在“至少有一条权重 &gt; 0 的配置”的形状中等概率随机一个形状，
-        /// 再在该形状的配置里按 Weight 权重抽取。
+        /// 抽取台子配置：先按 GlobalConfig 的三种形状概率（circle/square/trianglePlatformProbability）
+        /// 选出形状，再在该形状对应的全部 PlatformConfig 里按 Weight 权重抽取。
+        /// 没有可用配置（Weight &gt; 0）的形状不参与概率计算，剩余形状的概率按总和归一化；
+        /// 概率全为 0 时在可用形状中等概率；所有配置权重都为 0 时退化为在所有配置里等概率抽取。
         /// </summary>
         PlatformConfig PickPlatformConfig()
         {
@@ -422,7 +424,40 @@ namespace GoldJump
                 return platformConfigs[Random.Range(0, platformConfigs.Count)];
             }
 
-            return PickPlatformConfig(types[Random.Range(0, types.Count)]);
+            float totalProbability = 0f;
+            for (int i = 0; i < types.Count; i++)
+            {
+                totalProbability += ConfigLoader.GetPlatformTypeProbability(config, types[i]);
+            }
+
+            if (totalProbability <= 0f)
+            {
+                // 三种形状概率都为 0：在可用形状中等概率抽取。
+                return PickPlatformConfig(types[Random.Range(0, types.Count)]);
+            }
+
+            float roll = Random.value * totalProbability;
+            PlatformType lastAvailable = types[types.Count - 1];
+            for (int i = 0; i < types.Count; i++)
+            {
+                PlatformType type = types[i];
+                float probability = ConfigLoader.GetPlatformTypeProbability(config, type);
+                if (probability <= 0f)
+                {
+                    continue;
+                }
+
+                roll -= probability;
+                if (roll < 0f)
+                {
+                    return PickPlatformConfig(type);
+                }
+
+                lastAvailable = type;
+            }
+
+            // 浮点误差兜底：返回最后一个概率 > 0 的可用形状。
+            return PickPlatformConfig(lastAvailable);
         }
 
         /// <summary>在指定形状的配置里按 Weight 权重抽取；权重 &lt;= 0 的配置不会被抽到（除非该形状全部为 0）。</summary>

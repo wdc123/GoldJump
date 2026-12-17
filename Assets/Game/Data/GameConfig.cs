@@ -47,6 +47,11 @@ namespace GoldJump
         public int scoreDoubleMaxStacks = 8;
 
         [Header("平台生成")]
+        // 三种形状台子的出现概率：生成时先按这三项概率选出形状，再在该形状的 PlatformConfig 里按 Weight 随机。
+        // 三项不要求严格相加为 1，抽取时会按可用形状（有 Weight > 0 的配置）的概率总和归一化；全部为 0 时等概率。
+        public float circlePlatformProbability = 0.34f;
+        public float squarePlatformProbability = 0.33f;
+        public float trianglePlatformProbability = 0.33f;
         public float directionRightWeight = 0.5f;
         public float directionUpWeight = 0.5f;
         public float jumpDistanceMin = 80f;
@@ -523,6 +528,25 @@ namespace GoldJump
             return barrier != null ? barrier.goldProbability : 0f;
         }
 
+        /// <summary>指定形状台子的出现概率权重（负数按 0 处理，不做归一化）。</summary>
+        public static float GetPlatformTypeProbability(GlobalConfig config, PlatformType type)
+        {
+            if (config == null)
+            {
+                return 0f;
+            }
+
+            switch (type)
+            {
+                case PlatformType.Square:
+                    return Mathf.Max(0f, config.squarePlatformProbability);
+                case PlatformType.Triangle:
+                    return Mathf.Max(0f, config.trianglePlatformProbability);
+                default:
+                    return Mathf.Max(0f, config.circlePlatformProbability);
+            }
+        }
+
         public static float GetDirectionRightWeight(GlobalConfig config)
         {
             float right = Mathf.Max(0f, config.directionRightWeight);
@@ -588,6 +612,15 @@ namespace GoldJump
             if (c.platformPopTime < 0.01f) c.platformPopTime = 0.18f;
             if (c.toastSeconds < 0.1f) c.toastSeconds = 1.1f;
             if (c.adSimulateSeconds < 0.2f) c.adSimulateSeconds = 1.6f;
+            if (c.circlePlatformProbability < 0f) c.circlePlatformProbability = 0f;
+            if (c.squarePlatformProbability < 0f) c.squarePlatformProbability = 0f;
+            if (c.trianglePlatformProbability < 0f) c.trianglePlatformProbability = 0f;
+            if (c.circlePlatformProbability + c.squarePlatformProbability + c.trianglePlatformProbability <= 0f)
+            {
+                c.circlePlatformProbability = 0.34f;
+                c.squarePlatformProbability = 0.33f;
+                c.trianglePlatformProbability = 0.33f;
+            }
             if (c.directionRightWeight < 0f) c.directionRightWeight = 0f;
             if (c.directionUpWeight < 0f) c.directionUpWeight = 0f;
             if (c.directionRightWeight + c.directionUpWeight <= 0f)

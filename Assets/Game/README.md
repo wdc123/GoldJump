@@ -53,7 +53,7 @@ Assets/Resources/
 
 数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `GlobalConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`GlobalConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。缺文件或 JSON 损坏时回退到 `ConfigLoader` 内置默认值。
 
-- `GlobalConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`（世界单位，1 = 100 设计像素；相邻台子中心距离在 `[max(jumpDistanceMin, 两台外接半径之和 + 该间隙), jumpDistanceMax]` 内均匀随机）、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
+- `GlobalConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、三种台子形状出现概率 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability`（先按这三项概率选出形状，再在该形状的 `PlatformConfig` 里按 `Weight` 抽取；概率不需要严格相加为 1，抽取时会按有可用配置的形状归一化；没有 `Weight > 0` 配置的形状不参与抽取；三项全为 0 时可用形状等概率）、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`（世界单位，1 = 100 设计像素；相邻台子中心距离在 `[max(jumpDistanceMin, 两台外接半径之和 + 该间隙), jumpDistanceMax]` 内均匀随机）、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
 - 通关规则：`PlatformGenerator` 只生成在 `BarrierConfig` 中有对应步数分段的平台；当下一步数没有匹配到任何分段时停止生成新平台，玩家走完最后一块有效平台后进入结算并提示“恭喜通关！”（将最后一段的 `endStep` 改为有限值即可限定通关步数，例如 `endStep = 24` 表示走完该段后通关）。
 - 棋子配置：`pawnScale` 控制棋子整体大小（同时作用于 3D 棋子和贴图棋子）；`pawnResourcePath` 填 `Resources/UI` 下的贴图名（如 `pawn_1`，也可写完整 `UI/pawn_1`），生成棋子时优先使用该贴图并自动面向相机，为空或找不到资源时回退到内置 3D 棋子。
 - `cameraOrthoSize` / `cameraOffsetX/Y/Z` / `cameraLookUp`：等距相机大小与跟随目标（镜头只跟随棋子，不再朝下一台取景）。
@@ -63,7 +63,7 @@ Assets/Resources/
   每个步数生成平台时：先按当前分段的 `shrinkProbability`（0~1）判定本次是否缩小；若缩小，则在 `[scaleReduceMin, scaleReduceMax]` 中随机一个值作为本次缩小比例增量并累计到总缩小比例。未触发缩小则维持当前尺寸。
   `外接半径 = 配置外接半径 × (1 - 累计缩小比例)`（配置外接半径由 `Typ + Length` 推导，累计缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`；`Length` 与 `Radius` 按同一比例缩放。
   内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。若某一步数没有匹配到任何分段，则不再生成该步数的平台，走完前面的平台后提示“恭喜通关”。
-- `PlatformConfig`：生成台子时先在有可用配置（`Weight > 0`）的形状里等概率随机一个形状，再在该形状的配置里按 `Weight` 权重抽取；`Weight = 0` 的配置不会被抽到。`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名；`Radius` 是顶部台面中心判定圆半径（超过台面内切圆时截断并打警告）；`Length` 圆形为半径、正方形 / 等边三角形为边长；`Angle` 是摆放角度（度），即台面的边与 x 轴的夹角（x 轴为屏幕水平方向，从台面上方看逆时针为正，边按逆时针方向计），圆形忽略。正方形 `Angle=0` 边与屏幕水平、`Angle=45` 呈菱形；等边三角形 `Angle=0` 底边水平尖朝上，`Angle=60`（等价 180 / 300）顶边水平尖朝下（与现有三角形资源图一致）。贴图按台面的屏幕投影宽度缩放。
+- `PlatformConfig`：生成台子时先按 `GlobalConfig` 的 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability` 选出形状，再在该形状的配置（`Typ` 相同）里按 `Weight` 权重抽取；`Weight = 0` 的配置不会被抽到。`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图名；`Radius` 是顶部台面中心判定圆半径（超过台面内切圆时截断并打警告）；`Length` 圆形为半径、正方形 / 等边三角形为边长；`Angle` 是摆放角度（度），即台面的边与 x 轴的夹角（x 轴为屏幕水平方向，从台面上方看逆时针为正，边按逆时针方向计），圆形忽略。正方形 `Angle=0` 边与屏幕水平、`Angle=45` 呈菱形；等边三角形 `Angle=0` 底边水平尖朝上，`Angle=60`（等价 180 / 300）顶边水平尖朝下（与现有三角形资源图一致）。贴图按台面的屏幕投影宽度缩放。
 - 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 指定的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。所有台子贴图统一按项目根目录《台子出图规范.md》出图（画布 1152×2048、顶面中心 (576, 900)、顶面宽 691 像素），代码按规范计算轴心和缩放，新资源不需要改代码；用 `python check_platform_art.py` 检查贴图是否合规。现有旧图暂由 `SpriteFactory.LegacyMeta` 兼容，重出后删除对应行。金色台子形状由 `goldPlatformTyp` / `goldPlatformAngle` 配置（默认正方形、45°），尺寸固定为 `goldPlatformFixedSize`（外接圆直径，不受缩小比例影响），并保留金色点光源呼吸光。
 - `ItemConfig`：`Id`、`Desc`、`BuffId`（对应 `BuffConfig.Id`）。
 - `BuffConfig`：`Id`、`Name`、`Type`（1 复活 / 2 百分百跳跃 / 3 限时积分翻倍 / 4 步数积分翻倍）、`Value`（限时秒数 / 步数）、`Desc`。

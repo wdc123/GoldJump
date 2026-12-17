@@ -45,5 +45,8 @@
   "defaultPlatformInnerRadius": 18,
   "pawnResourcePath": "",
   "goldPlatformTyp": 2,
-  "goldPlatformAngle": 45
+  "goldPlatformAngle": 45,
+  "circlePlatformProbability": 0.5,
+  "squarePlatformProbability": 0.35,
+  "trianglePlatformProbability": 0.15
 }
