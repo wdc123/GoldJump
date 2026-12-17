@@ -16,13 +16,12 @@ namespace GoldJump
         // 落点判定直接用这些顶点做屏幕空间三角形判定，保证“看着落在台面角上也一定算落在台面上”。
         static readonly Dictionary<string, Vector2[]> TriangleScreenHits = new Dictionary<string, Vector2[]>
         {
-            { "pf_3_1", new[] { new Vector2(-0.6763f, 0.4546f), new Vector2(1.0052f, 0.1669f), new Vector2(-0.3291f, -0.6218f) } },
-            { "pf_3_2", new[] { new Vector2(-0.8592f, 0.2357f), new Vector2(0.8913f, 0.3316f), new Vector2(-0.0319f, -0.5676f) } },
-            { "pf_3_3", new[] { new Vector2(-1.0257f, 0.0813f), new Vector2(0.7571f, 0.3466f), new Vector2(0.2689f, -0.4281f) } },
+            { "pf_3_1", new[] { new Vector2(-0.9494f, 0.3033f), new Vector2(1.0506f, 0.2828f), new Vector2(-0.1011f, -0.5861f) } },
+            { "pf_3_2", new[] { new Vector2(-0.9762f, 0.3095f), new Vector2(1.0238f, 0.2976f), new Vector2(-0.0476f, -0.6071f) } },
         };
 
-        // 视觉顶面判定向外放宽的比例，覆盖圆角边缘，避免视觉上在台面边缘/圆角上却被判坠落。
-        const float VisualHitExpand = 1.12f;
+        // 视觉顶面判定只留很小的容差用于覆盖抗锯齿/圆角边缘，避免判定范围明显大于可见台面。
+        const float VisualHitExpand = 1.02f;
 
         /// <summary>台子落点判定入口：优先使用资源图对应的实际顶面形状，未登记的资源回退到通用形状判定。</summary>
         public static bool Contains(PlatformData platform, Vector2 local)

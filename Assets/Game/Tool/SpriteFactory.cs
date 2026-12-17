@@ -104,21 +104,21 @@ namespace GoldJump
         static Dictionary<string, PlatformSpriteMeta> BuildPlatformMeta()
         {
             var map = new Dictionary<string, PlatformSpriteMeta>();
-            AddPlatformMeta(map, "pf_1_1", 780f, 2048f, 0.767f, 0.045f);
-            AddPlatformMeta(map, "pf_1_2", 840f, 2048f, 0.819f, 0.045f);
-            AddPlatformMeta(map, "pf_1_3", 890f, 2048f, 0.740f, 0.045f);
-            // 高底座造型：本体延伸到图片最底部，不能做底部裁剪，否则会切掉台子底部。
-            AddPlatformMeta(map, "pf_1_4", 360f, 2048f, 0.931f, 0f);
-            AddPlatformMeta(map, "pf_2_1", 840f, 2048f, 0.747f, 0.045f);
-            AddPlatformMeta(map, "pf_2_2", 700f, 2048f, 0.944f, 0f);
-            AddPlatformMeta(map, "pf_2_3", 748f, 2048f, 0.819f, 0.045f);
-            AddPlatformMeta(map, "pf_2_4", 671f, 2048f, 0.830f, 0.045f);
-            // 三角形顶面比整体轮廓略窄，宽度比例适当放大，让顶面在画面中略小于/贴合等边三角形判定区。
-            // 三角形资源图的顶面中心在图片中并不居中，按实际顶面重心设置 AnchorX / AnchorY。
-            AddPlatformMeta(map, "pf_3_1", 661f, 2048f, 0.700f, 0.045f, 0.4503f);
-            AddPlatformMeta(map, "pf_3_2", 773f, 2048f, 0.724f, 0.045f, 0.4846f);
-            AddPlatformMeta(map, "pf_3_3", 708f, 2048f, 0.818f, 0.045f, 0.5497f);
-            AddPlatformMeta(map, "pf_gold", 580f, 1536f, 0.831f, 0.065f);
+            // 圆形台子
+            AddPlatformMeta(map, "pf_1_1", 802f, 2048f, 0.726f, 0.045f);
+            AddPlatformMeta(map, "pf_1_2", 887f, 2048f, 0.643f, 0.045f);
+            AddPlatformMeta(map, "pf_1_3", 851f, 2048f, 0.858f, 0.045f);
+            AddPlatformMeta(map, "pf_1_4", 787f, 2048f, 0.842f, 0.045f, 0.5052f);
+            AddPlatformMeta(map, "pf_1_5", 689f, 2048f, 0.706f, 0.045f);
+            // 正方形台子
+            AddPlatformMeta(map, "pf_2_1", 800f, 2048f, 0.646f, 0.045f);
+            AddPlatformMeta(map, "pf_2_2", 752f, 2048f, 0.651f, 0.045f);
+            AddPlatformMeta(map, "pf_2_3", 908f, 2048f, 0.743f, 0.045f);
+            AddPlatformMeta(map, "pf_2_4", 932f, 2048f, 0.614f, 0.045f);
+            AddPlatformMeta(map, "pf_2_5", 944f, 2048f, 0.665f, 0.045f, 0.501f);
+            // 三角形台子：顶面中心按实际顶面重心设置（当前资源为 pf_3_1 黄色三角形、pf_3_2 粉色玻璃三角形）
+            AddPlatformMeta(map, "pf_3_1", 752f, 2048f, 0.675f, 0.045f, 0.4855f);
+            AddPlatformMeta(map, "pf_3_2", 805f, 2048f, 0.729f, 0.045f, 0.4905f);
             return map;
         }
 

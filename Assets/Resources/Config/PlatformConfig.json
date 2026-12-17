@@ -6,11 +6,12 @@
         "pf_1_1",
         "pf_1_2",
         "pf_1_3",
-        "pf_1_4"
+        "pf_1_4",
+        "pf_1_5"
       ],
       "Typ": 1,
-      "Radius_Small": 15.0,
-      "Radius_Big": 60.0,
+      "Radius_Small": 12.0,
+      "Radius_Big": 70.0,
       "Weight": 20.0
     },
     {
@@ -19,23 +20,23 @@
         "pf_2_1",
         "pf_2_2",
         "pf_2_3",
-        "pf_2_4"
+        "pf_2_4",
+        "pf_2_5"
       ],
       "Typ": 2,
-      "Radius_Small": 15.0,
-      "Radius_Big": 60.0,
+      "Radius_Small": 12.0,
+      "Radius_Big": 70.0,
       "Weight": 20.0
     },
     {
       "Id": 3,
       "PhotoPath": [
         "pf_3_1",
-        "pf_3_2",
-        "pf_3_3"
+        "pf_3_2"
       ],
       "Typ": 3,
-      "Radius_Small": 15.0,
-      "Radius_Big": 60.0,
+      "Radius_Small": 12.0,
+      "Radius_Big": 70.0,
       "Weight": 20.0
     }
   ]

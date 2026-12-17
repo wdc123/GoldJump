@@ -4,28 +4,91 @@
       "Id": 1,
       "startStep": 0,
       "endStep": 9,
-      "scaleReduceMin": 0.01,
-      "scaleReduceMax": 0.03,
-      "shrinkProbability": 0.5,
-      "goldProbability": 0.08
+      "scaleReduceMin": 0.0,
+      "scaleReduceMax": 0.0,
+      "shrinkProbability": 0.0,
+      "goldProbability": 0.0
     },
     {
       "Id": 2,
       "startStep": 10,
       "endStep": 24,
-      "scaleReduceMin": 0.02,
-      "scaleReduceMax": 0.06,
-      "shrinkProbability": 0.5,
-      "goldProbability": 0.12
+      "scaleReduceMin": 0.01,
+      "scaleReduceMax": 0.03,
+      "shrinkProbability": 0.1,
+      "goldProbability": 0.01
     },
     {
       "Id": 3,
       "startStep": 25,
-      "endStep": 999999,
+      "endStep": 30,
+      "scaleReduceMin": 0.02,
+      "scaleReduceMax": 0.04,
+      "shrinkProbability": 0.15,
+      "goldProbability": 0.03
+    },
+    {
+      "Id": 4,
+      "startStep": 31,
+      "endStep": 50,
       "scaleReduceMin": 0.03,
+      "scaleReduceMax": 0.05,
+      "shrinkProbability": 0.2,
+      "goldProbability": 0.05
+    },
+    {
+      "Id": 5,
+      "startStep": 51,
+      "endStep": 70,
+      "scaleReduceMin": 0.04,
+      "scaleReduceMax": 0.06,
+      "shrinkProbability": 0.25,
+      "goldProbability": 0.07
+    },
+    {
+      "Id": 6,
+      "startStep": 71,
+      "endStep": 90,
+      "scaleReduceMin": 0.05,
+      "scaleReduceMax": 0.07,
+      "shrinkProbability": 0.3,
+      "goldProbability": 0.09
+    },
+    {
+      "Id": 7,
+      "startStep": 91,
+      "endStep": 110,
+      "scaleReduceMin": 0.06,
+      "scaleReduceMax": 0.08,
+      "shrinkProbability": 0.35,
+      "goldProbability": 0.11
+    },
+    {
+      "Id": 8,
+      "startStep": 111,
+      "endStep": 130,
+      "scaleReduceMin": 0.07,
       "scaleReduceMax": 0.09,
+      "shrinkProbability": 0.4,
+      "goldProbability": 0.13
+    },
+    {
+      "Id": 9,
+      "startStep": 131,
+      "endStep": 150,
+      "scaleReduceMin": 0.08,
+      "scaleReduceMax": 0.1,
+      "shrinkProbability": 0.45,
+      "goldProbability": 0.15
+    },
+    {
+      "Id": 10,
+      "startStep": 151,
+      "endStep": 999,
+      "scaleReduceMin": 0.09,
+      "scaleReduceMax": 0.11,
       "shrinkProbability": 0.5,
-      "goldProbability": 0.18
+      "goldProbability": 0.17
     }
   ]
 }
