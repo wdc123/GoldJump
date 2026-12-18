@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace GoldJump
@@ -10,119 +11,6 @@ namespace GoldJump
         Circle = 1,
         Square = 2,
         Triangle = 3,
-    }
-
-    /// <summary>
-    /// 全局配置。字段名与 能跳多远.txt / Resources/Config/GlobalConfig.json 一致。
-    /// 所有尺寸、距离单位均为“设计像素”，运行时除以 PixelsPerUnit 转成世界单位。
-    /// </summary>
-    [Serializable]
-    public class GlobalConfig
-    {
-        public string gameVersion = "V1.0.1";
-
-        [Header("平台池")]
-        public int batchGenCount = 10;
-        public int initShowCount = 2;
-        public int poolSupplementThreshold = 2;
-
-        [Header("道具栏")]
-        public int itemSlotCount = 3;
-
-        [Header("金色平台")]
-        public string goldPlatformPath = "pf/pf_gold";
-        // 金色台子固定尺寸：外接圆直径（设计像素），不受分段缩小影响；正方形菱形摆放时等于屏幕宽度。
-        public float goldPlatformFixedSize = 120f;
-        // 金色台子形状：1 圆形 / 2 正方形 / 3 等边三角形；角度含义同 PlatformConfig.Angle。
-        public int goldPlatformTyp = 2;
-        public float goldPlatformAngle = 45f;
-        public float normalPlatformMinSize = 60f;
-
-        [Header("计分")]
-        public int centerBonusScore = 2;
-        public int baseScorePerJump = 1;
-        public float comboMultiply = 0.2f;
-        public int comboMaxLimit = 5;
-        // 积分翻倍（步数/限时）最多叠加的层数，得分倍率 = 2^层数。
-        public int scoreDoubleMaxStacks = 8;
-
-        [Header("平台生成")]
-        // 三种形状台子的出现概率：生成时先按这三项概率选出形状，再在该形状的 PlatformConfig 里按 Weight 随机。
-        // 三项不要求严格相加为 1，抽取时会按可用形状（有 Weight > 0 的配置）的概率总和归一化；全部为 0 时等概率。
-        public float circlePlatformProbability = 0.34f;
-        public float squarePlatformProbability = 0.33f;
-        public float trianglePlatformProbability = 0.33f;
-        public float directionRightWeight = 0.5f;
-        public float directionUpWeight = 0.5f;
-        public float jumpDistanceMin = 80f;
-        public float jumpDistanceMax = 220f;
-        public float horizontalOffsetRange = 40f;
-        public float verticalOffsetRange = 40f;
-        // 相邻台子边缘之间的最小间隙（世界单位）。中心距离 = 两台外接半径之和 + 该值，保证台子不重叠且边缘至少间隔该值。
-        public float platformMinDistance = 1f;
-        // 开始台尺寸倍率（相对 PlatformConfig.Length / Radius）。
-        public float startPlatformScale = 1.1f;
-        // PlatformConfig 缺失/无效时的回退尺寸（设计像素）：外接圆半径与中心判定圆半径。
-        public float defaultPlatformOuterRadius = 70f;
-        public float defaultPlatformInnerRadius = 30f;
-
-        [Header("增益")]
-        public int stepDoubleCount = 5;
-        public float timeDoubleSec = 8f;
-
-        [Header("操作/物理（扩展参数）")]
-        public float maxChargeTime = 1.15f;
-        public float minChargeDistance = 20f;
-        public float maxChargeDistance = 300f;
-        public float jumpDurationMin = 0.42f;
-        public float jumpDurationMax = 0.62f;
-        public float jumpArcHeight = 1.1f;
-        public float fallGravity = 28f;
-
-        [Header("镜头（等距 3D）")]
-        public float cameraOrthoSize = 3.5f;
-        public float cameraFollowLerp = 5f;
-        public float cameraLookUp = 0.2f;
-        public float cameraOffsetX = 9f;
-        public float cameraOffsetY = 8f;
-        public float cameraOffsetZ = -9f;
-
-        [Header("等距场景表现")]
-        // 地面高度：放在所有平台贴图底部之下；棋子坠落时停在该地面高度上，不再穿透地面。
-        public float groundY = -0.8f;
-        // 棋子整体大小倍率，同时作用于内置 3D 棋子和棋子贴图。
-        public float pawnScale = 1.5f;
-        // 棋子贴图资源路径（Resources/UI 下，如 "pawn_1"；为空或找不到时使用内置 3D 棋子）。
-        public string pawnResourcePath = "";
-        public float lightEulerX = 50f;
-        public float lightEulerY = 35f;
-        public float lightIntensity = 0.9f;
-        public float shadowStrength = 0.5f;
-
-        [Header("表现")]
-        public float platformPopTime = 0.18f;
-        public float toastSeconds = 1.1f;
-
-        [Header("音频（资源名，Resources/Audio 下；为空或找不到时不播放）")]
-        public string bgmPath = "bgm";
-        public string chargeSfxPath = "sfx_charge";
-        public string jumpSfxPath = "sfx_jump";
-        public string scoreSfxPath = "sfx_score";
-        public string centerScoreSfxPath = "sfx_center";
-        public string deathSfxPath = "sfx_death";
-        public float bgmVolume = 0.6f;
-        public float sfxVolume = 1f;
-
-        [Header("广告")]
-        /// <summary>广告开关：true 时使用道具 / 复活需要完整观看激励视频后才发放奖励；false 时不播广告，直接发放。</summary>
-        public bool adEnabled = true;
-        public float adSimulateSeconds = 1.6f;
-        public bool adSimulateFail = false;
-
-        public static GlobalConfig CreateDefault()
-        {
-            return new GlobalConfig();
-        }
     }
 
     /// <summary>
@@ -206,249 +94,233 @@ namespace GoldJump
         public BuffConfig[] items;
     }
 
-    /// <summary>从 Resources/Config 读取 JSON；文件缺失或损坏时回退到内置默认值。</summary>
+    /// <summary>配置错误：配置文件缺失、解析失败、缺字段或数值不合法。</summary>
+    public class ConfigException : Exception
+    {
+        public ConfigException(string message) : base(message)
+        {
+        }
+    }
+
+    /// <summary>从 Resources/Config 读取 JSON。文件缺失、解析失败或配置不合法时抛出 ConfigException，不使用兜底值。</summary>
     public static class ConfigLoader
     {
         public const float PixelsPerUnit = 100f;
 
-        public static GlobalConfig LoadGlobal()
+        /// <summary>
+        /// 读取常量配置 Resources/Config/ConstConfig.json（由 Excel/ConstConfig.xlsx 经 excel_import.py 导出）。
+        /// 文件缺失、解析失败、缺字段或数值不合法时直接抛出 ConfigException，不使用任何兜底值。
+        /// </summary>
+        public static ConstConfig LoadConst()
         {
-            var asset = Resources.Load<TextAsset>("Config/GlobalConfig");
-            if (asset == null)
-            {
-                Debug.LogWarning("[Config] 未找到 Resources/Config/GlobalConfig.json，使用内置默认配置。");
-                return GlobalConfig.CreateDefault();
-            }
-
+            string text = LoadText("ConstConfig");
+            ConstConfig config;
             try
             {
-                var config = JsonUtility.FromJson<GlobalConfig>(asset.text);
-                if (config == null)
-                {
-                    return GlobalConfig.CreateDefault();
-                }
-
-                Validate(config);
-                return config;
+                config = JsonUtility.FromJson<ConstConfig>(text);
             }
             catch (Exception e)
             {
-                Debug.LogError("[Config] GlobalConfig 解析失败，使用默认配置：" + e.Message);
-                return GlobalConfig.CreateDefault();
+                throw Fail("ConstConfig.json 解析失败：" + e.Message);
             }
+
+            if (config == null)
+            {
+                throw Fail("ConstConfig.json 内容为空");
+            }
+
+            var errors = new List<string>();
+            foreach (string field in ConstConfig.FieldNames)
+            {
+                if (!Regex.IsMatch(text, "\"" + Regex.Escape(field) + "\"\\s*:"))
+                {
+                    errors.Add("缺少常量 " + field);
+                }
+            }
+
+            Validate(config, errors);
+            ThrowIfAny("ConstConfig", errors);
+            return config;
         }
 
         public static List<BarrierConfig> LoadBarriers()
         {
-            var asset = Resources.Load<TextAsset>("Config/BarrierConfig");
-            if (asset != null)
-            {
-                try
-                {
-                    var wrapper = JsonUtility.FromJson<BarrierConfigList>(asset.text);
-                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
-                    {
-                        var list = new List<BarrierConfig>(wrapper.items);
-                        ValidateBarriers(list);
-                        return list;
-                    }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogError("[Config] BarrierConfig 解析失败，使用默认分段：" + e.Message);
-                }
-            }
-
-            return CreateDefaultBarriers();
+            List<BarrierConfig> list = LoadList<BarrierConfigList, BarrierConfig>("BarrierConfig", w => w.items);
+            var errors = new List<string>();
+            ValidateBarriers(list, errors);
+            ThrowIfAny("BarrierConfig", errors);
+            return list;
         }
 
         public static List<PlatformConfig> LoadPlatforms()
         {
-            var asset = Resources.Load<TextAsset>("Config/PlatformConfig");
-            if (asset != null)
-            {
-                try
-                {
-                    var wrapper = JsonUtility.FromJson<PlatformConfigList>(asset.text);
-                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
-                    {
-                        var list = new List<PlatformConfig>(wrapper.items);
-                        ValidatePlatforms(list);
-                        return list;
-                    }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogError("[Config] PlatformConfig 解析失败，使用默认台子池：" + e.Message);
-                }
-            }
-
-            return CreateDefaultPlatforms();
+            List<PlatformConfig> list = LoadList<PlatformConfigList, PlatformConfig>("PlatformConfig", w => w.items);
+            var errors = new List<string>();
+            ValidatePlatforms(list, errors);
+            ThrowIfAny("PlatformConfig", errors);
+            return list;
         }
 
-        public static List<ItemConfig> LoadItems()
+        public static List<BuffConfig> LoadBuffs()
         {
-            var asset = Resources.Load<TextAsset>("Config/ItemConfig");
-            if (asset != null)
+            List<BuffConfig> list = LoadList<BuffConfigList, BuffConfig>("BuffConfig", w => w.items);
+            var errors = new List<string>();
+            for (int i = 0; i < list.Count; i++)
             {
-                try
+                BuffConfig buff = list[i];
+                if (buff.Type < (int)BuffType.Revive || buff.Type > (int)BuffType.StepDouble)
                 {
-                    var wrapper = JsonUtility.FromJson<ItemConfigList>(asset.text);
-                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
-                    {
-                        return new List<ItemConfig>(wrapper.items);
-                    }
+                    errors.Add("Id=" + buff.Id + " 的 Type=" + buff.Type + " 不合法（1 复活 / 2 百分百跳跃 / 3 限时积分翻倍 / 4 步数积分翻倍）");
                 }
-                catch (Exception e)
+
+                if ((buff.Type == (int)BuffType.TimeDouble || buff.Type == (int)BuffType.StepDouble) && buff.Value <= 0f)
                 {
-                    Debug.LogError("[Config] ItemConfig 解析失败，使用默认道具池：" + e.Message);
+                    errors.Add("Id=" + buff.Id + " 的 Value 必须大于 0（限时秒数 / 步数）");
                 }
             }
-            else
-            {
-                Debug.LogWarning("[Config] 未找到 Resources/Config/ItemConfig.json，使用内置默认道具池。");
-            }
 
-            return CreateDefaultItems();
+            ThrowIfAny("BuffConfig", errors);
+            return list;
         }
 
-        public static List<BuffConfig> LoadBuffs(GlobalConfig config)
+        /// <summary>道具表：每个道具的 BuffId 必须能在 BuffConfig 里找到。</summary>
+        public static List<ItemConfig> LoadItems(List<BuffConfig> buffs)
         {
-            var asset = Resources.Load<TextAsset>("Config/BuffConfig");
-            if (asset != null)
+            List<ItemConfig> list = LoadList<ItemConfigList, ItemConfig>("ItemConfig", w => w.items);
+            var errors = new List<string>();
+            for (int i = 0; i < list.Count; i++)
             {
-                try
+                ItemConfig item = list[i];
+                if (FindBuff(buffs, item.BuffId) == null)
                 {
-                    var wrapper = JsonUtility.FromJson<BuffConfigList>(asset.text);
-                    if (wrapper != null && wrapper.items != null && wrapper.items.Length > 0)
-                    {
-                        return new List<BuffConfig>(wrapper.items);
-                    }
+                    errors.Add("Id=" + item.Id + " 的 BuffId=" + item.BuffId + " 在 BuffConfig 里不存在");
                 }
-                catch (Exception e)
+
+                if (string.IsNullOrEmpty(item.PhotoPath))
                 {
-                    Debug.LogError("[Config] BuffConfig 解析失败，使用默认增益：" + e.Message);
+                    errors.Add("Id=" + item.Id + " 没有填写 PhotoPath");
                 }
             }
-            else
+
+            ThrowIfAny("ItemConfig", errors);
+            return list;
+        }
+
+        // ---------------------------------------------------------------- 读取与报错
+
+        static string LoadText(string name)
+        {
+            var asset = Resources.Load<TextAsset>("Config/" + name);
+            if (asset == null)
             {
-                Debug.LogWarning("[Config] 未找到 Resources/Config/BuffConfig.json，使用内置默认增益。");
+                throw Fail("未找到 Resources/Config/" + name + ".json，请在项目根目录运行 python excel_import.py");
             }
 
-            return CreateDefaultBuffs(config);
+            return asset.text;
         }
 
-        public static List<BarrierConfig> CreateDefaultBarriers()
+        static List<TItem> LoadList<TWrapper, TItem>(string name, Func<TWrapper, TItem[]> items)
         {
-            return new List<BarrierConfig>
+            string text = LoadText(name);
+            TWrapper wrapper;
+            try
             {
-                new BarrierConfig { Id = 1, startStep = 0, endStep = 9, scaleReduceMin = 0.01f, scaleReduceMax = 0.03f, shrinkProbability = 0.5f, goldProbability = 0.08f },
-                new BarrierConfig { Id = 2, startStep = 10, endStep = 24, scaleReduceMin = 0.02f, scaleReduceMax = 0.06f, shrinkProbability = 0.5f, goldProbability = 0.12f },
-                new BarrierConfig { Id = 3, startStep = 25, endStep = 999999, scaleReduceMin = 0.03f, scaleReduceMax = 0.09f, shrinkProbability = 0.5f, goldProbability = 0.18f },
-            };
-        }
-
-        public static List<PlatformConfig> CreateDefaultPlatforms()
-        {
-            return new List<PlatformConfig>
+                wrapper = JsonUtility.FromJson<TWrapper>(text);
+            }
+            catch (Exception e)
             {
-                new PlatformConfig { Id = 1, PhotoPath = "pf/pf_1_1", Typ = 1, Radius = 10f, Length = 70f, Angle = 0f, Weight = 20f },
-                new PlatformConfig { Id = 2, PhotoPath = "pf/pf_2_1", Typ = 2, Radius = 10f, Length = 99f, Angle = 45f, Weight = 20f },
-                new PlatformConfig { Id = 3, PhotoPath = "pf/pf_3_1", Typ = 3, Radius = 10f, Length = 121f, Angle = 60f, Weight = 20f },
-            };
-        }
-
-        public static List<ItemConfig> CreateDefaultItems()
-        {
-            return new List<ItemConfig>
-            {
-                new ItemConfig { Id = 1, PhotoPath = "item/item_1", Desc = "复活一次，回到上一平台", BuffId = 1 },
-                new ItemConfig { Id = 2, PhotoPath = "item/item_2", Desc = "跳到下一个平台中心", BuffId = 2 },
-                new ItemConfig { Id = 3, PhotoPath = "item/item_3", Desc = "一段时间内得分翻倍", BuffId = 3 },
-                new ItemConfig { Id = 4, PhotoPath = "item/item_4", Desc = "N步内得分翻倍", BuffId = 4 },
-            };
-        }
-
-        public static List<BuffConfig> CreateDefaultBuffs(GlobalConfig config)
-        {
-            int stepCount = config != null ? Mathf.Max(1, config.stepDoubleCount) : 5;
-            float timeSec = config != null ? Mathf.Max(0.1f, config.timeDoubleSec) : 8f;
-            return new List<BuffConfig>
-            {
-                new BuffConfig { Id = 1, Name = "复活", Type = (int)BuffType.Revive, Value = 1f, Desc = "使用后立即复活并回到上一个成功平台，保留分数与增益" },
-                new BuffConfig { Id = 2, Name = "100%跳跃", Type = (int)BuffType.SureJump, Value = 1f, Desc = "使用后系统帮助跳到下一个平台中心" },
-                new BuffConfig { Id = 3, Name = "限时积分翻倍", Type = (int)BuffType.TimeDouble, Value = timeSec, Desc = timeSec.ToString("0.#") + "秒内得分翻倍（可叠加）" },
-                new BuffConfig { Id = 4, Name = "步数积分翻倍", Type = (int)BuffType.StepDouble, Value = stepCount, Desc = "后续" + stepCount + "次有效跳跃得分翻倍（可叠加）" },
-            };
-        }
-
-        /// <summary>台子配置的贴图资源名；为空时返回 fallback。</summary>
-        public static string PickPhotoPath(PlatformConfig pc, string fallback)
-        {
-            if (pc == null || string.IsNullOrEmpty(pc.PhotoPath))
-            {
-                return fallback;
+                throw Fail(name + ".json 解析失败：" + e.Message);
             }
 
-            return pc.PhotoPath.Trim();
+            TItem[] array = wrapper != null ? items(wrapper) : null;
+            if (array == null || array.Length == 0)
+            {
+                throw Fail(name + ".json 没有任何配置行");
+            }
+
+            var list = new List<TItem>(array.Length);
+            for (int i = 0; i < array.Length; i++)
+            {
+                if (array[i] == null)
+                {
+                    throw Fail(name + ".json 第 " + (i + 1) + " 行为空");
+                }
+
+                list.Add(array[i]);
+            }
+
+            return list;
         }
 
-        static void ValidateBarriers(List<BarrierConfig> list)
+        static ConfigException Fail(string message)
+        {
+            return new ConfigException("[Config] " + message);
+        }
+
+        static void ThrowIfAny(string table, List<string> errors)
+        {
+            if (errors.Count == 0)
+            {
+                return;
+            }
+
+            throw Fail(table + " 配置有误（改 Excel/" + table + ".xlsx 后运行 python excel_import.py）：\n  - "
+                       + string.Join("\n  - ", errors));
+        }
+
+        static void Require(List<string> errors, bool ok, string message)
+        {
+            if (!ok)
+            {
+                errors.Add(message);
+            }
+        }
+
+        static void ValidateBarriers(List<BarrierConfig> list, List<string> errors)
         {
             for (int i = 0; i < list.Count; i++)
             {
-                BarrierConfig item = list[i];
-                if (item == null)
-                {
-                    continue;
-                }
-
-                if (item.endStep < item.startStep)
-                {
-                    item.endStep = item.startStep;
-                }
-
-                item.scaleReduceMin = Mathf.Max(0f, item.scaleReduceMin);
-                item.scaleReduceMax = Mathf.Max(item.scaleReduceMin, item.scaleReduceMax);
-                item.shrinkProbability = Mathf.Clamp01(item.shrinkProbability);
-                item.goldProbability = Mathf.Clamp01(item.goldProbability);
+                BarrierConfig b = list[i];
+                string id = "Id=" + b.Id + " ";
+                Require(errors, b.endStep >= b.startStep, id + "endStep 不能小于 startStep");
+                Require(errors, b.scaleReduceMin >= 0f, id + "scaleReduceMin 不能小于 0");
+                Require(errors, b.scaleReduceMax >= b.scaleReduceMin, id + "scaleReduceMax 不能小于 scaleReduceMin");
+                Require(errors, b.shrinkProbability >= 0f && b.shrinkProbability <= 1f, id + "shrinkProbability 必须在 0~1");
+                Require(errors, b.goldProbability >= 0f && b.goldProbability <= 1f, id + "goldProbability 必须在 0~1");
             }
         }
 
-        static void ValidatePlatforms(List<PlatformConfig> list)
+        static void ValidatePlatforms(List<PlatformConfig> list, List<string> errors)
         {
+            bool hasSquare = false;
+            bool hasWeighted = false;
             for (int i = 0; i < list.Count; i++)
             {
                 PlatformConfig pc = list[i];
-                if (pc == null)
+                string id = "Id=" + pc.Id + " ";
+                bool typeOk = pc.Typ >= 1 && pc.Typ <= 3;
+                Require(errors, typeOk, id + "Typ 必须是 1 圆形 / 2 正方形 / 3 等边三角形");
+                Require(errors, !string.IsNullOrEmpty(pc.PhotoPath), id + "没有填写 PhotoPath");
+                Require(errors, pc.Length > 0f, id + "Length 必须大于 0");
+                Require(errors, pc.Radius > 0f, id + "Radius 必须大于 0");
+                Require(errors, pc.Weight >= 0f, id + "Weight 不能小于 0");
+                if (typeOk && pc.Length > 0f)
                 {
-                    continue;
+                    // 中心判定圆不能超过台面内切圆（圆 = 半径，正方形 = 边长/2，等边三角形 = 边长/(2√3)）。
+                    float inscribed = InscribedRadius((PlatformType)pc.Typ, pc.Length);
+                    Require(errors, pc.Radius <= inscribed,
+                        id + "Radius=" + pc.Radius + " 超出台面内切圆半径 " + inscribed.ToString("0.##"));
                 }
 
-                if (pc.Length <= 0f)
+                if (pc.Weight > 0f)
                 {
-                    pc.Length = 70f;
-                }
-
-                // 中心判定圆不能超过台面内切圆（圆 = 半径，正方形 = 边长/2，等边三角形 = 边长/(2√3)）。
-                float inscribed = InscribedRadius((PlatformType)pc.Typ, pc.Length);
-                if (pc.Radius <= 0f)
-                {
-                    pc.Radius = inscribed * 0.4f;
-                }
-
-                if (pc.Radius > inscribed)
-                {
-                    Debug.LogWarning("[Config] PlatformConfig Id=" + pc.Id + " 中心半径 Radius=" + pc.Radius
-                                     + " 超出台面内切圆半径 " + inscribed.ToString("0.##") + "，已截断。");
-                    pc.Radius = inscribed;
-                }
-
-                if (pc.Weight < 0f)
-                {
-                    pc.Weight = 0f;
+                    hasWeighted = true;
+                    hasSquare |= pc.Typ == (int)PlatformType.Square;
                 }
             }
+
+            Require(errors, hasWeighted, "至少要有一个 Weight > 0 的台子");
+            Require(errors, hasSquare, "开始台固定为正方形，至少要有一个 Typ=2 且 Weight > 0 的台子");
         }
 
         /// <summary>台面内切圆半径（设计像素）。</summary>
@@ -513,15 +385,13 @@ namespace GoldJump
                 return false;
             }
 
-            float probability = Mathf.Clamp01(barrier.shrinkProbability);
+            float probability = barrier.shrinkProbability;
             if (probability <= 0f || UnityEngine.Random.value >= probability)
             {
                 return false;
             }
 
-            float min = Mathf.Max(0f, Mathf.Min(barrier.scaleReduceMin, barrier.scaleReduceMax));
-            float max = Mathf.Max(min, Mathf.Max(barrier.scaleReduceMin, barrier.scaleReduceMax));
-            shrinkAmount = UnityEngine.Random.Range(min, max);
+            shrinkAmount = UnityEngine.Random.Range(barrier.scaleReduceMin, barrier.scaleReduceMax);
             return shrinkAmount > 0f;
         }
 
@@ -529,10 +399,10 @@ namespace GoldJump
         /// 根据累计缩小比例计算台子外接圆半径（设计像素）。baseOuterRadius 由 PlatformConfig 的 Typ + Length 推导，
         /// normalPlatformMinSize 是最小外直径，因此外接半径下限为 normalPlatformMinSize / 2。
         /// </summary>
-        public static float ComputeShrunkOuterRadius(GlobalConfig config, float baseOuterRadius, float accumulatedReduction)
+        public static float ComputeShrunkOuterRadius(ConstConfig config, float baseOuterRadius, float accumulatedReduction)
         {
             float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, accumulatedReduction));
-            float minRadius = Mathf.Max(10f, config.normalPlatformMinSize) * 0.5f;
+            float minRadius = config.normalPlatformMinSize * 0.5f;
             return Mathf.Max(minRadius, radius);
         }
 
@@ -541,108 +411,77 @@ namespace GoldJump
             return barrier != null ? barrier.goldProbability : 0f;
         }
 
-        /// <summary>指定形状台子的出现概率权重（负数按 0 处理，不做归一化）。</summary>
-        public static float GetPlatformTypeProbability(GlobalConfig config, PlatformType type)
+        /// <summary>指定形状台子的出现概率权重（不做归一化）。</summary>
+        public static float GetPlatformTypeProbability(ConstConfig config, PlatformType type)
         {
-            if (config == null)
-            {
-                return 0f;
-            }
-
             switch (type)
             {
                 case PlatformType.Square:
-                    return Mathf.Max(0f, config.squarePlatformProbability);
+                    return config.squarePlatformProbability;
                 case PlatformType.Triangle:
-                    return Mathf.Max(0f, config.trianglePlatformProbability);
+                    return config.trianglePlatformProbability;
                 default:
-                    return Mathf.Max(0f, config.circlePlatformProbability);
+                    return config.circlePlatformProbability;
             }
         }
 
-        public static float GetDirectionRightWeight(GlobalConfig config)
+        public static float GetDirectionRightWeight(ConstConfig config)
         {
-            float right = Mathf.Max(0f, config.directionRightWeight);
-            float up = Mathf.Max(0f, config.directionUpWeight);
-            float total = right + up;
-            return total <= 0f ? 0.5f : right / total;
+            return config.directionRightWeight / (config.directionRightWeight + config.directionUpWeight);
         }
 
-        static void Validate(GlobalConfig c)
+        /// <summary>检查常量是否合法，不合法的写进 errors（不修改任何值）。</summary>
+        static void Validate(ConstConfig c, List<string> errors)
         {
-            if (c.batchGenCount < 1) c.batchGenCount = 10;
-            if (c.initShowCount < 1) c.initShowCount = 2;
-            if (c.initShowCount > c.batchGenCount) c.initShowCount = c.batchGenCount;
-            if (c.poolSupplementThreshold < 0) c.poolSupplementThreshold = 2;
-            if (c.itemSlotCount < 1) c.itemSlotCount = 3;
-            if (c.itemSlotCount > 6) c.itemSlotCount = 6;
-            if (c.comboMaxLimit < 1) c.comboMaxLimit = 5;
-            if (c.scoreDoubleMaxStacks < 1) c.scoreDoubleMaxStacks = 8;
-            if (c.scoreDoubleMaxStacks > 20) c.scoreDoubleMaxStacks = 20;
-            if (c.centerBonusScore < 0) c.centerBonusScore = 0;
-            if (c.baseScorePerJump < 1) c.baseScorePerJump = 1;
-            if (c.comboMultiply < 0f) c.comboMultiply = 0.2f;
-            if (c.goldPlatformFixedSize < 20f) c.goldPlatformFixedSize = 120f;
-            if (c.goldPlatformTyp < 1 || c.goldPlatformTyp > 3) c.goldPlatformTyp = 2;
-            if (c.normalPlatformMinSize < 10f) c.normalPlatformMinSize = 60f;
-            if (c.jumpDistanceMin < 10f) c.jumpDistanceMin = 80f;
-            if (c.jumpDistanceMax <= c.jumpDistanceMin) c.jumpDistanceMax = c.jumpDistanceMin + 140f;
-            if (c.horizontalOffsetRange < 0f) c.horizontalOffsetRange = 0f;
-            if (c.verticalOffsetRange < 0f) c.verticalOffsetRange = 0f;
-            if (c.platformMinDistance < 0f) c.platformMinDistance = 0f;
-            if (c.startPlatformScale <= 0.1f) c.startPlatformScale = 1.1f;
-            if (c.defaultPlatformOuterRadius <= 0f) c.defaultPlatformOuterRadius = 70f;
-            if (c.defaultPlatformInnerRadius <= 0f) c.defaultPlatformInnerRadius = 30f;
-            if (c.defaultPlatformInnerRadius > c.defaultPlatformOuterRadius)
-                c.defaultPlatformInnerRadius = c.defaultPlatformOuterRadius;
-            if (c.stepDoubleCount < 1) c.stepDoubleCount = 5;
-            if (c.timeDoubleSec < 0.1f) c.timeDoubleSec = 8f;
-            if (c.maxChargeTime < 0.1f) c.maxChargeTime = 1.15f;
-            if (c.minChargeDistance < 0f) c.minChargeDistance = 20f;
-            if (c.maxChargeDistance <= 0f) c.maxChargeDistance = 300f;
-            if (c.maxChargeDistance < c.minChargeDistance) c.maxChargeDistance = c.minChargeDistance + 280f;
-            if (c.maxChargeDistance < c.jumpDistanceMax) c.maxChargeDistance = c.jumpDistanceMax;
-            if (c.jumpDurationMin < 0.05f) c.jumpDurationMin = 0.42f;
-            if (c.jumpDurationMax < c.jumpDurationMin) c.jumpDurationMax = c.jumpDurationMin + 0.2f;
-            if (c.jumpArcHeight < 0.05f) c.jumpArcHeight = 1.1f;
-            if (c.fallGravity < 1f) c.fallGravity = 28f;
-            if (c.cameraOrthoSize < 2f) c.cameraOrthoSize = 5f;
-            if (c.cameraFollowLerp < 0.1f) c.cameraFollowLerp = 5f;
-            if (c.cameraLookUp < 0f) c.cameraLookUp = 0.2f;
-            if (c.cameraOffsetX == 0f && c.cameraOffsetZ == 0f)
-            {
-                c.cameraOffsetX = 9f;
-                c.cameraOffsetY = 8f;
-                c.cameraOffsetZ = -9f;
-            }
-
-            if (c.cameraOffsetY < 1f) c.cameraOffsetY = 8f;
-            if (c.groundY > -0.1f) c.groundY = -0.8f;
-            if (c.pawnScale < 0.5f) c.pawnScale = 1.5f;
-            if (c.pawnResourcePath == null) c.pawnResourcePath = "";
-            c.bgmVolume = Mathf.Clamp01(c.bgmVolume);
-            c.sfxVolume = Mathf.Clamp01(c.sfxVolume);
-            if (c.lightIntensity < 0.1f) c.lightIntensity = 0.9f;
-            if (c.shadowStrength < 0f || c.shadowStrength > 1f) c.shadowStrength = 0.5f;
-            if (c.platformPopTime < 0.01f) c.platformPopTime = 0.18f;
-            if (c.toastSeconds < 0.1f) c.toastSeconds = 1.1f;
-            if (c.adSimulateSeconds < 0.2f) c.adSimulateSeconds = 1.6f;
-            if (c.circlePlatformProbability < 0f) c.circlePlatformProbability = 0f;
-            if (c.squarePlatformProbability < 0f) c.squarePlatformProbability = 0f;
-            if (c.trianglePlatformProbability < 0f) c.trianglePlatformProbability = 0f;
-            if (c.circlePlatformProbability + c.squarePlatformProbability + c.trianglePlatformProbability <= 0f)
-            {
-                c.circlePlatformProbability = 0.34f;
-                c.squarePlatformProbability = 0.33f;
-                c.trianglePlatformProbability = 0.33f;
-            }
-            if (c.directionRightWeight < 0f) c.directionRightWeight = 0f;
-            if (c.directionUpWeight < 0f) c.directionUpWeight = 0f;
-            if (c.directionRightWeight + c.directionUpWeight <= 0f)
-            {
-                c.directionRightWeight = 0.5f;
-                c.directionUpWeight = 0.5f;
-            }
+            Require(errors, c.batchGenCount >= 1, "batchGenCount 必须 ≥ 1");
+            Require(errors, c.initShowCount >= 1 && c.initShowCount <= c.batchGenCount, "initShowCount 必须在 1 ~ batchGenCount");
+            Require(errors, c.poolSupplementThreshold >= 0, "poolSupplementThreshold 不能小于 0");
+            Require(errors, c.itemSlotCount >= 1 && c.itemSlotCount <= 6, "itemSlotCount 必须在 1~6");
+            Require(errors, c.comboMaxLimit >= 1, "comboMaxLimit 必须 ≥ 1");
+            Require(errors, c.scoreDoubleMaxStacks >= 1 && c.scoreDoubleMaxStacks <= 20, "scoreDoubleMaxStacks 必须在 1~20");
+            Require(errors, c.centerBonusScore >= 0, "centerBonusScore 不能小于 0");
+            Require(errors, c.baseScorePerJump >= 1, "baseScorePerJump 必须 ≥ 1");
+            Require(errors, c.comboMultiply >= 0f, "comboMultiply 不能小于 0");
+            Require(errors, !string.IsNullOrEmpty(c.goldPlatformPath), "goldPlatformPath 不能为空");
+            Require(errors, c.goldPlatformFixedSize >= 20f, "goldPlatformFixedSize 必须 ≥ 20");
+            Require(errors, c.goldPlatformTyp >= 1 && c.goldPlatformTyp <= 3, "goldPlatformTyp 必须是 1/2/3");
+            Require(errors, c.normalPlatformMinSize >= 10f, "normalPlatformMinSize 必须 ≥ 10");
+            Require(errors, c.jumpDistanceMin >= 10f, "jumpDistanceMin 必须 ≥ 10");
+            Require(errors, c.jumpDistanceMax > c.jumpDistanceMin, "jumpDistanceMax 必须大于 jumpDistanceMin");
+            Require(errors, c.horizontalOffsetRange >= 0f, "horizontalOffsetRange 不能小于 0");
+            Require(errors, c.verticalOffsetRange >= 0f, "verticalOffsetRange 不能小于 0");
+            Require(errors, c.platformMinDistance >= 0f, "platformMinDistance 不能小于 0");
+            Require(errors, c.startPlatformScale > 0.1f, "startPlatformScale 必须大于 0.1");
+            Require(errors, c.stepDoubleCount >= 1, "stepDoubleCount 必须 ≥ 1");
+            Require(errors, c.timeDoubleSec >= 0.1f, "timeDoubleSec 必须 ≥ 0.1");
+            Require(errors, c.maxChargeTime >= 0.1f, "maxChargeTime 必须 ≥ 0.1");
+            Require(errors, c.minChargeDistance >= 0f, "minChargeDistance 不能小于 0");
+            Require(errors, c.maxChargeDistance > c.minChargeDistance, "maxChargeDistance 必须大于 minChargeDistance");
+            Require(errors, c.maxChargeDistance >= c.jumpDistanceMax, "maxChargeDistance 不能小于 jumpDistanceMax（否则蓄满也跳不到最远的台子）");
+            Require(errors, c.jumpDurationMin >= 0.05f, "jumpDurationMin 必须 ≥ 0.05");
+            Require(errors, c.jumpDurationMax >= c.jumpDurationMin, "jumpDurationMax 不能小于 jumpDurationMin");
+            Require(errors, c.jumpArcHeight >= 0.05f, "jumpArcHeight 必须 ≥ 0.05");
+            Require(errors, c.fallGravity >= 1f, "fallGravity 必须 ≥ 1");
+            Require(errors, c.cameraOrthoSize >= 2f, "cameraOrthoSize 必须 ≥ 2");
+            Require(errors, c.cameraFollowLerp >= 0.1f, "cameraFollowLerp 必须 ≥ 0.1");
+            Require(errors, c.cameraLookUp >= 0f, "cameraLookUp 不能小于 0");
+            Require(errors, c.cameraOffsetX != 0f || c.cameraOffsetZ != 0f, "cameraOffsetX 和 cameraOffsetZ 不能同时为 0");
+            Require(errors, c.cameraOffsetY >= 1f, "cameraOffsetY 必须 ≥ 1");
+            Require(errors, c.groundY <= -0.1f, "groundY 必须 ≤ -0.1（河面要在台面下方）");
+            Require(errors, c.pawnScale >= 0.5f, "pawnScale 必须 ≥ 0.5");
+            Require(errors, c.lightIntensity >= 0.1f, "lightIntensity 必须 ≥ 0.1");
+            Require(errors, c.shadowStrength >= 0f && c.shadowStrength <= 1f, "shadowStrength 必须在 0~1");
+            Require(errors, c.bgmVolume >= 0f && c.bgmVolume <= 1f, "bgmVolume 必须在 0~1");
+            Require(errors, c.sfxVolume >= 0f && c.sfxVolume <= 1f, "sfxVolume 必须在 0~1");
+            Require(errors, c.platformPopTime >= 0.01f, "platformPopTime 必须 ≥ 0.01");
+            Require(errors, c.toastSeconds >= 0.1f, "toastSeconds 必须 ≥ 0.1");
+            Require(errors, c.adSimulateSeconds >= 0.2f, "adSimulateSeconds 必须 ≥ 0.2");
+            Require(errors, c.circlePlatformProbability >= 0f && c.squarePlatformProbability >= 0f
+                            && c.trianglePlatformProbability >= 0f, "三种台子出现概率不能小于 0");
+            Require(errors, c.circlePlatformProbability + c.squarePlatformProbability + c.trianglePlatformProbability > 0f,
+                "三种台子出现概率不能全为 0");
+            Require(errors, c.directionRightWeight >= 0f && c.directionUpWeight >= 0f, "方向权重不能小于 0");
+            Require(errors, c.directionRightWeight + c.directionUpWeight > 0f, "directionRightWeight 和 directionUpWeight 不能全为 0");
         }
     }
 }

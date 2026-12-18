@@ -193,6 +193,12 @@ namespace GoldJump
             public float WidthRatio;
             // 从底部裁掉的贴图比例。
             public float BottomCut;
+            // 不透明内容的包围盒（归一化，从左 / 从上计）。HasCrop 时只用这块区域生成 Sprite，透明部分不参与渲染。
+            public bool HasCrop;
+            public float CropLeft;
+            public float CropTop;
+            public float CropRight;
+            public float CropBottom;
         }
 
         static readonly PlatformSpriteMeta SpecMeta = new PlatformSpriteMeta
@@ -256,6 +262,10 @@ namespace GoldJump
             public float AnchorX;
             public float AnchorY;
             public float WidthRatio;
+            public float CropLeft;
+            public float CropTop;
+            public float CropRight;
+            public float CropBottom;
         }
 
         [System.Serializable]
@@ -326,6 +336,13 @@ namespace GoldJump
                     AnchorY = item.AnchorY,
                     WidthRatio = item.WidthRatio,
                     BottomCut = ArtBottomCut,
+                    HasCrop = item.CropRight > item.CropLeft && item.CropBottom > item.CropTop
+                              && item.CropLeft <= item.AnchorX && item.AnchorX <= item.CropRight
+                              && item.CropTop <= item.AnchorY && item.AnchorY <= item.CropBottom,
+                    CropLeft = item.CropLeft,
+                    CropTop = item.CropTop,
+                    CropRight = item.CropRight,
+                    CropBottom = Mathf.Min(item.CropBottom, 1f - ArtBottomCut),
                 };
             }
 
@@ -372,6 +389,23 @@ namespace GoldJump
             }
 
             PlatformSpriteMeta meta = GetMeta(photoPath);
+            if (meta.HasCrop)
+            {
+                // 只取不透明内容的包围盒（约为整张图的 1/4），轴心仍是顶面中心。纹理坐标从左下角起算。
+                float w = texture.width;
+                float h = texture.height;
+                float x0 = meta.CropLeft * w;
+                float x1 = meta.CropRight * w;
+                float y0 = (1f - meta.CropBottom) * h;
+                float y1 = (1f - meta.CropTop) * h;
+                var cropRect = new Rect(x0, y0, x1 - x0, y1 - y0);
+                var cropPivot = new Vector2((meta.AnchorX * w - x0) / cropRect.width,
+                    ((1f - meta.AnchorY) * h - y0) / cropRect.height);
+                Sprite cropped = Sprite.Create(texture, cropRect, cropPivot, 100f, 0, SpriteMeshType.FullRect);
+                PlatformCache[cacheKey] = cropped;
+                return cropped;
+            }
+
             float cut = Mathf.Clamp(meta.BottomCut, 0f, 0.4f);
             float kept = Mathf.Max(0.05f, 1f - cut);
             float pivotX = Mathf.Clamp(meta.AnchorX, 0.01f, 0.99f);
@@ -391,7 +425,7 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 加载棋子贴图资源（GlobalConfig.pawnResourcePath）。
+        /// 加载棋子贴图资源（ConstConfig.pawnResourcePath）。
         /// path 可以是 Resources 下的完整路径（如 "UI/pawn_1"），也可以只写资源名（自动补 "UI/"）。
         /// 返回 null 表示未配置或未找到，调用方应回退到内置 3D 棋子。
         /// 贴图按 PawnReferenceHeight 归一化高度，这样 pawnScale 对贴图棋子和 3D 棋子的大小倍率一致。
@@ -460,9 +494,11 @@ namespace GoldJump
         }
 
         /// <summary>台子贴图中顶面水平宽度占整张贴图宽度的比例（规范值 0.6，过渡期旧图用实测值）。</summary>
+        /// <summary>顶面宽度占 Sprite 宽度的比例（Sprite 按包围盒裁剪过时，按裁剪后的宽度算）。</summary>
         public static float GetPlatformSpriteWidthRatio(string photoPath, PlatformType type)
         {
-            return GetMeta(photoPath).WidthRatio;
+            PlatformSpriteMeta meta = GetMeta(photoPath);
+            return meta.HasCrop ? meta.WidthRatio / (meta.CropRight - meta.CropLeft) : meta.WidthRatio;
         }
 
         static Sprite CreateCircleSprite()

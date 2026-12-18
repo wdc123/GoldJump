@@ -24,7 +24,7 @@ Shader "GoldJump/RiverWater"
         LOD 200
 
         CGPROGRAM
-        #pragma surface surf Standard vertex:vert alpha:premul
+        #pragma surface surf Standard vertex:vert alpha:premul noforwardadd noshadow nolightmap nodynlightmap nodirlightmap nometa nofog
         #pragma target 3.0
         #include "RiverCommon.cginc"
 

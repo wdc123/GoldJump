@@ -3,14 +3,15 @@ Excel 配置导入工具（Unity 版）
 
 读取 Excel 目录下每个 .xlsx 文件的工作表（默认 Sheet1），默认只生成游戏运行时读取的 JSON：
   Assets/Resources/Config/<...>.json
-    - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
+    - ConstConfig  -> ConstConfig.json（单个对象，键=Key，值按 Type 列转换）
+                      + Assets/Game/Data/ConstConfig.cs（游戏使用的 ConstConfig 类，字段 = Key，类型 = Type 列）
     - BarrierConfig / PlatformConfig / ItemConfig / BuffConfig -> {"items":[...]}（JsonUtility 需要对象包裹）
 
 以下为可选产物，默认不生成（需要时再传对应参数）：
   - 原始数组 JSON        -> --json-dir <目录>
   - C# 配置结构文件       -> --cs-dir <目录>（<文件名>Data.cs：行数据类 + 按 Id 查询的表类）
   - 常量表 Key 常量文件   -> --const-key-path <路径>（ConstConfig 每行 Key 生成一个字符串常量）
-常量表固定字段：Key(string) 常量名、Val(string) 值、Desc(string) 备注；颜色值写成 #RRGGBB。
+常量表固定字段：Key(string) 常量名、Val(string) 值、Type(string) 类型 int/float/bool/string、Desc(string) 备注；颜色值写成 #RRGGBB。
 
 注意：Asset 类不由本脚本生成，需要手写（放在 Assets/Scripts/Common/Asset.cs）。
 Excel 里 Asset / []Asset 类型的字段会引用这个类，单元格内容是 JSON 对象，键名要和 Asset 的字段名一致。
@@ -67,11 +68,17 @@ CONST_DESC_COLUMN = "Desc"
 CONST_KEY_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 
 # 这几张表的运行时 JSON 需要按游戏 ConfigLoader 的格式输出：
-#   - ConstConfig  -> GlobalConfig.json（单个对象，键=Key，值按类型转换）
+#   - ConstConfig  -> ConstConfig.json（单个对象，键=Key，值按 Type 列转换）
 #   - BarrierConfig / PlatformConfig / ItemConfig / BuffConfig -> {"items":[...]}（游戏用 JsonUtility 包一层对象解析）
 # 其它表仍按普通数组输出。
-CONST_RUNTIME_NAME = "GlobalConfig"
+CONST_RUNTIME_NAME = "ConstConfig"
 WRAPPED_RUNTIME_TABLES = {"BarrierConfig", "PlatformConfig", "ItemConfig", "BuffConfig"}
+
+# ConstConfig 的 Type 列：每个常量的 C# 类型。游戏用的 ConstConfig 类由本脚本按 Key + Type 生成。
+CONST_TYPE_COLUMN = "Type"
+CONST_TYPES = {"int": "int", "float": "float", "bool": "bool", "string": "string"}
+# 游戏运行时使用的 ConstConfig 类（自动生成，不要手改）
+CONST_CLASS_NAMESPACE = "GoldJump"
 
 
 # ----------------------------------------------------------------------
@@ -515,6 +522,7 @@ def validate_const_table(columns, records, excel_file):
 
     keys = set()
     names = {}
+    has_type = CONST_TYPE_COLUMN in by_name
     for i, record in enumerate(records):
         key = record[CONST_KEY_COLUMN].strip()
         record[CONST_KEY_COLUMN] = key
@@ -524,6 +532,12 @@ def validate_const_table(columns, records, excel_file):
             raise ValueError(f"{excel_file}: Key {key!r} 只能包含字母、数字、下划线，并且以字母开头")
         if key in keys:
             raise ValueError(f"{excel_file}: Key {key} 重复")
+        if has_type:
+            type_name = str(record.get(CONST_TYPE_COLUMN, "") or "").strip()
+            if type_name not in CONST_TYPES:
+                raise ValueError(f"{excel_file}: Key {key} 的 Type 必须是 {'/'.join(CONST_TYPES)}（现在是 {type_name!r}）")
+            record[CONST_TYPE_COLUMN] = type_name
+            const_value_by_type(record.get(CONST_VALUE_COLUMN), type_name, key)   # 值和类型不匹配时直接报错
         name = const_key_name(key)
         if name in names:
             raise ValueError(f"{excel_file}: Key {key} 和 {names[name]} 生成的常量名都是 {name}，请改名")
@@ -582,15 +596,83 @@ def coerce_const_value(value):
     return text
 
 
+def const_value_by_type(value, type_name, key):
+    """按 Type 列把 ConstConfig 的字符串值转成 JSON 基本类型；没有 Type 时按值自动推断。"""
+    if not type_name:
+        return coerce_const_value(value)
+    text = "" if value is None else str(value).strip()
+    if type_name == "string":
+        return text
+    if type_name == "bool":
+        low = text.lower()
+        if low in ("true", "1", "yes", "是"):
+            return True
+        if low in ("false", "0", "no", "否", ""):
+            return False
+        raise ValueError(f"常量 {key} 的类型是 bool，值 {text!r} 不是 true / false")
+    try:
+        number = float(text) if text else 0.0
+    except ValueError:
+        raise ValueError(f"常量 {key} 的类型是 {type_name}，值 {text!r} 不是数字")
+    if type_name == "int":
+        if number != int(number):
+            raise ValueError(f"常量 {key} 的类型是 int，值 {text!r} 不是整数")
+        return int(number)
+    return number
+
+
 def const_records_to_object(records):
-    """ConstConfig 键值表 -> 单个 JSON 对象（键=Key，值按类型转换），对应游戏的 GlobalConfig。"""
+    """ConstConfig 键值表 -> 单个 JSON 对象（键=Key，值按 Type 列转换），对应游戏的 ConstConfig 类。"""
     obj = {}
     for record in records:
         key = str(record.get(CONST_KEY_COLUMN, "") or "").strip()
         if not key:
             continue
-        obj[key] = coerce_const_value(record.get(CONST_VALUE_COLUMN))
+        type_name = str(record.get(CONST_TYPE_COLUMN, "") or "").strip()
+        obj[key] = const_value_by_type(record.get(CONST_VALUE_COLUMN), type_name, key)
     return obj
+
+
+def generate_const_class_cs(records):
+    """生成游戏运行时使用的 ConstConfig 类：ConstConfig 表每个 Key 一个字段，类型取 Type 列，注释取 Desc。"""
+    lines = []
+    lines.append(f"// {GENERATED_MARK}")
+    lines.append(f"// 由 excel_import.py 根据 Excel/{CONST_TABLE}.xlsx 自动生成，请勿手动修改（重新导入会被覆盖）。")
+    lines.append(f"// 改配置：编辑 Excel/{CONST_TABLE}.xlsx（Key / Val / Type / Desc）后运行 python excel_import.py。")
+    lines.append("// </auto-generated>")
+    lines.append("using System;")
+    lines.append("")
+    lines.append(f"namespace {CONST_CLASS_NAMESPACE}")
+    lines.append("{")
+    lines.append("    /// <summary>")
+    lines.append(f"    /// 常量配置，运行时从 Resources/Config/{CONST_RUNTIME_NAME}.json 读取（ConfigLoader.LoadConst）。")
+    lines.append("    /// 所有尺寸、距离单位均为“设计像素”，运行时除以 ConfigLoader.PixelsPerUnit 转成世界单位。")
+    lines.append("    /// </summary>")
+    lines.append("    [Serializable]")
+    lines.append(f"    public class {CONST_TABLE}")
+    lines.append("    {")
+    lines.append("        /// <summary>全部字段名（= Excel 的 Key），加载时用来检查 JSON 是否缺字段。</summary>")
+    lines.append("        public static readonly string[] FieldNames =")
+    lines.append("        {")
+    for record in records:
+        lines.append(f"            \"{record[CONST_KEY_COLUMN]}\",")
+    lines.append("        };")
+    lines.append("")
+    for i, record in enumerate(records):
+        key = record[CONST_KEY_COLUMN]
+        cs_type = CONST_TYPES[record[CONST_TYPE_COLUMN]]
+        desc = " ".join(str(record.get(CONST_DESC_COLUMN, "") or "").split())
+        value = " ".join(str(record.get(CONST_VALUE_COLUMN, "") or "").split())
+        summary = f"{desc}（表中值：{value}）" if desc else f"表中值：{value}"
+        summary = summary.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        if i > 0:
+            lines.append("")
+        lines.append(f"        /// <summary>{summary}</summary>")
+        lines.append(f"        public {cs_type} {key};")
+    lines.append("    }")
+    lines.append("}")
+    lines.append("")
+    return "\n".join(lines)
 
 
 def build_runtime_payload(file_stem, records):
@@ -616,7 +698,8 @@ def write_generated_cs(path, content):
         f.write(content)
 
 
-def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runtime_json_dir, const_key_path):
+def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runtime_json_dir, const_key_path,
+                        const_class_path=""):
     if json_dir:
         os.makedirs(json_dir, exist_ok=True)
     if cs_dir:
@@ -684,6 +767,14 @@ def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runt
                 os.makedirs(os.path.dirname(const_key_path), exist_ok=True)
                 write_generated_cs(const_key_path, const_key_text)
                 print(f"  Key  : {const_key_path}（{len(records)} 个）")
+
+            # 游戏运行时使用的 ConstConfig 类（字段 = Key，类型 = Type 列）
+            if is_const and const_class_path:
+                if not records or CONST_TYPE_COLUMN not in records[0]:
+                    raise ValueError(f"常量表缺少 {CONST_TYPE_COLUMN} 列，无法生成 {CONST_TABLE} 类")
+                os.makedirs(os.path.dirname(const_class_path), exist_ok=True)
+                write_generated_cs(const_class_path, generate_const_class_cs(records))
+                print(f"  类   : {const_class_path}（{len(records)} 个字段）")
         except Exception as e:  # 单个文件出错不影响其它文件，最后统一汇总
             errors.append(f"{file}: {e}")
             print(f"  [错误] {e}")
@@ -711,6 +802,9 @@ def main():
     parser.add_argument("--namespace", default="EverydayGame.Config", help="生成的 C# 命名空间")
     parser.add_argument("--const-key-path", default="",
                         help=f"{CONST_TABLE} 的 Key 常量文件路径（可选，默认不生成）")
+    parser.add_argument("--const-class-path",
+                        default=os.path.join(base_dir, "Assets", "Game", "Data", f"{CONST_TABLE}.cs"),
+                        help=f"游戏运行时使用的 {CONST_TABLE} 类（按 Key + Type 生成）；传空字符串则不生成")
     args = parser.parse_args()
 
     if not os.path.isdir(args.excel_dir):
@@ -718,7 +812,7 @@ def main():
         sys.exit(1)
 
     ok = process_excel_files(args.excel_dir, args.sheet, args.json_dir, args.cs_dir, args.namespace, args.runtime_json_dir,
-                             args.const_key_path)
+                             args.const_key_path, args.const_class_path)
     sys.exit(0 if ok else 1)
 
 

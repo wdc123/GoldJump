@@ -5,7 +5,7 @@
   1. 画布尺寸 1152 x 2048，PNG 透明背景
   2. 顶面中心在 (576, 900)
   3. 顶面水平宽度 691 像素（画布宽度 60%）
-  4. 顶面高宽比与游戏相机投影一致（由 GlobalConfig 的相机偏移和 PlatformConfig 的 Typ / Angle 计算）
+  4. 顶面高宽比与游戏相机投影一致（由 ConstConfig 的相机偏移和 PlatformConfig 的 Typ / Angle 计算）
   5. 台身不能伸进底部 92 像素（4.5%）裁切区（加载时会被裁掉；水印可以放在这里）
 
 用法（项目根目录）：
@@ -71,7 +71,7 @@ def load_json(name):
 
 
 def camera_basis(cfg):
-    """按 GlobalConfig 相机偏移算出屏幕右 / 上方向（世界坐标）。"""
+    """按 ConstConfig 相机偏移算出屏幕右 / 上方向（世界坐标）。"""
     ox, oy, oz = cfg.get("cameraOffsetX", 9), cfg.get("cameraOffsetY", 8), cfg.get("cameraOffsetZ", -9)
     n = math.sqrt(ox * ox + oy * oy + oz * oz)
     f = (-ox / n, -oy / n, -oz / n)                          # 相机朝向
@@ -374,6 +374,15 @@ def analyze(path, label, typ, angle, basis):
     lines.append("台身最低点  第 %.0f 行，裁切线第 %d 行  %s" % (bottom, CANVAS_H - BOTTOM_CUT, r_bottom))
     # 实测值（规范画布坐标），--write-meta 时写进 PlatformArtMeta.json，游戏按实测中心和宽度对齐。
     notes_measure = {"cx": cx, "cy": cy, "width": width}
+    # 不透明内容的包围盒（规范画布坐标）：游戏只画这块区域，透明部分不参与渲染，减少填充开销。
+    # 只统计底部裁切线以上、透明度 > 10 的像素（AI 水印透明度约 7，且在裁切区内）。
+    cut_row = int(round((CANVAS_H - BOTTOM_CUT) / k))
+    alpha_box = im.getchannel("A").crop((0, 0, W, min(H, cut_row))).point(lambda v: 255 if v > 10 else 0).getbbox()
+    if alpha_box:
+        l, t, r, b = alpha_box
+        pad = 4
+        notes_measure["box"] = (max(0, l - pad) * k, max(0, t - pad) * k,
+                                min(W, r + pad) * k, min(H, b + pad) * k)
     analyze.last_measure = notes_measure
     if r_center != "合格" or r_width != "合格":
         s = TOP_WIDTH / width
@@ -434,7 +443,7 @@ def main():
                              "游戏按实测值对齐落点中心（不修改图片）")
     args = parser.parse_args()
 
-    cfg = load_json("GlobalConfig.json")
+    cfg = load_json("ConstConfig.json")
     basis = camera_basis(cfg)
     targets = load_targets(cfg)
     legacy = legacy_names()
@@ -461,12 +470,21 @@ def main():
         lines, errors, notes = analyze(path, name, typ, angle, basis)
         m = analyze.last_measure
         if m is not None and path.startswith(UI_DIR):
-            measured.append({
+            item = {
                 "PhotoPath": name,
                 "AnchorX": round(m["cx"] / CANVAS_W, 5),
                 "AnchorY": round(m["cy"] / CANVAS_H, 5),
                 "WidthRatio": round(m["width"] / CANVAS_W, 5),
-            })
+            }
+            if "box" in m:
+                l, t, r, b = m["box"]
+                item.update({
+                    "CropLeft": round(l / CANVAS_W, 5),
+                    "CropTop": round(t / CANVAS_H, 5),
+                    "CropRight": round(r / CANVAS_W, 5),
+                    "CropBottom": round(b / CANVAS_H, 5),
+                })
+            measured.append(item)
         tag = "（SpriteFactory.LegacyMeta 中仍有这张图的旧数据）" if name in legacy else ""
         print("%s %s %s%s" % ("[不合格]" if errors else "[合格]  ", name, SHAPE_NAME.get(typ, "?"), tag))
         for line in lines:

@@ -5,7 +5,7 @@ namespace GoldJump
 {
     /// <summary>
     /// 音频服务：背景音乐循环播放，音效（按压棋子、起跳、普通得分、中心得分、死亡）单次播放。
-    /// 资源放在 Resources/Audio 下，资源名由 GlobalConfig 的 bgmPath / chargeSfxPath / jumpSfxPath /
+    /// 资源放在 Resources/Audio 下，资源名由 ConstConfig 的 bgmPath / chargeSfxPath / jumpSfxPath /
     /// scoreSfxPath / centerScoreSfxPath / deathSfxPath 配置；为空或找不到资源时静默跳过（只打一次日志）。
     /// 音乐 / 音效开关保存在玩家存档里（PlayerSaveData.musicEnabled / sfxEnabled）。
     /// 使用 AudioSource，不受 Time.timeScale 影响（暂停、死亡面板时背景音乐继续）。
@@ -14,7 +14,7 @@ namespace GoldJump
     {
         const string ResourceFolder = "Audio/";
 
-        GlobalConfig config;
+        ConstConfig config;
         PlayerDataStore playerData;
         AudioSource bgmSource;
         AudioSource sfxSource;
@@ -32,9 +32,9 @@ namespace GoldJump
             get { return playerData == null || playerData.Data.sfxEnabled; }
         }
 
-        public void Init(GlobalConfig globalConfig, PlayerDataStore store)
+        public void Init(ConstConfig constConfig, PlayerDataStore store)
         {
-            config = globalConfig;
+            config = constConfig;
             playerData = store;
 
             bgmSource = gameObject.AddComponent<AudioSource>();
@@ -52,7 +52,34 @@ namespace GoldJump
             chargeSource.spatialBlend = 0f;
 
             ApplyVolumes();
+            PreloadSfx();
             RefreshBgm();
+        }
+
+        /// <summary>
+        /// 开局前把所有音效加载并解码好。音效资源默认“首次播放时才加载”，第一次播放会明显滞后，
+        /// 落地得分这种需要和画面卡点的音效尤其明显。
+        /// </summary>
+        void PreloadSfx()
+        {
+            if (config == null)
+            {
+                return;
+            }
+
+            string[] paths =
+            {
+                config.chargeSfxPath, config.jumpSfxPath, config.scoreSfxPath, config.centerScoreSfxPath,
+                config.deathSfxPath,
+            };
+            foreach (string path in paths)
+            {
+                AudioClip clip = GetClip(path);
+                if (clip != null && clip.loadState == AudioDataLoadState.Unloaded)
+                {
+                    clip.LoadAudioData();
+                }
+            }
         }
 
         // ---------------------------------------------------------------- 开关
@@ -91,7 +118,7 @@ namespace GoldJump
                 return;
             }
 
-            AudioClip clip = GetClip(config != null ? config.bgmPath : null);
+            AudioClip clip = GetClip(config.bgmPath);
             if (clip == null)
             {
                 return;
@@ -118,7 +145,7 @@ namespace GoldJump
                 return;
             }
 
-            AudioClip clip = GetClip(config != null ? config.chargeSfxPath : null);
+            AudioClip clip = GetClip(config.chargeSfxPath);
             if (clip == null)
             {
                 return;
@@ -140,7 +167,7 @@ namespace GoldJump
         /// <summary>起跳。</summary>
         public void PlayJump()
         {
-            PlaySfx(config != null ? config.jumpSfxPath : null);
+            PlaySfx(config.jumpSfxPath);
         }
 
         /// <summary>落地得分：跳到中心圈播放中心得分音效，否则播放普通得分音效。</summary>
@@ -158,7 +185,7 @@ namespace GoldJump
         public void PlayDeath()
         {
             StopCharge();
-            PlaySfx(config != null ? config.deathSfxPath : null);
+            PlaySfx(config.deathSfxPath);
         }
 
         void PlaySfx(string path)
@@ -177,8 +204,8 @@ namespace GoldJump
 
         void ApplyVolumes()
         {
-            float bgm = config != null ? config.bgmVolume : 0.6f;
-            float sfx = config != null ? config.sfxVolume : 1f;
+            float bgm = config.bgmVolume;
+            float sfx = config.sfxVolume;
             bgmSource.volume = bgm;
             sfxSource.volume = sfx;
             chargeSource.volume = sfx;

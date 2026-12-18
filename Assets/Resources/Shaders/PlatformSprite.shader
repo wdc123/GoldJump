@@ -95,6 +95,19 @@ Shader "GoldJump/PlatformSprite"
 
             fixed4 frag(v2f i) : SV_Target
             {
+                float2 uv = i.uv;
+                if (_Part < 0.5)
+                {
+                    uv.x += sin(i.worldPos.y * 26.0 + _RiverTime * 2.8) * _WobbleAmount;
+                }
+
+                // 先采样贴图：完全透明的像素直接返回，不再计算水线和波浪（台子贴图里透明区域占多数）。
+                fixed4 c = tex2D(_MainTex, uv) * i.color;
+                if (c.a < 0.004)
+                {
+                    return 0;
+                }
+
                 // 台身前沿形状：中间最靠前（屏幕上最低），两侧向上收。
                 float u = saturate(abs(i.uv.x - 0.5) / TopHalfWidthUv);
                 float front = lerp(sqrt(1 - u * u), 1 - u, _WaterlineV);
@@ -112,14 +125,6 @@ Shader "GoldJump/PlatformSprite"
                 float aa = max(fwidth(depth), 1e-4);
                 float under = saturate(depth / aa + 0.5);
                 float mask = _Part < 0.5 ? under : 1 - under;
-
-                float2 uv = i.uv;
-                if (_Part < 0.5)
-                {
-                    uv.x += sin(i.worldPos.y * 26.0 + _RiverTime * 2.8) * _WobbleAmount;
-                }
-
-                fixed4 c = tex2D(_MainTex, uv) * i.color;
 
                 if (_Part < 0.5)
                 {

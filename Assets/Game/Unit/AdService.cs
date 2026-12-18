@@ -19,20 +19,20 @@ namespace GoldJump
     {
         public static IRewardedAdProvider Provider;
 
-        GlobalConfig config;
+        ConstConfig config;
         GameUI ui;
         bool running;
 
-        public void Init(GlobalConfig globalConfig, GameUI gameUi)
+        public void Init(ConstConfig constConfig, GameUI gameUi)
         {
-            config = globalConfig;
+            config = constConfig;
             ui = gameUi;
         }
 
-        /// <summary>GlobalConfig.adEnabled：关闭时不播放广告，所有奖励直接发放。</summary>
+        /// <summary>ConstConfig.adEnabled：关闭时不播放广告，所有奖励直接发放。</summary>
         public bool Enabled
         {
-            get { return config == null || config.adEnabled; }
+            get { return config.adEnabled; }
         }
 
         public bool IsReady(string placement)
@@ -114,7 +114,7 @@ namespace GoldJump
             string subtitle = placement == "revive" ? "观看完整广告后复活" : "观看完整广告后使用道具";
             ui.ShowAd(title, subtitle + "\n（当前为模拟广告，真实广告播放完成才发放奖励）");
 
-            float duration = Mathf.Max(0.3f, config != null ? config.adSimulateSeconds : 1.6f);
+            float duration = config.adSimulateSeconds;
             float elapsed = 0f;
             while (elapsed < duration)
             {
@@ -123,7 +123,7 @@ namespace GoldJump
                 yield return null;
             }
 
-            bool success = config == null || !config.adSimulateFail;
+            bool success = !config.adSimulateFail;
             ui.HideAd();
             running = false;
             Debug.Log("[Ad] 模拟激励视频结束，placement=" + placement + "，success=" + success);

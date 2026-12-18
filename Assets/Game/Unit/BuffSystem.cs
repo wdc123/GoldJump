@@ -29,8 +29,6 @@ namespace GoldJump
     /// </summary>
     public class ItemInventory
     {
-        public const int DefaultSlotCount = 3;
-
         readonly ItemConfig[] slots;
 
         public int SlotCount
@@ -38,13 +36,9 @@ namespace GoldJump
             get { return slots.Length; }
         }
 
-        public ItemInventory() : this(DefaultSlotCount)
-        {
-        }
-
         public ItemInventory(int slotCount)
         {
-            slots = new ItemConfig[Mathf.Clamp(slotCount, 1, 6)];
+            slots = new ItemConfig[slotCount];
         }
 
         public ItemConfig Get(int index)

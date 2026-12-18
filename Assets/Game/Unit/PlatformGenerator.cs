@@ -8,7 +8,7 @@ namespace GoldJump
     /// </summary>
     public class PlatformGenerator
     {
-        readonly GlobalConfig config;
+        readonly ConstConfig config;
         readonly List<BarrierConfig> barriers;
         readonly List<PlatformConfig> platformConfigs;
 
@@ -27,7 +27,7 @@ namespace GoldJump
         // 若缩小则在 [scaleReduceMin, scaleReduceMax] 中随机一个值累加进来。
         float accumulatedShrink;
 
-        public PlatformGenerator(GlobalConfig config, List<BarrierConfig> barriers, List<PlatformConfig> platformConfigs)
+        public PlatformGenerator(ConstConfig config, List<BarrierConfig> barriers, List<PlatformConfig> platformConfigs)
         {
             this.config = config;
             this.barriers = barriers;
@@ -194,7 +194,7 @@ namespace GoldJump
                 return;
             }
 
-            int count = Mathf.Max(1, config.batchGenCount);
+            int count = config.batchGenCount;
             for (int i = 0; i < count; i++)
             {
                 // BarrierConfig 里没有对应步数的分段时不再生成平台，玩家走完最后一块有效平台后通关。
@@ -227,12 +227,9 @@ namespace GoldJump
             // 开始台固定用方块，因此从配置里优先挑一个正方形台子的资源，保证贴图和落点判定一致。
             PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
             PlatformType type = PlatformType.Square;
-            float startScale = config.startPlatformScale > 0.1f ? config.startPlatformScale : 1.1f;
-            float baseLength = pc != null ? pc.Length : PlatformShape.LengthFromCircumRadius(type, config.defaultPlatformOuterRadius);
-            float baseRadius = pc != null ? pc.Radius : config.defaultPlatformInnerRadius;
-            float angle = pc != null ? pc.Angle : 45f;
-            return BuildData(0, Vector2.zero, type, baseLength * startScale, baseRadius * startScale, angle,
-                ConfigLoader.PickPhotoPath(pc, "pf_2_1"), false);
+            float startScale = config.startPlatformScale;
+            return BuildData(0, Vector2.zero, type, pc.Length * startScale, pc.Radius * startScale, pc.Angle,
+                pc.PhotoPath.Trim(), false);
         }
 
         static PlatformData BuildData(int step, Vector2 center, PlatformType type, float lengthPx, float centerRadiusPx,
@@ -257,7 +254,7 @@ namespace GoldJump
         PlatformData CreatePlatform(PlatformData previous, int step, BarrierConfig barrier)
         {
             PlatformConfig pc = PickPlatformConfig();
-            PlatformType type = ToPlatformType(pc != null ? pc.Typ : 1);
+            PlatformType type = ToPlatformType(pc.Typ);
 
             // 先按当前步数所在分段的缩小概率判断本次是否缩小；若缩小，再从该分段的缩小比例范围内随机一个值累加。
             float shrinkAmount;
@@ -267,12 +264,12 @@ namespace GoldJump
             }
 
             bool gold = Random.value < ConfigLoader.GetGoldProbability(barrier);
-            float baseLength = pc != null ? pc.Length : PlatformShape.LengthFromCircumRadius(type, config.defaultPlatformOuterRadius);
-            float baseRadius = pc != null ? pc.Radius : config.defaultPlatformInnerRadius;
+            float baseLength = pc.Length;
+            float baseRadius = pc.Radius;
             float baseOuter = PlatformShape.CircumRadius(type, baseLength);
             float length;
             float centerRadius;
-            float angle = pc != null ? pc.Angle : 0f;
+            float angle = pc.Angle;
             string photoPath;
             if (gold)
             {
@@ -280,7 +277,7 @@ namespace GoldJump
                 // 形状 / 角度由 goldPlatformTyp / goldPlatformAngle 配置；中心圆按所抽配置的 中心半径/外接半径 比例换算。
                 photoPath = config.goldPlatformPath;
                 float goldOuter = config.goldPlatformFixedSize * 0.5f;
-                centerRadius = baseOuter > 0f ? baseRadius * goldOuter / baseOuter : config.defaultPlatformInnerRadius;
+                centerRadius = baseRadius * goldOuter / baseOuter;
                 type = ToPlatformType(config.goldPlatformTyp);
                 length = PlatformShape.LengthFromCircumRadius(type, goldOuter);
                 angle = config.goldPlatformAngle;
@@ -288,9 +285,9 @@ namespace GoldJump
             else
             {
                 // 按累计缩小比例缩小外接半径（并保证不小于 normalPlatformMinSize），边长/半径与中心圆同比例缩放。
-                photoPath = ConfigLoader.PickPhotoPath(pc, "pf_1_1");
+                photoPath = pc.PhotoPath.Trim();
                 float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, accumulatedShrink);
-                float scale = baseOuter > 0f ? outer / baseOuter : 1f;
+                float scale = outer / baseOuter;
                 length = baseLength * scale;
                 centerRadius = baseRadius * scale;
             }
@@ -390,7 +387,7 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 抽取台子配置：先按 GlobalConfig 的三种形状概率（circle/square/trianglePlatformProbability）
+        /// 抽取台子配置：先按 ConstConfig 的三种形状概率（circle/square/trianglePlatformProbability）
         /// 选出形状，再在该形状对应的全部 PlatformConfig 里按 Weight 权重抽取。
         /// 没有可用配置（Weight &gt; 0）的形状不参与概率计算，剩余形状的概率按总和归一化；
         /// 概率全为 0 时在可用形状中等概率；所有配置权重都为 0 时退化为在所有配置里等概率抽取。

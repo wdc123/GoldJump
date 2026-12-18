@@ -4,145 +4,241 @@
       "PhotoPath": "pf/pf_1_1",
       "AnchorX": 0.5,
       "AnchorY": 0.43735,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.16753,
+      "CropTop": 0.34766,
+      "CropRight": 0.83247,
+      "CropBottom": 0.73486
     },
     {
       "PhotoPath": "pf/pf_1_10",
       "AnchorX": 0.5,
       "AnchorY": 0.43369,
-      "WidthRatio": 0.59896
+      "WidthRatio": 0.59896,
+      "CropLeft": 0.19531,
+      "CropTop": 0.34766,
+      "CropRight": 0.80469,
+      "CropBottom": 0.82617
     },
     {
       "PhotoPath": "pf/pf_1_2",
       "AnchorX": 0.5,
       "AnchorY": 0.43741,
-      "WidthRatio": 0.59896
+      "WidthRatio": 0.59896,
+      "CropLeft": 0.19618,
+      "CropTop": 0.34717,
+      "CropRight": 0.80556,
+      "CropBottom": 0.7041
     },
     {
       "PhotoPath": "pf/pf_1_3",
       "AnchorX": 0.5,
       "AnchorY": 0.43733,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19705,
+      "CropTop": 0.34766,
+      "CropRight": 0.80556,
+      "CropBottom": 0.83496
     },
     {
       "PhotoPath": "pf/pf_1_4",
       "AnchorX": 0.49913,
       "AnchorY": 0.43823,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19358,
+      "CropTop": 0.34717,
+      "CropRight": 0.80642,
+      "CropBottom": 0.69873
     },
     {
       "PhotoPath": "pf/pf_1_5",
       "AnchorX": 0.49913,
       "AnchorY": 0.42861,
-      "WidthRatio": 0.59549
+      "WidthRatio": 0.59549,
+      "CropLeft": 0.19705,
+      "CropTop": 0.34717,
+      "CropRight": 0.80295,
+      "CropBottom": 0.73975
     },
     {
       "PhotoPath": "pf/pf_1_6",
       "AnchorX": 0.5,
       "AnchorY": 0.43703,
-      "WidthRatio": 0.60243
+      "WidthRatio": 0.60243,
+      "CropLeft": 0.18576,
+      "CropTop": 0.34668,
+      "CropRight": 0.81684,
+      "CropBottom": 0.91895
     },
     {
       "PhotoPath": "pf/pf_1_7",
       "AnchorX": 0.49913,
       "AnchorY": 0.43727,
-      "WidthRatio": 0.59896
+      "WidthRatio": 0.59896,
+      "CropLeft": 0.19444,
+      "CropTop": 0.34717,
+      "CropRight": 0.80469,
+      "CropBottom": 0.70996
     },
     {
       "PhotoPath": "pf/pf_1_8",
       "AnchorX": 0.5,
       "AnchorY": 0.4379,
-      "WidthRatio": 0.60243
+      "WidthRatio": 0.60243,
+      "CropLeft": 0.19358,
+      "CropTop": 0.34668,
+      "CropRight": 0.80729,
+      "CropBottom": 0.86816
     },
     {
       "PhotoPath": "pf/pf_1_9",
       "AnchorX": 0.5,
       "AnchorY": 0.43238,
-      "WidthRatio": 0.59896
+      "WidthRatio": 0.59896,
+      "CropLeft": 0.19531,
+      "CropTop": 0.34619,
+      "CropRight": 0.80556,
+      "CropBottom": 0.8501
     },
     {
       "PhotoPath": "pf/pf_2_1",
       "AnchorX": 0.49913,
       "AnchorY": 0.43799,
-      "WidthRatio": 0.59549
+      "WidthRatio": 0.59549,
+      "CropLeft": 0.19792,
+      "CropTop": 0.34863,
+      "CropRight": 0.80295,
+      "CropBottom": 0.76904
     },
     {
       "PhotoPath": "pf/pf_2_2",
       "AnchorX": 0.49913,
       "AnchorY": 0.437,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19618,
+      "CropTop": 0.34814,
+      "CropRight": 0.80382,
+      "CropBottom": 0.80176
     },
     {
       "PhotoPath": "pf/pf_2_3",
       "AnchorX": 0.49913,
       "AnchorY": 0.43774,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19618,
+      "CropTop": 0.34863,
+      "CropRight": 0.80469,
+      "CropBottom": 0.65625
     },
     {
       "PhotoPath": "pf/pf_2_4",
       "AnchorX": 0.5,
       "AnchorY": 0.43925,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19444,
+      "CropTop": 0.34814,
+      "CropRight": 0.80556,
+      "CropBottom": 0.74316
     },
     {
       "PhotoPath": "pf/pf_2_5",
       "AnchorX": 0.5,
       "AnchorY": 0.437,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19444,
+      "CropTop": 0.34766,
+      "CropRight": 0.80556,
+      "CropBottom": 0.76562
     },
     {
       "PhotoPath": "pf/pf_2_6",
       "AnchorX": 0.5,
       "AnchorY": 0.43777,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19444,
+      "CropTop": 0.34912,
+      "CropRight": 0.80556,
+      "CropBottom": 0.8457
     },
     {
       "PhotoPath": "pf/pf_2_7",
       "AnchorX": 0.5,
       "AnchorY": 0.43879,
-      "WidthRatio": 0.59722
+      "WidthRatio": 0.59722,
+      "CropLeft": 0.19705,
+      "CropTop": 0.34912,
+      "CropRight": 0.80469,
+      "CropBottom": 0.85449
     },
     {
       "PhotoPath": "pf/pf_2_8",
       "AnchorX": 0.49913,
       "AnchorY": 0.43799,
-      "WidthRatio": 0.59549
+      "WidthRatio": 0.59549,
+      "CropLeft": 0.19705,
+      "CropTop": 0.34814,
+      "CropRight": 0.80295,
+      "CropBottom": 0.83203
     },
     {
       "PhotoPath": "pf/pf_3_1",
       "AnchorX": 0.50087,
       "AnchorY": 0.43415,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19618,
+      "CropTop": 0.38379,
+      "CropRight": 0.80642,
+      "CropBottom": 0.86328
     },
     {
       "PhotoPath": "pf/pf_3_2",
       "AnchorX": 0.5,
       "AnchorY": 0.43435,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19444,
+      "CropTop": 0.38428,
+      "CropRight": 0.80816,
+      "CropBottom": 0.6377
     },
     {
       "PhotoPath": "pf/pf_3_3",
       "AnchorX": 0.49913,
       "AnchorY": 0.43798,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19444,
+      "CropTop": 0.38477,
+      "CropRight": 0.80556,
+      "CropBottom": 0.83057
     },
     {
       "PhotoPath": "pf/pf_3_4",
       "AnchorX": 0.50087,
       "AnchorY": 0.43661,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.18142,
+      "CropTop": 0.38379,
+      "CropRight": 0.81944,
+      "CropBottom": 0.77686
     },
     {
       "PhotoPath": "pf/pf_3_5",
       "AnchorX": 0.5,
       "AnchorY": 0.43791,
-      "WidthRatio": 0.60069
+      "WidthRatio": 0.60069,
+      "CropLeft": 0.19531,
+      "CropTop": 0.38477,
+      "CropRight": 0.80556,
+      "CropBottom": 0.77246
     },
     {
       "PhotoPath": "pf/pf_gold",
       "AnchorX": 0.5,
       "AnchorY": 0.43756,
-      "WidthRatio": 0.59896
+      "WidthRatio": 0.59896,
+      "CropLeft": 0.19618,
+      "CropTop": 0.34814,
+      "CropRight": 0.80469,
+      "CropBottom": 0.68164
     }
   ]
 }

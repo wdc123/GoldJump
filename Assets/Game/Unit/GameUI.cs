@@ -233,7 +233,7 @@ namespace GoldJump
         void BuildItemBar()
         {
             int slotCount = Mathf.Clamp(
-                game != null && game.Config != null ? game.Config.itemSlotCount : ItemInventory.DefaultSlotCount,
+                game.Config.itemSlotCount,
                 1, 6);
             const float slotHeight = 136f;
             const float gap = 12f;
@@ -931,7 +931,7 @@ namespace GoldJump
 
         IEnumerator ToastRoutine()
         {
-            float hold = game != null && game.Config != null ? game.Config.toastSeconds : 1.1f;
+            float hold = game.Config.toastSeconds;
             yield return new WaitForSecondsRealtime(hold);
             float t = 0f;
             while (t < 0.28f)

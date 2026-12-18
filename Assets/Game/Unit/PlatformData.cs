@@ -59,7 +59,7 @@ namespace GoldJump
             get { return OuterRadiusWorld; }
         }
 
-        public void Reveal(Transform root, GlobalConfig config)
+        public void Reveal(Transform root, ConstConfig config)
         {
             if (View != null)
             {
@@ -89,7 +89,7 @@ namespace GoldJump
         bool gold;
         Transform visual;
 
-        public void Build(PlatformData data, GlobalConfig config)
+        public void Build(PlatformData data, ConstConfig config)
         {
             gold = data.IsGold;
 
@@ -144,7 +144,7 @@ namespace GoldJump
         ///   y = -offset·sinP + W·cos²P - d·sinP·cosP      （P 为相机俯角）
         /// 台身前沿的 d 在两侧最小（d_side）、在正中最大（d_center），着色器在两者之间按椭圆（圆柱）或 V 形（多边形）插值。
         /// </summary>
-        void ApplyWaterline(PlatformData data, GlobalConfig config, Camera cam)
+        void ApplyWaterline(PlatformData data, ConstConfig config, Camera cam)
         {
             if (spriteRenderers.Count == 0)
             {

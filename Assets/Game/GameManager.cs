@@ -25,7 +25,7 @@ namespace GoldJump
     {
         public static GameManager Instance { get; private set; }
 
-        public GlobalConfig Config { get; private set; }
+        public ConstConfig Config { get; private set; }
         public PlayerDataStore PlayerData { get; private set; }
 
         Camera cam;
@@ -52,7 +52,7 @@ namespace GoldJump
         PlatformData currentPlatform;
         PlatformData targetPlatform;
 
-        ItemInventory inventory = new ItemInventory();
+        ItemInventory inventory;
         int stepDoubleStacks;
         int stepDoubleRemaining;
         int timeDoubleStacks;
@@ -71,14 +71,15 @@ namespace GoldJump
 
             Instance = this;
             Application.targetFrameRate = 60;
+            WeChatPlatform.Init();
 
             LockPortrait();   // ← 新增，放在最前面
 
-            Config = ConfigLoader.LoadGlobal();
+            Config = ConfigLoader.LoadConst();
             barriers = ConfigLoader.LoadBarriers();
             platformConfigs = ConfigLoader.LoadPlatforms();
-            itemConfigs = ConfigLoader.LoadItems();
-            buffConfigs = ConfigLoader.LoadBuffs(Config);
+            buffConfigs = ConfigLoader.LoadBuffs();
+            itemConfigs = ConfigLoader.LoadItems(buffConfigs);
             inventory = new ItemInventory(Config.itemSlotCount);
 
             PlayerData = new PlayerDataStore();
@@ -178,9 +179,11 @@ namespace GoldJump
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.58f, 0.59f, 0.64f);
             RenderSettings.fog = false;
-            QualitySettings.shadows = ShadowQuality.All;
-            QualitySettings.shadowDistance = 60f;
-            QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 4);
+            // 不使用实时阴影：台子是贴图、河面是半透明面，都接收不到实时阴影，小马的影子是 PawnShadowEffect 画的假影子。
+            // 开着实时阴影每帧要多渲染阴影贴图和一遍全屏阴影收集，在微信 / WebGL 上开销很大。
+            QualitySettings.shadows = ShadowQuality.Disable;
+            // 只有主光逐像素计算；金色台子的点光源按顶点光处理，避免河面整屏再画一遍附加光照。
+            QualitySettings.pixelLightCount = 1;
 
             // 台子下方是河流水面，高度为 groundY；棋子坠落时落入水中。
             RiverWater.Create(Config.groundY);
@@ -189,10 +192,7 @@ namespace GoldJump
             sun.type = LightType.Directional;
             sun.color = new Color(1f, 0.985f, 0.96f);
             sun.intensity = Config.lightIntensity;
-            sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = Config.shadowStrength;
-            sun.shadowBias = 0.04f;
-            sun.shadowNormalBias = 0.25f;
+            sun.shadows = LightShadows.None;
             sunGo.transform.rotation = Quaternion.Euler(Config.lightEulerX, Config.lightEulerY, 0f);
         }
 
@@ -333,7 +333,7 @@ namespace GoldJump
             else if (state == GameState.Charging)
             {
                 chargeTime += Time.deltaTime;
-                float t = Mathf.Clamp01(chargeTime / Mathf.Max(0.05f, Config.maxChargeTime));
+                float t = Mathf.Clamp01(chargeTime / Config.maxChargeTime);
                 ui.SetCharge(t);
                 ChargeAction.Apply(player, t);
 
@@ -478,7 +478,7 @@ namespace GoldJump
             float distanceWorld = Mathf.Lerp(Config.minChargeDistance, Config.maxChargeDistance, Mathf.Clamp01(chargeT))
                                   / ConfigLoader.PixelsPerUnit;
             Vector2 end = start + direction * distanceWorld;
-            float duration01 = distanceWorld / Mathf.Max(0.01f, Config.maxChargeDistance / ConfigLoader.PixelsPerUnit);
+            float duration01 = distanceWorld / (Config.maxChargeDistance / ConfigLoader.PixelsPerUnit);
             float duration = Mathf.Lerp(Config.jumpDurationMin, Config.jumpDurationMax, Mathf.Clamp01(duration01));
             float arc = Config.jumpArcHeight * Mathf.Lerp(0.82f, 1.28f, Mathf.Clamp01(chargeT));
 
@@ -877,7 +877,7 @@ namespace GoldJump
             Vector2 direction = end - start;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
             float distanceWorld = Vector2.Distance(start, end);
-            float maxWorld = Mathf.Max(0.01f, Config.maxChargeDistance / ConfigLoader.PixelsPerUnit);
+            float maxWorld = Config.maxChargeDistance / ConfigLoader.PixelsPerUnit;
             float duration = Mathf.Lerp(Config.jumpDurationMin, Config.jumpDurationMax,
                 Mathf.Clamp01(distanceWorld / maxWorld));
             audioService.PlayJump();
@@ -1074,7 +1074,7 @@ namespace GoldJump
 
         int MaxScoreDoubleStacks
         {
-            get { return Mathf.Clamp(Config.scoreDoubleMaxStacks, 1, 20); }
+            get { return Config.scoreDoubleMaxStacks; }
         }
 
         string BuildBuffText()

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -174,60 +174,22 @@ namespace GoldJump
             outline.effectDistance = new Vector2(distance, -distance);
         }
 
+        /// <summary>游戏字体：Resources/Fonts/GameFont（思源黑体子集，由 tools/build_font.py 生成）。</summary>
+        public const string GameFontPath = "Fonts/GameFont";
+
+        /// <summary>
+        /// 界面字体统一使用打进包里的游戏字体。WebGL / 微信小游戏读不到手机的系统字体，
+        /// 只能用随包的字体文件才能显示中文；编辑器和真机也用同一份，保证显示一致。
+        /// </summary>
         static Font CreateFont()
         {
-            string[] preferred =
+            Font font = Resources.Load<Font>(GameFontPath);
+            if (font == null)
             {
-                "Microsoft YaHei", "Microsoft YaHei UI", "微软雅黑",
-                "PingFang SC", "Heiti SC", "Hiragino Sans GB",
-                "Noto Sans CJK SC", "Source Han Sans CN", "SimHei", "宋体", "Arial Unicode MS",
-            };
-
-            try
-            {
-                string[] installed = Font.GetOSInstalledFontNames();
-                if (installed != null)
-                {
-                    for (int i = 0; i < preferred.Length; i++)
-                    {
-                        for (int j = 0; j < installed.Length; j++)
-                        {
-                            if (string.Equals(installed[j], preferred[i], StringComparison.OrdinalIgnoreCase))
-                            {
-                                return Font.CreateDynamicFontFromOSFont(preferred[i], 42);
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[UI] 读取系统字体失败，使用内置字体：" + e.Message);
+                Debug.LogError("[UI] 找不到游戏字体 Resources/" + GameFontPath + "，中文无法显示。请在项目根目录运行 python tools/build_font.py。");
             }
 
-            Font fallback = null;
-            try
-            {
-                fallback = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            }
-            catch
-            {
-                // ignored
-            }
-
-            if (fallback == null)
-            {
-                try
-                {
-                    fallback = Resources.GetBuiltinResource<Font>("Arial.ttf");
-                }
-                catch
-                {
-                    // ignored
-                }
-            }
-
-            return fallback;
+            return font;
         }
 
         static Sprite CreateRoundedSprite()

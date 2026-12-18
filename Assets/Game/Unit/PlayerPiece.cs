@@ -38,12 +38,12 @@ namespace GoldJump
         /// <summary>是否可见（开始页隐藏）。</summary>
         public bool Visible { get; private set; }
 
-        public static PlayerPiece Create(Transform parent, GlobalConfig config)
+        public static PlayerPiece Create(Transform parent, ConstConfig config)
         {
             var root = new GameObject("Player");
             root.transform.SetParent(parent, false);
             var piece = root.AddComponent<PlayerPiece>();
-            piece.BaseScale = Mathf.Max(0.5f, config.pawnScale);
+            piece.BaseScale = config.pawnScale;
             piece.Visible = true;
             piece.BuildVisuals(config);
             return piece;
@@ -79,7 +79,7 @@ namespace GoldJump
             gameObject.SetActive(false);
         }
 
-        void BuildVisuals(GlobalConfig config)
+        void BuildVisuals(ConstConfig config)
         {
             Facing = new GameObject("Facing").transform;
             Facing.SetParent(transform, false);
@@ -93,7 +93,7 @@ namespace GoldJump
             Spin.localPosition = new Vector3(0f, PivotY, 0f);
 
             // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 矮脚马。
-            Sprite pawnSprite = SpriteFactory.LoadPawnSprite(config != null ? config.pawnResourcePath : null);
+            Sprite pawnSprite = SpriteFactory.LoadPawnSprite(config.pawnResourcePath);
             if (pawnSprite != null)
             {
                 UsesSprite = true;

@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: MiniGameConfig
   m_EditorClassIdentifier: 
   ProjectConf:
-    projectName: 
-    Appid: 
+    projectName: "\u8DC3\u5149"
+    Appid: wx34c2f3a6fcbd3022
     CDN: 
-    assetLoadType: 0
-    compressDataPackage: 0
+    assetLoadType: 1
+    compressDataPackage: 1
     VideoUrl: 
-    relativeDST: 
-    DST: 
+    relativeDST: Build/WeChat
+    DST: E:\myWork\GoldJump\Build\WeChat
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;
