@@ -101,8 +101,8 @@
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SpriteOutlineRenderer\SpriteOutlineRenderer.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SkinningSerializer\SkinningSerializerJSON.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\UI\PoseToolbar.cs" />
-    <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\UpgradeTools\BaseUpgrader.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SpriteLib\SpriteLibrarySourceAsset\SpriteLibrarySourceAssetImporterInspector.cs" />
+    <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\UpgradeTools\BaseUpgrader.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SkinningCache\CharacterPartCache.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\IMGUI\RectSlider.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\ICharacterDataProvider.cs" />
@@ -198,8 +198,8 @@
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\GenerateGeometryTool.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\UpgradeTools\AnimClipUpgrader.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SpriteLib\SpriteLibraryEditor\UI\CustomElements\RenamableCollections.cs" />
-    <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SkeletonTool\SkeletonToolView.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SkinningCache\MeshPreviewCache.cs" />
+    <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SkeletonTool\SkeletonToolView.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SpriteLib\SpriteLibraryPropertyString.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SkinningModule\SpriteMeshData\WeightEditor.cs" />
     <Compile Include="Library\PackageCache\com.unity.2d.animation@9.2.0\Editor\SpriteSkin\BoneEditor.cs" />
@@ -653,6 +653,18 @@
       <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\PlaybackEngines\WindowsStandaloneSupport\UnityEditor.WindowsStandalone.Extensions.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="WxGame.SkinningGpuBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\SkinningGpuBaker\WxGame.SkinningGpuBaker.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-runtime-editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-runtime-editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Core">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Core\ParticleBaker.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="TextMateSharpPlastic">
       <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\TextMateSharp\TextMateSharpPlastic.dll</HintPath>
       <Private>False</Private>
@@ -665,12 +677,28 @@
       <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="wx-perf">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-perf.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.Collections.LowLevel.ILSupport">
       <HintPath>Library\PackageCache\com.unity.collections@1.2.4\Unity.Collections.LowLevel.ILSupport\Unity.Collections.LowLevel.ILSupport.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.FontABTool">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\Unity.FontABTool.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="LitJson">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\LitJson.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.Plastic.Antlr3.Runtime">
       <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\Unity.Plastic.Antlr3.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxVatBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\WxVatBaker.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="OnigwrapPlastic">
@@ -685,16 +713,44 @@
       <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\log4netPlastic.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="WxGame.SkinningGpuBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\SkinningGpuBaker\WxGame.SkinningGpuBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.VisualScripting.IonicZip">
       <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.GpuBakeCore.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\GpuBakeCore\WxGame.GpuBakeCore.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\ParticleBaker.Editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="unityplastic">
       <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\unityplastic.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="ParticleBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Runtime\ParticleBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.VisualScripting.Antlr3.Runtime">
       <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Runtime\VisualScripting.Flow\Dependencies\NCalc\Unity.VisualScripting.Antlr3.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.GpuBakeCore">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\GpuBakeCore\WxGame.GpuBakeCore.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxVatBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\WxVatBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\wx-editor.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="Unity.VisualScripting.TextureAssets">

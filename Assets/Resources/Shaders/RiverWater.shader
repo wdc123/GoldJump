@@ -79,6 +79,12 @@ Shader "GoldJump/RiverWater"
 
             // 切线空间：x 对应世界 +X，y 对应世界 -Z，z 为法线方向。
             float2 g = RippleGrad(ps * _RippleScale, _RiverTime) * _RippleStrength;
+
+            // 台子落水冲击波：计算局部翻涌白沫和径向波纹梯度，叠加到法线上。
+            float impactFoam;
+            float2 impactGrad;
+            RiverImpactFoamAndGrad(IN.worldPos.xz, impactFoam, impactGrad);
+            g += impactGrad * 1.4;
             o.Normal = normalize(float3(-g.x, g.y, 1));
 
             float hn = saturate(IN.waveH / max(_RiverWaveAmp, 1e-3) * 0.5 + 0.5);
@@ -90,7 +96,9 @@ Shader "GoldJump/RiverWater"
             float n2 = RiverNoise(ps * 5.5 + 17.0) * 0.6 + RiverNoise(ps * 11.0 + 3.3) * 0.4;
             float streak = smoothstep(0.66, 0.92, n1) * smoothstep(0.40, 0.75, n2);
             float crest = smoothstep(0.75, 1.0, hn) * smoothstep(0.50, 0.85, n2);
-            float foam = saturate(streak + crest * 0.8) * _FoamAmount;
+            float baseFoam = saturate(streak + crest * 0.8) * _FoamAmount;
+            float impactWhite = saturate(impactFoam) * 0.9;
+            float foam = saturate(baseFoam + impactWhite);
 
             o.Albedo = lerp(col, _FoamColor.rgb, foam);
             o.Metallic = 0;

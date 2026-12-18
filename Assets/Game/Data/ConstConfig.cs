@@ -22,7 +22,6 @@ namespace GoldJump
             "poolSupplementThreshold",
             "goldPlatformPath",
             "goldPlatformFixedSize",
-            "normalPlatformMinSize",
             "centerBonusScore",
             "baseScorePerJump",
             "comboMultiply",
@@ -77,6 +76,10 @@ namespace GoldJump
             "toastSeconds",
             "adSimulateSeconds",
             "adSimulateFail",
+            "normalPlatformMinSize",
+            "platformDropHeight",
+            "platformDropTime",
+            "waterImpactStrength",
         };
 
         /// <summary>存档/配置版本号（表中值：V1.0.1）</summary>
@@ -97,9 +100,6 @@ namespace GoldJump
         /// <summary>金色台子固定尺寸:外接圆直径(设计像素)（表中值：120）</summary>
         public float goldPlatformFixedSize;
 
-        /// <summary>普通台子最小尺寸(设计像素)（表中值：60）</summary>
-        public float normalPlatformMinSize;
-
         /// <summary>中心命中基础奖励分（表中值：2）</summary>
         public int centerBonusScore;
 
@@ -109,7 +109,7 @@ namespace GoldJump
         /// <summary>连击加分系数（表中值：0.5）</summary>
         public float comboMultiply;
 
-        /// <summary>连击上限（表中值：5）</summary>
+        /// <summary>连击上限（表中值：8）</summary>
         public int comboMaxLimit;
 
         /// <summary>向右生成权重（表中值：0.5）</summary>
@@ -160,7 +160,7 @@ namespace GoldJump
         /// <summary>坠落重力（表中值：28）</summary>
         public float fallGravity;
 
-        /// <summary>正交相机尺寸（表中值：4）</summary>
+        /// <summary>正交相机尺寸（表中值：3.5）</summary>
         public float cameraOrthoSize;
 
         /// <summary>相机跟随插值（表中值：5）</summary>
@@ -261,5 +261,17 @@ namespace GoldJump
 
         /// <summary>模拟广告播放失败(调试用)（表中值：false）</summary>
         public bool adSimulateFail;
+
+        /// <summary>普通台子最小尺寸(设计像素)（表中值：40）</summary>
+        public float normalPlatformMinSize;
+
+        /// <summary>台子从天而降的起始高度(世界单位,1=100设计像素)（表中值：9）</summary>
+        public float platformDropHeight;
+
+        /// <summary>台子从天而降的下落时长(秒)（表中值：0.55）</summary>
+        public float platformDropTime;
+
+        /// <summary>台子落水时水浪冲击强度(0为不播放)（表中值：0.3）</summary>
+        public float waterImpactStrength;
     }
 }

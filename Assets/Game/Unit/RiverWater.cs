@@ -25,10 +25,61 @@ namespace GoldJump
             var river = go.AddComponent<RiverWater>();
             river.surfaceY = surfaceY;
             // 台子在首帧就会用到水位和波浪参数，创建时先写一次全局变量。
+            PushImpacts();
             river.SetGlobals();
             river.Build();
             river.Follow();
             return river;
+        }
+
+        // ------------------------------------------------------------ 落水冲击波
+
+        const int ImpactSlotCount = 4;
+        static readonly int[] RiverImpactIds =
+        {
+            Shader.PropertyToID("_RiverImpact0"),
+            Shader.PropertyToID("_RiverImpact1"),
+            Shader.PropertyToID("_RiverImpact2"),
+            Shader.PropertyToID("_RiverImpact3"),
+        };
+        static readonly Vector4[] impacts = new Vector4[ImpactSlotCount];
+        static int impactCursor;
+
+        /// <summary>
+        /// 在河面 worldPosition 处触发一次落水冲击：局部水浪向外扩散并翻涌出白沫，约 2 秒后自然消散。
+        /// 结果写入着色器全局变量，水面和台身水线（共用 RiverCommon.cginc）会一起起伏。
+        /// </summary>
+        public static void AddImpact(Vector3 worldPosition, float strength)
+        {
+            if (strength <= 0f)
+            {
+                return;
+            }
+
+            int slot = impactCursor;
+            impactCursor = (impactCursor + 1) % ImpactSlotCount;
+            impacts[slot] = new Vector4(worldPosition.x, worldPosition.z, Time.unscaledTime, strength);
+            Shader.SetGlobalVector(RiverImpactIds[slot], impacts[slot]);
+        }
+
+        /// <summary>清空所有正在播放的落水冲击波（重开一局时调用）。</summary>
+        public static void ClearImpacts()
+        {
+            impactCursor = 0;
+            for (int i = 0; i < ImpactSlotCount; i++)
+            {
+                impacts[i] = Vector4.zero;
+            }
+
+            PushImpacts();
+        }
+
+        static void PushImpacts()
+        {
+            for (int i = 0; i < ImpactSlotCount; i++)
+            {
+                Shader.SetGlobalVector(RiverImpactIds[i], impacts[i]);
+            }
         }
 
         void Build()
@@ -155,6 +206,7 @@ namespace GoldJump
             Shader.SetGlobalFloat(RiverWaveAmpId, WaveAmplitude);
             Shader.SetGlobalFloat(RiverWaveLengthId, WaveLength);
             Shader.SetGlobalFloat(RiverWaveSpeedId, WaveSpeed);
+            PushImpacts();
         }
 
         void LateUpdate()

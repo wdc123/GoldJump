@@ -15,8 +15,8 @@ namespace GoldJump
 
     /// <summary>
     /// 分段难度。startStep/endStep 为闭区间，按当前步数匹配。
-    /// 每个步数先生成一次缩小判定：按 shrinkProbability 判断是否缩小，缩小时在
-    /// [scaleReduceMin, scaleReduceMax] 中随机一个值作为本次累计缩小比例增量。
+    /// 每块台子按 shrinkProbability 判断是否缩小，缩小时直接在
+    /// [scaleReduceMin, scaleReduceMax] 中随机一个值作为这块台子的缩小比例（不跨台子累加）。
     /// </summary>
     [Serializable]
     public class BarrierConfig
@@ -375,7 +375,7 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 按当前步数对应分段的缩小概率和缩小比例范围，生成该步是否缩小以及本次缩小比例增量。
+        /// 按当前步数对应分段的缩小概率和缩小比例范围，生成该台子是否缩小以及本台的缩小比例。
         /// </summary>
         public static bool TryRollShrink(BarrierConfig barrier, out float shrinkAmount)
         {
@@ -396,12 +396,12 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 根据累计缩小比例计算台子外接圆半径（设计像素）。baseOuterRadius 由 PlatformConfig 的 Typ + Length 推导，
+        /// 根据缩小比例计算台子外接圆半径（设计像素，不累加，直接按本次比例缩放）。baseOuterRadius 由 PlatformConfig 的 Typ + Length 推导，
         /// normalPlatformMinSize 是最小外直径，因此外接半径下限为 normalPlatformMinSize / 2。
         /// </summary>
-        public static float ComputeShrunkOuterRadius(ConstConfig config, float baseOuterRadius, float accumulatedReduction)
+        public static float ComputeShrunkOuterRadius(ConstConfig config, float baseOuterRadius, float reduction)
         {
-            float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, accumulatedReduction));
+            float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, reduction));
             float minRadius = config.normalPlatformMinSize * 0.5f;
             return Mathf.Max(minRadius, radius);
         }
@@ -474,6 +474,9 @@ namespace GoldJump
             Require(errors, c.bgmVolume >= 0f && c.bgmVolume <= 1f, "bgmVolume 必须在 0~1");
             Require(errors, c.sfxVolume >= 0f && c.sfxVolume <= 1f, "sfxVolume 必须在 0~1");
             Require(errors, c.platformPopTime >= 0.01f, "platformPopTime 必须 ≥ 0.01");
+            Require(errors, c.platformDropHeight >= 0f, "platformDropHeight 不能小于 0");
+            Require(errors, c.platformDropTime >= 0.05f, "platformDropTime 必须 ≥ 0.05");
+            Require(errors, c.waterImpactStrength >= 0f, "waterImpactStrength 不能小于 0");
             Require(errors, c.toastSeconds >= 0.1f, "toastSeconds 必须 ≥ 0.1");
             Require(errors, c.adSimulateSeconds >= 0.2f, "adSimulateSeconds 必须 ≥ 0.2");
             Require(errors, c.circlePlatformProbability >= 0f && c.squarePlatformProbability >= 0f

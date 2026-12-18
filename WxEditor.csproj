@@ -1,0 +1,1232 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>10.0.20506</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <RootNamespace></RootNamespace>
+    <ProjectGuid>{164AFC3E-C235-4890-BCC7-017254908B8A}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <AssemblyName>WxEditor</AssemblyName>
+    <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <BaseDirectory>.</BaseDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>Temp\bin\Debug\</OutputPath>
+    <DefineConstants>UNITY_2022_3_62;UNITY_2022_3;UNITY_2022;UNITY_5_3_OR_NEWER;UNITY_5_4_OR_NEWER;UNITY_5_5_OR_NEWER;UNITY_5_6_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2017_2_OR_NEWER;UNITY_2017_3_OR_NEWER;UNITY_2017_4_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2018_2_OR_NEWER;UNITY_2018_3_OR_NEWER;UNITY_2018_4_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2019_2_OR_NEWER;UNITY_2019_3_OR_NEWER;UNITY_2019_4_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2020_2_OR_NEWER;UNITY_2020_3_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2021_2_OR_NEWER;UNITY_2021_3_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2022_2_OR_NEWER;UNITY_2022_3_OR_NEWER;UNITY_INCLUDE_TESTS;ENABLE_AUDIO;ENABLE_CLOTH;ENABLE_MULTIPLE_DISPLAYS;ENABLE_PHYSICS;ENABLE_TEXTURE_STREAMING;ENABLE_UNITYEVENTS;ENABLE_VR;ENABLE_WEBCAM;ENABLE_UNITYWEBREQUEST;ENABLE_WWW;ENABLE_CLOUD_SERVICES;ENABLE_CLOUD_SERVICES_ADS;ENABLE_CLOUD_SERVICES_USE_WEBREQUEST;ENABLE_CLOUD_SERVICES_CRASH_REPORTING;ENABLE_CLOUD_SERVICES_PURCHASING;ENABLE_CLOUD_SERVICES_ANALYTICS;ENABLE_CLOUD_SERVICES_BUILD;ENABLE_EDITOR_GAME_SERVICES;ENABLE_UNITY_GAME_SERVICES_ANALYTICS_SUPPORT;ENABLE_CLOUD_LICENSE;ENABLE_EDITOR_HUB_LICENSE;ENABLE_WEBSOCKET_CLIENT;ENABLE_GENERATE_NATIVE_PLUGINS_FOR_ASSEMBLIES_API;ENABLE_DIRECTOR_AUDIO;ENABLE_DIRECTOR_TEXTURE;ENABLE_MANAGED_JOBS;ENABLE_MANAGED_TRANSFORM_JOBS;ENABLE_MANAGED_ANIMATION_JOBS;ENABLE_MANAGED_AUDIO_JOBS;ENABLE_ENGINE_CODE_STRIPPING;ENABLE_ONSCREEN_KEYBOARD;ENABLE_MANAGED_UNITYTLS;RENDER_SOFTWARE_CURSOR;ENABLE_VIDEO;ENABLE_ACCELERATOR_CLIENT_DEBUGGING;ENABLE_NAVIGATION_PACKAGE_DEBUG_VISUALIZATION;ENABLE_NAVIGATION_HEIGHTMESH_RUNTIME_SUPPORT;ENABLE_NAVIGATION_UI_REQUIRES_PACKAGE;PLATFORM_WEBGL;TEXTCORE_1_0_OR_NEWER;UNITY_WEBGL;UNITY_WEBGL_API;UNITY_DISABLE_WEB_VERIFICATION;UNITY_GFX_USE_PLATFORM_VSYNC;ENABLE_CRUNCH_TEXTURE_COMPRESSION;ENABLE_SPATIALTRACKING;ENABLE_MONO;NET_4_6;NET_UNITY_4_8;ENABLE_PROFILER;DEBUG;TRACE;UNITY_ASSERTIONS;UNITY_EDITOR;UNITY_EDITOR_64;UNITY_EDITOR_WIN;ENABLE_UNITY_COLLECTIONS_CHECKS;ENABLE_BURST_AOT;UNITY_TEAM_LICENSE;ENABLE_CUSTOM_RENDER_TEXTURE;ENABLE_DIRECTOR;ENABLE_LOCALIZATION;ENABLE_SPRITES;ENABLE_TERRAIN;ENABLE_TILEMAP;ENABLE_TIMELINE;ENABLE_LEGACY_INPUT_MANAGER;TEXTCORE_FONT_ENGINE_1_5_OR_NEWER;CSHARP_7_OR_LATER;CSHARP_7_3_OR_NEWER;UNITY_EDITOR_ONLY_COMPILATION</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoWarn>0169;USG0001</NoWarn>
+    <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>Temp\bin\Release\</OutputPath>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoWarn>0169;USG0001</NoWarn>
+    <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <NoConfig>true</NoConfig>
+    <NoStdLib>true</NoStdLib>
+    <AddAdditionalExplicitAssemblyReferences>false</AddAdditionalExplicitAssemblyReferences>
+    <ImplicitlyExpandNETStandardFacades>false</ImplicitlyExpandNETStandardFacades>
+    <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ProjectTypeGuids>{E097FAD1-6243-4DAD-9C02-E9B9EFC3FFC1};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <UnityProjectGenerator>Package</UnityProjectGenerator>
+    <UnityProjectGeneratorVersion>2.0.22</UnityProjectGeneratorVersion>
+    <UnityProjectGeneratorStyle>Legacy</UnityProjectGeneratorStyle>
+    <UnityProjectType>Editor:5</UnityProjectType>
+    <UnityBuildTarget>WebGL:20</UnityBuildTarget>
+    <UnityVersion>2022.3.62f3c1</UnityVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Analyzer Include="E:\my_work\vsStudio\Community\Common7\IDE\Extensions\Microsoft\Visual Studio Tools for Unity\Analyzers\Microsoft.Unity.Analyzers.dll" />
+    <Analyzer Include="E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Tools\Unity.SourceGenerators\Unity.SourceGenerators.dll" />
+    <Analyzer Include="E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Tuanjie1\CommentOutDependencyResolutionMgmtPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Shared\SettingsInjectDrmLocalAarRepoPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\BuildProfile\WeixinMiniGameSettings.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherInjectDependenciesPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradlePatchRegistry.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherApplyMinigamePluginPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherAddNamespacePatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Tuanjie1\RootBuildGradleRewritePatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryInjectPluginSdkDependencyPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Shared\RootBuildGradleRewritePatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2020\LibraryInjectPluginSdkDependencyPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXExtDef.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Shared\CommentOutEnableR8Patch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Playable\WXPlayableEditorSettingHelper.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2021\LibraryFixIl2CppBuildPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherApplyMinigamePluginPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Shared\RootReplaceJcenterPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherInjectAhpModulePluginPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Shared\RootFlatInjectAhpModulePluginPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Playable\WXPlayableWindow.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryAbiFilterPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherInjectAhpModulePluginPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Tuanjie1\CommentOutPluginManagementPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherAddNamespacePatch_Unity2020_3_25f1_impl.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\AHPBuilderSettings.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\AHPProjectBuilder.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2020\LibraryAbiFilterPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherApplyMinigamePluginPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\AHPPathUtils.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherUseLegacyPackagingPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Shared\CommentOutDependencyResolutionMgmtPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Shared\LibraryFixIl2CppBuildPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\MultiPackageMerge\WXMultiPackageMergeNodeRunner.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherAppendWxminigameBlockPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherInjectAhpModulePluginPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Shared\CommentOutAapt2OverridePatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherInjectAhpModulePluginPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherCommentNdkPathPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleBlockCommentor.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherAbiFilterPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherAddNamespacePatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2020\CommentOutAapt2OverridePatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Shared\LibraryInjectPluginSdkDependencyPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXEditorSettingHelper.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2021\AppendOptimizeDependenciesPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherAppendWxminigameBlockPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2020\CommentOutEnableR8Patch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2021\CommentOutPluginManagementPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherRewriteNdkPathPatch_Tuanjie1_8_5.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\AHPFeatureGate.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXConvertCore.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Unity2021\CommentOutPluginsBlockPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Tuanjie1\RewriteAapt2OverridePatch_Tuanjie1_8_5.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2021\CommentOutAapt2OverridePatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\BuildProfile\WeixinSubplatformInterface.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Tuanjie1\SettingsInjectDrmLocalAarRepoPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherInjectDependenciesPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherUseLegacyPackagingPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2020\LibraryInjectAhpModulePluginPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherCommentDoNotStripPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherCommentDoNotStripPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\AHPProjectExporter.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherCommentDoNotStripPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Shared\CommentOutPluginManagementPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherAppendWxminigameBlockPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProjectVersion.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Tuanjie1\CommentOutPluginsBlockPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXEditorWindow.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2021\CommentOutDependencyResolutionMgmtPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherCommentNdkPathPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryCommentNonArm64Il2CppPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2020\SettingsInjectAhpPluginManagementPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherCommentDoNotStripPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Unity2020\CommentOutPluginsBlockPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherAbiFilterPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleFilePatcher.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Playable\WXPlayableConvertCore.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2021\CommentOutEnableR8Patch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Tuanjie1\SettingsInjectAhpPluginManagementPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherUseLegacyPackagingPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryFixIl2CppBuildPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2020\LibraryCommentNonArm64Il2CppPatch_Unity2020_3_25f1_impl.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryFixIl2CppBuildPatch_Tuanjie1_8_5.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Tuanjie1\CommentOutEnableR8Patch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXRenderStats.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleBlockInjector.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Tuanjie1\CommentOutAapt2OverridePatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2020\CommentOutPluginManagementPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Shared\SettingsInjectAhpPluginManagementPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherAppendWxminigameBlockPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherApplyMinigamePluginPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherUseLegacyPackagingPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2021\LibraryAbiFilterPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXAssetPostprocessor.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherInjectDependenciesPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherInjectDependenciesPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\UnityVersionId.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2021\LibraryInjectAhpModulePluginPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2021\SettingsInjectAhpPluginManagementPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherAbiFilterPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\PicCompressor.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Shared\LauncherAbiFilterPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\IGradlePatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\BuildProfile\WeixinBuildProfileUpdater.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Unity2021\RootBuildGradleRewritePatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2020\LauncherCommentNdkPathPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\RootBuildGradle\Shared\CommentOutPluginsBlockPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Shared\LibraryAbiFilterPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Shared\AppendOptimizeDependenciesPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Unity2020\AppendOptimizeDependenciesPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleProperties\Tuanjie1\AppendOptimizeDependenciesPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Shared\LibraryCommentNonArm64Il2CppPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2021\LibraryInjectPluginSdkDependencyPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\BuildProfile\WeixinMiniGameSettingsEditor.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\BuildProfile\WeixinPlayableSubplatformInterface.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2020\LibraryFixIl2CppBuildPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Tuanjie1\LibraryInjectAhpModulePluginPatch_Tuanjie1_6_10.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\SettingsGradle\Unity2020\CommentOutDependencyResolutionMgmtPatch_Unity2020_3_25f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Unity2021\LibraryCommentNonArm64Il2CppPatch_Unity2021_3_30f1.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXPluginVersion.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WXMultiPackageMergeWindow.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Unity2021\LauncherAddNamespacePatch_Unity2021_3_30f1_impl.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LibraryBuildGradle\Shared\LibraryInjectAhpModulePluginPatch.cs" />
+    <Compile Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\LauncherBuildGradle\Tuanjie1\LauncherCommentNdkPathPatch_Tuanjie1_6_10.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\SkinningGpuBaker\WxGame.SkinningGpuBaker.Editor.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\Atlas\UnpackAtlasNormal.shader" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\libbrotlicommon.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Numerics.Vectors.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\msvcp140_1.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Numerics.Vectors.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\libbrotlienc.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\runtime\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\vcruntime140.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\manifest-parser\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\transform\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\Mono.Cecil.Rocks.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\WxVatBaker.Editor.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\msvcp140_2.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Half.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\Plugins\CommandLineParser\CommandLine.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\GradlePatch\GradleDist\gradlew-9.4.1\gradle\verification-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\Mono.Cecil.Pdb.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\vcruntime140_1.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\GpuBakeCore\WxGame.GpuBakeCore.Editor.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\Plugins\RectpackSharp\RectpackSharp.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\ParticleBaker.Editor.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\win_x86_64\msvcp140.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\LICENSE.txt" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\Mono.Cecil.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\wxlog.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Buffers.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\AssetRipper.TextureDecoder.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Runtime.CompilerServices.Unsafe.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Brotli\commits.txt" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\plugin-sdk\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Memory.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\WxWasmSDKEditor.asmdef" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\LuaHooker\win\newstatehooker.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\wx-editor.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\transform-kit\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\AssetsTools.NET.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\AHP\localAar\com\tencent\mm\minigame\gradle-plugin\maven-metadata.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\Mono.Cecil.Mdb.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Text.Encoding.CodePages.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Memory.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\SixLabors.ImageSharp.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Buffers.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Runtime.CompilerServices.Unsafe.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\System.Text.Encoding.CodePages.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\LuaHooker\win\ucrtbased.dll" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\wx-editor.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\SixLabors.ImageSharp.xml" />
+    <None Include="Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\TextureEditor\Release\AssetsTools.NET.Texture.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ARModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ARModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AccessibilityModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AccessibilityModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AndroidJNIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AndroidJNIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AssetBundleModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AssetBundleModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.AudioModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ClothModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ClothModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ClusterInputModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ClusterInputModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ClusterRendererModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ClusterRendererModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ContentLoadModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ContentLoadModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CrashReportingModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.CrashReportingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.DSPGraphModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.DSPGraphModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.DirectorModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.DirectorModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.GIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.GIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.GameCenterModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.GameCenterModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.GridModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.GridModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.HotReloadModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.HotReloadModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.InputModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.JSONSerializeModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.LocalizationModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.LocalizationModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.NVIDIAModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.NVIDIAModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ParticleSystemModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PerformanceReportingModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.PerformanceReportingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.Physics2DModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ProfilerModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ProfilerModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.PropertiesModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.PropertiesModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.ScreenCaptureModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.SharedInternalsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.SpriteMaskModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.SpriteMaskModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.SpriteShapeModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.SpriteShapeModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.StreamingModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.StreamingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.SubstanceModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.SubstanceModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.SubsystemsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.SubsystemsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TLSModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TLSModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TerrainModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TerrainModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TerrainPhysicsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TerrainPhysicsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextCoreFontEngineModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TextCoreFontEngineModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextCoreTextEngineModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TextCoreTextEngineModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TilemapModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.TilemapModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIElementsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UIElementsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UmbraModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UmbraModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityAnalyticsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsCommonModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityAnalyticsCommonModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityConnectModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityConnectModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityCurlModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityCurlModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityTestProtocolModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityTestProtocolModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAssetBundleModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityWebRequestAssetBundleModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityWebRequestTextureModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestWWWModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.UnityWebRequestWWWModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.VFXModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.VFXModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.VRModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.VRModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.VehiclesModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.VehiclesModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.VideoModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.VideoModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.VirtualTexturingModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.VirtualTexturingModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.WebGLModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\PlaybackEngines\WebGLSupport\Managed\UnityEngine.WebGLModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.WindModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.WindModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.XRModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEngine.XRModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.CoreModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.CoreModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.DeviceSimulatorModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.DeviceSimulatorModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.DiagnosticsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.DiagnosticsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.EditorToolbarModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.EditorToolbarModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.GraphViewModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.GraphViewModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.PresetsUIModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.PresetsUIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.QuickSearchModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.QuickSearchModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.SceneTemplateModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.SceneTemplateModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.SceneViewModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.SceneViewModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.TextCoreFontEngineModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.TextCoreFontEngineModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.TextCoreTextEngineModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.TextCoreTextEngineModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.UIBuilderModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.UIBuilderModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.UIElementsModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.UIElementsModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.UIElementsSamplesModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.UIElementsSamplesModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.UnityConnectModule">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEngine\UnityEditor.UnityConnectModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.Graphs">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Managed\UnityEditor.Graphs.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.WebGL.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\PlaybackEngines\WebGLSupport\UnityEditor.WebGL.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEditor.WindowsStandalone.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\PlaybackEngines\WindowsStandaloneSupport\UnityEditor.WindowsStandalone.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.SkinningGpuBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\SkinningGpuBaker\WxGame.SkinningGpuBaker.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-runtime-editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-runtime-editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Core">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Core\ParticleBaker.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TextMateSharpPlastic">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\TextMateSharp\TextMateSharpPlastic.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="TextMateSharpPlastic.Grammars">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\TextMateSharp\TextMateSharpPlastic.Grammars.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.VisualScripting.YamlDotNet">
+      <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Editor\VisualScripting.Core\Dependencies\YamlDotNet\Unity.VisualScripting.YamlDotNet.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-perf">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-perf.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Collections.LowLevel.ILSupport">
+      <HintPath>Library\PackageCache\com.unity.collections@1.2.4\Unity.Collections.LowLevel.ILSupport\Unity.Collections.LowLevel.ILSupport.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.FontABTool">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\Unity.FontABTool.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="LitJson">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\LitJson.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Plastic.Antlr3.Runtime">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\Unity.Plastic.Antlr3.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxVatBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\WxVatBaker.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="OnigwrapPlastic">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\TextMateSharp\Onigwrap\OnigwrapPlastic.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Plastic.Newtonsoft.Json">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\Unity.Plastic.Newtonsoft.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="log4netPlastic">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\log4netPlastic.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.SkinningGpuBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\SkinningGpuBaker\WxGame.SkinningGpuBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.VisualScripting.IonicZip">
+      <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Editor\VisualScripting.Core\Dependencies\DotNetZip\Unity.VisualScripting.IonicZip.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.GpuBakeCore.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Vat\Editor\GpuBakeCore\WxGame.GpuBakeCore.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\Baker\Particle\ParticleBaker.Editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="unityplastic">
+      <HintPath>Library\PackageCache\com.unity.collab-proxy@2.12.4\Lib\Editor\unityplastic.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Runtime\ParticleBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.VisualScripting.Antlr3.Runtime">
+      <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Runtime\VisualScripting.Flow\Dependencies\NCalc\Unity.VisualScripting.Antlr3.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.GpuBakeCore">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\GpuBakeCore\WxGame.GpuBakeCore.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxVatBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\WxVatBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-editor">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Editor\wx-editor.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.VisualScripting.TextureAssets">
+      <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Editor\VisualScripting.Core\EditorAssetResources\Unity.VisualScripting.TextureAssets.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="nunit.framework">
+      <HintPath>Library\PackageCache\com.unity.ext.nunit@1.0.6\net35\unity-custom\nunit.framework.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="mscorlib">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\mscorlib.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Core">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Runtime.Serialization.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Xml.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.Linq">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Xml.Linq.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Numerics">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Numerics.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Numerics.Vectors">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Numerics.Vectors.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Http">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Net.Http.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.IO.Compression.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Microsoft.CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Data">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Data.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Data.DataSetExtensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Data.DataSetExtensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Drawing">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Drawing.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression.FileSystem">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.IO.Compression.FileSystem.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Transactions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.Transactions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Microsoft.Win32.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\Microsoft.Win32.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="netstandard">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\netstandard.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.AppContext">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.AppContext.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Buffers">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Buffers.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Collections.Concurrent">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Collections.Concurrent.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Collections">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Collections.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Collections.NonGeneric">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Collections.NonGeneric.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Collections.Specialized">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Collections.Specialized.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ComponentModel.Annotations.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ComponentModel.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.EventBasedAsync">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ComponentModel.EventBasedAsync.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ComponentModel.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.TypeConverter">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ComponentModel.TypeConverter.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Console">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Console.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Data.Common">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Data.Common.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.Contracts">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.Contracts.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.Debug">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.Debug.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.FileVersionInfo">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.FileVersionInfo.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.Process">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.Process.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.StackTrace">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.StackTrace.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.TextWriterTraceListener">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.TextWriterTraceListener.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.Tools">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.Tools.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Diagnostics.TraceSource">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Diagnostics.TraceSource.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Drawing.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Drawing.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Dynamic.Runtime">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Dynamic.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Globalization.Calendars">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Globalization.Calendars.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Globalization">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Globalization.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Globalization.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Globalization.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.Compression.ZipFile">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.Compression.ZipFile.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.FileSystem.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.DriveInfo">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.FileSystem.DriveInfo.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.FileSystem.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.FileSystem.Watcher">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.FileSystem.Watcher.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.IsolatedStorage">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.IsolatedStorage.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.MemoryMappedFiles">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.MemoryMappedFiles.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.Pipes">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.Pipes.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.IO.UnmanagedMemoryStream">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.IO.UnmanagedMemoryStream.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Linq">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Linq.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Linq.Expressions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Linq.Expressions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Linq.Parallel">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Linq.Parallel.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Linq.Queryable">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Linq.Queryable.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Memory">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Memory.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Http.Rtc">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Http.Rtc.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.NameResolution">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.NameResolution.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.NetworkInformation">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.NetworkInformation.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Ping">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Ping.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Requests">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Requests.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Security">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Security.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.Sockets">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.Sockets.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.WebHeaderCollection">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.WebHeaderCollection.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.WebSockets.Client">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.WebSockets.Client.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Net.WebSockets">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Net.WebSockets.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ObjectModel">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ObjectModel.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.DispatchProxy">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.DispatchProxy.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.Emit">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.Emit.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.Emit.ILGeneration">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.Emit.ILGeneration.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.Emit.Lightweight">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.Emit.Lightweight.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Reflection.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Reflection.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Resources.Reader">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Resources.Reader.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Resources.ResourceManager">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Resources.ResourceManager.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Resources.Writer">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Resources.Writer.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.VisualC">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.CompilerServices.VisualC.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Handles">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Handles.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices.RuntimeInformation">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices.WindowsRuntime">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Numerics">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Numerics.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization.Formatters">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Serialization.Formatters.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization.Json">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Serialization.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Serialization.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization.Xml">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.Serialization.Xml.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Claims">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Claims.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Algorithms">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Cryptography.Algorithms.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Csp">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Cryptography.Csp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Cryptography.Encoding.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Cryptography.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Cryptography.X509Certificates.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.Principal">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.Principal.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Security.SecureString">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Security.SecureString.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel.Duplex">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ServiceModel.Duplex.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel.Http">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ServiceModel.Http.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel.NetTcp">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ServiceModel.NetTcp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel.Primitives">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ServiceModel.Primitives.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ServiceModel.Security">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ServiceModel.Security.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Text.Encoding">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Text.Encoding.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Text.Encoding.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Text.Encoding.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Text.RegularExpressions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Text.RegularExpressions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Overlapped">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Overlapped.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Tasks">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Tasks.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Tasks.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Parallel">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Tasks.Parallel.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Thread">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Thread.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.ThreadPool">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.ThreadPool.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Threading.Timer">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Threading.Timer.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.ValueTuple">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.ValueTuple.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.ReaderWriter">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.ReaderWriter.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.XDocument">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.XDocument.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.XmlDocument">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.XmlDocument.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.XmlSerializer">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.XmlSerializer.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.XPath">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.XPath.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="System.Xml.XPath.XDocument">
+      <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Xml.XPath.XDocument.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Wx.csproj">
+      <Project>{8E610196-E388-498B-F7B8-B07B5DFA3826}</Project>
+      <Name>Wx</Name>
+    </ProjectReference>
+    <ProjectReference Include="UnityEditor.UI.csproj">
+      <Project>{67DC4A9A-8BC6-8C5B-A679-2F38D057B0BB}</Project>
+      <Name>UnityEditor.UI</Name>
+    </ProjectReference>
+    <ProjectReference Include="UnityEngine.UI.csproj">
+      <Project>{2B6FCAF6-3714-A5B2-5724-D25B3EF490AB}</Project>
+      <Name>UnityEngine.UI</Name>
+    </ProjectReference>
+    <ProjectReference Include="UnityEditor.TestRunner.csproj">
+      <Project>{3461C03F-906C-C8F7-FCE0-154AC1E861AB}</Project>
+      <Name>UnityEditor.TestRunner</Name>
+    </ProjectReference>
+    <ProjectReference Include="UnityEngine.TestRunner.csproj">
+      <Project>{2ADB2284-D648-5BB5-5412-0C16C42409A2}</Project>
+      <Name>UnityEngine.TestRunner</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="GenerateTargetFrameworkMonikerAttribute" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

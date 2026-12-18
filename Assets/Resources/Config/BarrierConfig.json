@@ -7,88 +7,88 @@
       "scaleReduceMin": 0.0,
       "scaleReduceMax": 0.0,
       "shrinkProbability": 0.0,
-      "goldProbability": 0.05
+      "goldProbability": 0.0
     },
     {
       "Id": 2,
       "startStep": 10,
       "endStep": 19,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.014,
-      "shrinkProbability": 0.3,
-      "goldProbability": 0.05
+      "scaleReduceMin": 0.01,
+      "scaleReduceMax": 0.0500000000000001,
+      "shrinkProbability": 0.05,
+      "goldProbability": 0.01
     },
     {
       "Id": 3,
       "startStep": 20,
       "endStep": 29,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.014,
-      "shrinkProbability": 0.3,
-      "goldProbability": 0.06
+      "scaleReduceMin": 0.0499999999999997,
+      "scaleReduceMax": 0.1,
+      "shrinkProbability": 0.15,
+      "goldProbability": 0.015
     },
     {
       "Id": 4,
       "startStep": 30,
       "endStep": 44,
-      "scaleReduceMin": 0.01,
-      "scaleReduceMax": 0.016,
-      "shrinkProbability": 0.3,
-      "goldProbability": 0.07
+      "scaleReduceMin": 0.0999999999999998,
+      "scaleReduceMax": 0.15,
+      "shrinkProbability": 0.25,
+      "goldProbability": 0.02
     },
     {
       "Id": 5,
       "startStep": 45,
       "endStep": 59,
-      "scaleReduceMin": 0.01,
-      "scaleReduceMax": 0.016,
+      "scaleReduceMin": 0.15,
+      "scaleReduceMax": 0.2,
       "shrinkProbability": 0.3,
-      "goldProbability": 0.08
+      "goldProbability": 0.025
     },
     {
       "Id": 6,
       "startStep": 60,
       "endStep": 79,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.014,
-      "shrinkProbability": 0.3,
-      "goldProbability": 0.09
+      "scaleReduceMin": 0.2,
+      "scaleReduceMax": 0.25,
+      "shrinkProbability": 0.35,
+      "goldProbability": 0.03
     },
     {
       "Id": 7,
       "startStep": 80,
       "endStep": 99,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.014,
-      "shrinkProbability": 0.25,
-      "goldProbability": 0.1
+      "scaleReduceMin": 0.25,
+      "scaleReduceMax": 0.3,
+      "shrinkProbability": 0.36,
+      "goldProbability": 0.035
     },
     {
       "Id": 8,
       "startStep": 100,
       "endStep": 129,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.012,
-      "shrinkProbability": 0.25,
-      "goldProbability": 0.1
+      "scaleReduceMin": 0.3,
+      "scaleReduceMax": 0.35,
+      "shrinkProbability": 0.37,
+      "goldProbability": 0.04
     },
     {
       "Id": 9,
       "startStep": 130,
       "endStep": 169,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.012,
-      "shrinkProbability": 0.2,
-      "goldProbability": 0.11
+      "scaleReduceMin": 0.35,
+      "scaleReduceMax": 0.4,
+      "shrinkProbability": 0.38,
+      "goldProbability": 0.045
     },
     {
       "Id": 10,
       "startStep": 170,
       "endStep": 999,
-      "scaleReduceMin": 0.008,
-      "scaleReduceMax": 0.012,
-      "shrinkProbability": 0.2,
-      "goldProbability": 0.12
+      "scaleReduceMin": 0.4,
+      "scaleReduceMax": 0.45,
+      "shrinkProbability": 0.39,
+      "goldProbability": 0.05
     }
   ]
 }

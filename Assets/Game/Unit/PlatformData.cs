@@ -78,7 +78,8 @@ namespace GoldJump
 
     /// <summary>
     /// 台子实体外观：统一使用配置的资源贴图展示（普通台子取 PlatformConfig.PhotoPath，金色台子取 goldPlatformPath），
-    /// 弹出动画（PlatformPopAction）和金色呼吸光（GoldLightEffect）在 Action 目录。
+    /// 动画（起始台弹出 PlatformPopAction / 后续台子从天而降 PlatformDropAction）、落水水花（WaterSplashEffect）
+    /// 和金色呼吸光（GoldLightEffect）在 Action 目录。
     /// </summary>
     public class PlatformView : MonoBehaviour
     {
@@ -114,8 +115,31 @@ namespace GoldJump
                 ApplyWaterline(data, config, cam);
             }
 
-            PlatformPopAction.Play(gameObject, config.platformPopTime)
-                .Add(visual, PlatformPopAction.BodyStartFactor);
+            if (data.Index == 0)
+            {
+                // 开局的起始台直接弹出。
+                PlatformPopAction.Play(gameObject, config.platformPopTime)
+                    .Add(visual, PlatformPopAction.BodyStartFactor);
+            }
+            else
+            {
+                // 之后每一个“下一个台子”出现时都从天而降，落水瞬间激起水浪与水花。
+                Vector3 impactWorld = IsoWorld.ToWorld(data.Center);
+                impactWorld.y = config.groundY;
+                PlatformDropAction.Play(gameObject, visual, config.platformDropHeight, config.platformDropTime,
+                    () => OnLandedInWater(data, config, impactWorld));
+            }
+        }
+
+        void OnLandedInWater(PlatformData data, ConstConfig config, Vector3 impactWorld)
+        {
+            if (config.waterImpactStrength <= 0f)
+            {
+                return;
+            }
+
+            RiverWater.AddImpact(impactWorld, config.waterImpactStrength);
+            WaterSplashEffect.Spawn(transform.parent, impactWorld, data.OuterRadiusWorld, config.waterImpactStrength);
         }
 
         void AddSpriteRenderer(GameObject go, Sprite sprite, Material material)

@@ -65,6 +65,7 @@ namespace GoldJump
         Button pauseRestartButton;
 
         GameObject startPanel;
+        GameObject introPopup;
         Text startBestText;
         Button startButton;
 
@@ -525,45 +526,173 @@ namespace GoldJump
                 new Vector2(0f, 42f), new Vector2(500f, 44f));
         }
 
+        static readonly Color HintGold = new Color(1f, 0.72f, 0.10f, 1f);
+        static readonly Color HintGoldOutline = new Color(0.36f, 0.20f, 0.02f, 0.88f);
+
         void BuildStartPanel()
         {
-            // 全屏浅色底 + 中间白色卡片，保持和 demo 一样的干净留白。
-            Image dim = UiFactory.FullScreen(root, "StartPanel", new Color(0.845f, 0.85f, 0.875f, 1f));
+            // 主界面：全屏背景 bg.png（按屏幕比例等比铺满，多余部分裁掉）+ 标题 / 玩法 / 最高记录 / 开始按钮 / 小提示。
+            Image dim = UiFactory.FullScreen(root, "StartPanel", RiverWater.DeepColor);
             startPanel = dim.gameObject;
 
-            RectTransform shadow = UiFactory.CreateRect("CardShadow", startPanel.transform);
+            Sprite bgSprite = Resources.Load<Sprite>("UI/bg");
+            if (bgSprite != null)
+            {
+                RectTransform bgRect = UiFactory.CreateRect("Background", startPanel.transform);
+                UiFactory.Stretch(bgRect);
+                var bgImage = bgRect.gameObject.AddComponent<Image>();
+                bgImage.sprite = bgSprite;
+                bgImage.color = Color.white;
+                bgImage.raycastTarget = false;
+                var fitter = bgRect.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fitter.aspectRatio = bgSprite.rect.width / Mathf.Max(1f, bgSprite.rect.height);
+            }
+            else
+            {
+                Debug.LogWarning("[UI] 找不到主界面背景 Resources/UI/bg，使用纯色兜底。");
+            }
+
+            // 游戏名：小马（褐色）+ 过江（蓝色），用富文本着色。
+            Text title = UiFactory.Label(startPanel.transform, "Title",
+                "<color=#8B5A2B>小马</color><color=#1F6FD0>过江</color>", 138,
+                Color.white, TextAnchor.MiddleCenter, true);
+            UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 0.87f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(960f, 190f));
+            title.fontStyle = FontStyle.Bold;
+            UiFactory.AddOutline(title, new Color(1f, 1f, 1f, 0.92f), 4f);
+
+            // 感叹号标志：背景透明，只显示“!”，点击后弹出玩法介绍。
+            Button helpButton = UiFactory.CreateButton(startPanel.transform, "HowToPlay", "!", new Vector2(88f, 88f),
+                new Vector2(0.83f, 0.87f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Color(1f, 1f, 1f, 0f), ShowIntro, 64);
+            helpButton.image.sprite = null;
+            helpButton.image.color = new Color(1f, 1f, 1f, 0f);
+            helpButton.transition = Selectable.Transition.None;
+            SetButtonText(helpButton, "!", 64, new Color(1f, 0.62f, 0.08f, 1f));
+            Text helpLabel = helpButton.GetComponentInChildren<Text>();
+            if (helpLabel != null)
+            {
+                helpLabel.fontStyle = FontStyle.Bold;
+                UiFactory.AddOutline(helpLabel, Color.white, 3f);
+            }
+
+            // 历史最高记录：直接显示文字，不加额外背景，放在开始游戏按钮下方。
+            startBestText = UiFactory.Label(startPanel.transform, "Best", "历史最高记录  0", 36, Ink,
+                TextAnchor.MiddleCenter, true);
+            UiFactory.SetAnchor(startBestText.rectTransform, new Vector2(0.5f, 0.16f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(760f, 70f));
+            startBestText.fontStyle = FontStyle.Bold;
+            UiFactory.AddOutline(startBestText, new Color(1f, 1f, 1f, 0.72f), 2f);
+
+            // 开始游戏按钮：直接使用 start.png 整张图作为按钮外观（图内已包含“开始游戏”文字）。
+            RectTransform buttonRect = UiFactory.CreateRect("Start", startPanel.transform);
+            UiFactory.SetAnchor(buttonRect, new Vector2(0.5f, 0.31f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(900f, 565f));
+            var startImage = buttonRect.gameObject.AddComponent<Image>();
+            Sprite startSprite = Resources.Load<Sprite>("UI/start");
+            if (startSprite != null)
+            {
+                startImage.sprite = startSprite;
+                startImage.preserveAspect = true;
+            }
+            else
+            {
+                Debug.LogWarning("[UI] 找不到开始按钮图 Resources/UI/start，使用纯色按钮兜底。");
+                startImage.sprite = UiFactory.RoundedSprite;
+                startImage.type = Image.Type.Sliced;
+                startImage.color = ButtonDark;
+                Text fallbackLabel = UiFactory.Label(buttonRect, "Label", "开始游戏", 42, Color.white,
+                    TextAnchor.MiddleCenter, true);
+                UiFactory.Stretch(fallbackLabel.rectTransform);
+            }
+
+            startImage.raycastTarget = true;
+            startButton = buttonRect.gameObject.AddComponent<Button>();
+            startButton.targetGraphic = startImage;
+            startButton.transition = Selectable.Transition.ColorTint;
+            var buttonColors = startButton.colors;
+            buttonColors.normalColor = Color.white;
+            buttonColors.highlightedColor = new Color(0.95f, 0.96f, 1f, 1f);
+            buttonColors.pressedColor = new Color(0.84f, 0.85f, 0.92f, 1f);
+            buttonColors.selectedColor = Color.white;
+            buttonColors.fadeDuration = 0.08f;
+            startButton.colors = buttonColors;
+            // 触碰时按钮放大并向上抬起，松开回落。
+            UiRaisePressEffect.Attach(startButton.gameObject, 1.08f, 14f);
+
+            // 小提示（金色）。
+            Text hint = UiFactory.Label(startPanel.transform, "Hint", "小提示：落在台子中心可以触发连击加分",
+                27, HintGold, TextAnchor.MiddleCenter, true);
+            UiFactory.SetAnchor(hint.rectTransform, new Vector2(0.5f, 0.06f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(960f, 50f));
+            hint.fontStyle = FontStyle.Bold;
+            UiFactory.AddOutline(hint, HintGoldOutline, 1.5f);
+
+            BuildIntroPopup();
+        }
+
+        /// <summary>玩法介绍弹窗：默认隐藏，点击主界面的感叹号后弹出，点击关闭按钮或暗色遮罩收起。</summary>
+        void BuildIntroPopup()
+        {
+            RectTransform popupRoot = UiFactory.CreateRect("IntroPopup", startPanel.transform);
+            UiFactory.Stretch(popupRoot);
+            introPopup = popupRoot.gameObject;
+
+            Image dim = UiFactory.FullScreen(popupRoot, "Dim", new Color(0.04f, 0.12f, 0.20f, 0.46f));
+            var dimButton = dim.gameObject.AddComponent<Button>();
+            dimButton.targetGraphic = dim;
+            dimButton.transition = Selectable.Transition.None;
+            dimButton.onClick.AddListener(HideIntro);
+
+            RectTransform shadow = UiFactory.CreateRect("IntroShadow", popupRoot);
             UiFactory.SetAnchor(shadow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(0f, -18f), new Vector2(830f, 1010f));
+                new Vector2(0f, -10f), new Vector2(810f, 510f));
             var shadowImage = shadow.gameObject.AddComponent<Image>();
             shadowImage.sprite = UiFactory.RoundedSprite;
             shadowImage.type = Image.Type.Sliced;
-            shadowImage.color = new Color(0f, 0f, 0f, 0.08f);
+            shadowImage.color = new Color(0f, 0f, 0f, 0.16f);
             shadowImage.raycastTarget = false;
 
-            Image panelImage = UiFactory.Panel(startPanel.transform, "StartCard", new Vector2(810f, 990f),
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, PanelColor, true);
+            Image panelImage = UiFactory.Panel(popupRoot, "IntroPanel", new Vector2(790f, 490f),
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Color(1f, 1f, 1f, 0.985f), true);
+            panelImage.raycastTarget = true;
             RectTransform panel = panelImage.rectTransform;
 
-            Text title = UiFactory.Label(panel, "Title", "小马过江", 118, Ink, TextAnchor.MiddleCenter);
-            UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -120f), new Vector2(700f, 160f));
+            Text introTitle = UiFactory.Label(panel, "IntroTitle", "玩法介绍", 44, Ink, TextAnchor.MiddleCenter);
+            UiFactory.SetAnchor(introTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -38f), new Vector2(680f, 62f));
+            introTitle.fontStyle = FontStyle.Bold;
 
-            Text subtitle = UiFactory.Label(panel, "Subtitle",
-                "长按蓄力 · 松手跳跃\n小马会自动朝下一块台子起跳", 30, Muted, TextAnchor.MiddleCenter);
-            UiFactory.SetAnchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -320f), new Vector2(720f, 150f));
+            Text introText = UiFactory.Label(panel, "IntroText",
+                "长按屏幕蓄力，松手起跳\n小马会自动朝下一块台子跳去\n落在台子中心可触发连击加分\n踩到金色台子可获得神秘道具",
+                29, new Color(0.28f, 0.31f, 0.38f, 1f), TextAnchor.MiddleCenter);
+            UiFactory.SetAnchor(introText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -112f), new Vector2(700f, 240f));
+            introText.lineSpacing = 1.22f;
 
-            startBestText = UiFactory.Label(panel, "Best", "历史最高 0", 26, Faint);
-            UiFactory.SetAnchor(startBestText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -494f), new Vector2(600f, 44f));
+            MakeButton(panel, "Close", "知道了", new Vector2(330f, 88f),
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 48f),
+                ButtonDark, Color.white, 32, HideIntro);
 
-            startButton = MakeButton(panel, "Start", "开始游戏", new Vector2(620f, 122f),
-                new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -600f),
-                ButtonDark, Color.white, 38, null);
+            introPopup.SetActive(false);
+        }
 
-            Text hint = UiFactory.Label(panel, "Hint", "小提示：落在台子中心可以触发连击加分", 23, Faint);
-            UiFactory.SetAnchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 66f), new Vector2(700f, 46f));
+        void ShowIntro()
+        {
+            if (introPopup != null)
+            {
+                introPopup.SetActive(true);
+            }
+        }
+
+        void HideIntro()
+        {
+            if (introPopup != null)
+            {
+                introPopup.SetActive(false);
+            }
         }
 
         void BuildAdPanel()
@@ -739,7 +868,7 @@ namespace GoldJump
             HideAllModals();
             if (startBestText != null)
             {
-                startBestText.text = "历史最高 " + best;
+                startBestText.text = "历史最高记录  <color=#C98A12>" + best + "</color>";
             }
 
             startButton.onClick.RemoveAllListeners();
@@ -753,12 +882,14 @@ namespace GoldJump
                 hudRoot.gameObject.SetActive(false);
             }
 
+            HideIntro();
             startPanel.SetActive(true);
             SetChargeVisible(false);
         }
 
         public void HideStart()
         {
+            HideIntro();
             if (startPanel != null)
             {
                 startPanel.SetActive(false);

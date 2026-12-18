@@ -60,6 +60,7 @@ namespace GoldJump
         bool newRecord;
         float hudTimer;
         Vector3 smoothedFocus;
+        Vector3 smoothedFocusVelocity;
 
         void Awake()
         {
@@ -228,6 +229,7 @@ namespace GoldJump
                 }
             }
 
+            RiverWater.ClearImpacts();
             platformRoot = new GameObject("Platforms").transform;
             generator = new PlatformGenerator(Config, barriers, platformConfigs);
             generator.Initialize(platformRoot);
@@ -389,14 +391,17 @@ namespace GoldJump
             if (state == GameState.Dead || state == GameState.Result || state == GameState.Paused
                 || state == GameState.Modal)
             {
+                // 暂停期间不保留速度，恢复后从静止开始缓动，避免接着旧速度窜一下。
+                smoothedFocusVelocity = Vector3.zero;
                 return;
             }
 
             Vector3 focus = CameraFocus();
-            float k = 1f - Mathf.Exp(-Config.cameraFollowLerp * Time.unscaledDeltaTime);
-
-            // 关键：焦点做平滑，位置和朝向都用它
-            smoothedFocus = Vector3.Lerp(smoothedFocus, focus, k);
+            // 用带速度的 SmoothDamp 替代指数 Lerp：起步和到位都有缓入缓出，
+            // 落台换焦点时不会突然“弹”一下；平滑时间由 cameraFollowLerp 换算（越大越快）。
+            float smoothTime = 1f / Mathf.Max(0.1f, Config.cameraFollowLerp);
+            smoothedFocus = Vector3.SmoothDamp(smoothedFocus, focus, ref smoothedFocusVelocity, smoothTime,
+                Mathf.Infinity, Time.unscaledDeltaTime);
 
             cam.transform.position = smoothedFocus + CameraOffset();
             cam.transform.LookAt(smoothedFocus, Vector3.up);   // 显式 up，避免极端角度 roll 抖动
@@ -409,15 +414,33 @@ namespace GoldJump
 
         Vector3 CameraFocus()
         {
-            // 只跟随棋子，不朝“下一块台子”重新取景。
-            // 这样平台创建/销毁以及落点推进时，画面不会因为目标台子变化而发生平移。
-            return IsoWorld.ToWorld(player.Position) + Vector3.up * Config.cameraLookUp;
+            // 相机始终保持在最近两块台子（当前台与下一块台）的中间。
+            Vector2 logical;
+            if (currentPlatform != null && targetPlatform != null)
+            {
+                logical = (currentPlatform.Center + targetPlatform.Center) * 0.5f;
+            }
+            else if (currentPlatform != null)
+            {
+                logical = currentPlatform.Center;
+            }
+            else if (targetPlatform != null)
+            {
+                logical = targetPlatform.Center;
+            }
+            else
+            {
+                logical = player.Position;
+            }
+
+            return IsoWorld.ToWorld(logical) + Vector3.up * Config.cameraLookUp;
         }
 
         void SnapCamera()
         {
             Vector3 focus = CameraFocus();
             smoothedFocus = focus;
+            smoothedFocusVelocity = Vector3.zero;
             cam.transform.position = focus + CameraOffset();
             cam.transform.LookAt(focus, Vector3.up);
         }

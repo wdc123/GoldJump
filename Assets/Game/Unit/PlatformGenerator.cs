@@ -23,9 +23,6 @@ namespace GoldJump
         int nextIndex;
         // 当 nextIndex 在 BarrierConfig 中没有匹配的分段时置为 true，之后不再生成新平台（通关）。
         bool generationFinished;
-        // 当前累计的台子缩小比例：每生成一个平台先按该步分段的缩小概率判定是否缩小，
-        // 若缩小则在 [scaleReduceMin, scaleReduceMax] 中随机一个值累加进来。
-        float accumulatedShrink;
 
         public PlatformGenerator(ConstConfig config, List<BarrierConfig> barriers, List<PlatformConfig> platformConfigs)
         {
@@ -67,7 +64,6 @@ namespace GoldJump
             currentActiveIndex = 0;
             nextIndex = 0;
             generationFinished = false;
-            accumulatedShrink = 0f;
 
             PlatformData start = CreateStartPlatform();
             active.Add(start);
@@ -256,11 +252,12 @@ namespace GoldJump
             PlatformConfig pc = PickPlatformConfig();
             PlatformType type = ToPlatformType(pc.Typ);
 
-            // 先按当前步数所在分段的缩小概率判断本次是否缩小；若缩小，再从该分段的缩小比例范围内随机一个值累加。
+            // 按当前步数所在分段判定本次是否缩小：缩小比例直接取配置范围 [scaleReduceMin, scaleReduceMax] 内的值，
+            // 不跨平台累加（每块台子都相对基础尺寸按本次比例缩小）。
             float shrinkAmount;
-            if (ConfigLoader.TryRollShrink(barrier, out shrinkAmount))
+            if (!ConfigLoader.TryRollShrink(barrier, out shrinkAmount))
             {
-                accumulatedShrink = Mathf.Min(0.9f, accumulatedShrink + shrinkAmount);
+                shrinkAmount = 0f;
             }
 
             bool gold = Random.value < ConfigLoader.GetGoldProbability(barrier);
@@ -284,9 +281,10 @@ namespace GoldJump
             }
             else
             {
-                // 按累计缩小比例缩小外接半径（并保证不小于 normalPlatformMinSize），边长/半径与中心圆同比例缩放。
+                // 直接按本次分段的缩小比例缩小外接半径（不累加，并保证不小于 normalPlatformMinSize），
+                // 边长/半径与中心圆同比例缩放。
                 photoPath = pc.PhotoPath.Trim();
-                float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, accumulatedShrink);
+                float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, shrinkAmount);
                 float scale = outer / baseOuter;
                 length = baseLength * scale;
                 centerRadius = baseRadius * scale;

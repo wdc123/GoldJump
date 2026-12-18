@@ -60,20 +60,46 @@
     <Analyzer Include="E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\Game\Action\GoldLightEffect.cs" />
+    <Compile Include="Assets\Game\System\WeChatPlatform.cs" />
     <Compile Include="Assets\Game\Tool\SpriteFactory.cs" />
+    <Compile Include="Assets\Game\Action\TurnAction.cs" />
     <Compile Include="Assets\Game\Unit\PlatformGenerator.cs" />
+    <Compile Include="Assets\Game\Tool\Ease.cs" />
+    <Compile Include="Assets\Game\Action\ChargeAction.cs" />
     <Compile Include="Assets\Game\Data\GameConfig.cs" />
+    <Compile Include="Assets\Game\Unit\RiverWater.cs" />
     <Compile Include="Assets\Game\Tool\IsoFactory.cs" />
     <Compile Include="Assets\Game\Unit\PlayerPiece.cs" />
+    <Compile Include="Assets\Game\Action\PlatformDropAction.cs" />
     <Compile Include="Assets\Game\Unit\PlatformData.cs" />
     <Compile Include="Assets\Game\Unit\GameUI.cs" />
+    <Compile Include="Assets\Game\Action\PawnShadowEffect.cs" />
     <Compile Include="Assets\Game\Data\PlayerDataStore.cs" />
+    <Compile Include="Assets\Game\Action\PunchScaleAction.cs" />
     <Compile Include="Assets\Game\Unit\BuffSystem.cs" />
+    <Compile Include="Assets\Game\Action\PlatformPopAction.cs" />
+    <Compile Include="Assets\Game\Action\FloatingTextEffect.cs" />
+    <Compile Include="Assets\Game\Action\FallAction.cs" />
+    <Compile Include="Assets\Game\Action\ItemFlyEffect.cs" />
+    <Compile Include="Assets\Game\Action\JumpAction.cs" />
     <Compile Include="Assets\Game\Tool\UiFactory.cs" />
+    <Compile Include="Assets\Game\Action\UiRaisePressEffect.cs" />
+    <Compile Include="Assets\Game\Action\CenterHitEffect.cs" />
     <Compile Include="Assets\Game\GameManager.cs" />
     <Compile Include="Assets\Game\GameBootstrap.cs" />
+    <Compile Include="Assets\Game\Action\ScorePopEffect.cs" />
+    <Compile Include="Assets\Game\System\AudioService.cs" />
+    <Compile Include="Assets\Game\Action\WaterSplashEffect.cs" />
     <Compile Include="Assets\Game\Tool\PlatformShape.cs" />
     <Compile Include="Assets\Game\Unit\AdService.cs" />
+    <Compile Include="Assets\Game\Data\ConstConfig.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Assets\WX-WASM-SDK-V3\Runtime\Plugins\link.xml" />
+    <None Include="Assets\Resources\Shaders\RiverWater.shader" />
+    <None Include="Assets\Resources\Shaders\PlatformSprite.shader" />
+    <None Include="Assets\Resources\Shaders\RiverCommon.cginc" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
@@ -332,12 +358,48 @@
       <HintPath>E:\my_work\unity\hub\2022.3.62f3c1\Editor\Data\PlaybackEngines\WebGLSupport\Managed\UnityEngine.XRModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="ParticleBaker.Core">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Core\ParticleBaker.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-perf">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-perf.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.Collections.LowLevel.ILSupport">
       <HintPath>Library\PackageCache\com.unity.collections@1.2.4\Unity.Collections.LowLevel.ILSupport\Unity.Collections.LowLevel.ILSupport.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Unity.FontABTool">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\Unity.FontABTool.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="LitJson">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\LitJson.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.SkinningGpuBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\SkinningGpuBaker\WxGame.SkinningGpuBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="wx-runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Plugins\wx-runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ParticleBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Particle\Runtime\ParticleBaker.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.VisualScripting.Antlr3.Runtime">
       <HintPath>Library\PackageCache\com.unity.visualscripting@1.9.4\Runtime\VisualScripting.Flow\Dependencies\NCalc\Unity.VisualScripting.Antlr3.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxGame.GpuBakeCore">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\GpuBakeCore\WxGame.GpuBakeCore.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="WxVatBaker.Runtime">
+      <HintPath>Library\PackageCache\com.qq.weixin.minigame@cfd8a60955\Runtime\Baker\Vat\Runtime\WxVatBaker.Runtime.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="netstandard">
@@ -838,6 +900,10 @@
       <Project>{8ACE7DFC-0266-8215-72D4-1EA9A465752D}</Project>
       <Name>Unity.Burst.Player</Name>
     </ProjectReference>
+    <ProjectReference Include="Wx.Player.csproj">
+      <Project>{7E0E7EE8-0F61-F332-C2D8-B9FB8777E87F}</Project>
+      <Name>Wx.Player</Name>
+    </ProjectReference>
     <ProjectReference Include="Unity.VisualScripting.Core.Player.csproj">
       <Project>{674DF565-8866-FBB8-5B5C-7CB358B80F6A}</Project>
       <Name>Unity.VisualScripting.Core.Player</Name>
@@ -865,6 +931,10 @@
     <ProjectReference Include="UnityEngine.UI.Player.csproj">
       <Project>{13163670-5FCF-2806-F1C9-9580AA3D5373}</Project>
       <Name>UnityEngine.UI.Player</Name>
+    </ProjectReference>
+    <ProjectReference Include="Unity.Timeline.Player.csproj">
+      <Project>{A106A95A-9707-0B2D-5643-7927A94BF7C5}</Project>
+      <Name>Unity.Timeline.Player</Name>
     </ProjectReference>
     <ProjectReference Include="Unity.Collections.Player.csproj">
       <Project>{D5A5F12B-81B6-C546-D8D4-9DB6633BD8E3}</Project>

@@ -5,11 +5,10 @@
   "poolSupplementThreshold": 2,
   "goldPlatformPath": "pf/pf_gold",
   "goldPlatformFixedSize": 120.0,
-  "normalPlatformMinSize": 60.0,
   "centerBonusScore": 2,
   "baseScorePerJump": 1,
   "comboMultiply": 0.5,
-  "comboMaxLimit": 5,
+  "comboMaxLimit": 8,
   "directionRightWeight": 0.5,
   "directionUpWeight": 0.5,
   "jumpDistanceMin": 160.0,
@@ -26,7 +25,7 @@
   "jumpDurationMax": 0.62,
   "jumpArcHeight": 1.1,
   "fallGravity": 28.0,
-  "cameraOrthoSize": 4.0,
+  "cameraOrthoSize": 3.5,
   "cameraFollowLerp": 5.0,
   "cameraLookUp": 0.2,
   "cameraOffsetX": 9.0,
@@ -59,5 +58,9 @@
   "platformPopTime": 0.18,
   "toastSeconds": 1.1,
   "adSimulateSeconds": 1.6,
-  "adSimulateFail": false
+  "adSimulateFail": false,
+  "normalPlatformMinSize": 40.0,
+  "platformDropHeight": 9.0,
+  "platformDropTime": 0.55,
+  "waterImpactStrength": 0.3
 }
