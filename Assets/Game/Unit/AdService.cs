@@ -29,8 +29,19 @@ namespace GoldJump
             ui = gameUi;
         }
 
+        /// <summary>GlobalConfig.adEnabled：关闭时不播放广告，所有奖励直接发放。</summary>
+        public bool Enabled
+        {
+            get { return config == null || config.adEnabled; }
+        }
+
         public bool IsReady(string placement)
         {
+            if (!Enabled)
+            {
+                return true;
+            }
+
             if (Provider != null)
             {
                 return Provider.IsReady(placement);
@@ -41,6 +52,17 @@ namespace GoldJump
 
         public void ShowRewarded(string placement, Action<bool> onComplete)
         {
+            if (!Enabled)
+            {
+                // 广告关闭：视为已完整观看，直接发放奖励。
+                if (onComplete != null)
+                {
+                    onComplete(true);
+                }
+
+                return;
+            }
+
             if (running)
             {
                 if (onComplete != null)

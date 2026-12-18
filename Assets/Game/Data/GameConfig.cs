@@ -30,7 +30,7 @@ namespace GoldJump
         public int itemSlotCount = 3;
 
         [Header("金色平台")]
-        public string goldPlatformPath = "pf_gold";
+        public string goldPlatformPath = "pf/pf_gold";
         // 金色台子固定尺寸：外接圆直径（设计像素），不受分段缩小影响；正方形菱形摆放时等于屏幕宽度。
         public float goldPlatformFixedSize = 120f;
         // 金色台子形状：1 圆形 / 2 正方形 / 3 等边三角形；角度含义同 PlatformConfig.Angle。
@@ -89,7 +89,7 @@ namespace GoldJump
 
         [Header("等距场景表现")]
         // 地面高度：放在所有平台贴图底部之下；棋子坠落时停在该地面高度上，不再穿透地面。
-        public float groundY = -2.8f;
+        public float groundY = -0.8f;
         // 棋子整体大小倍率，同时作用于内置 3D 棋子和棋子贴图。
         public float pawnScale = 1.5f;
         // 棋子贴图资源路径（Resources/UI 下，如 "pawn_1"；为空或找不到时使用内置 3D 棋子）。
@@ -103,7 +103,19 @@ namespace GoldJump
         public float platformPopTime = 0.18f;
         public float toastSeconds = 1.1f;
 
-        [Header("广告（模拟）")]
+        [Header("音频（资源名，Resources/Audio 下；为空或找不到时不播放）")]
+        public string bgmPath = "bgm";
+        public string chargeSfxPath = "sfx_charge";
+        public string jumpSfxPath = "sfx_jump";
+        public string scoreSfxPath = "sfx_score";
+        public string centerScoreSfxPath = "sfx_center";
+        public string deathSfxPath = "sfx_death";
+        public float bgmVolume = 0.6f;
+        public float sfxVolume = 1f;
+
+        [Header("广告")]
+        /// <summary>广告开关：true 时使用道具 / 复活需要完整观看激励视频后才发放奖励；false 时不播广告，直接发放。</summary>
+        public bool adEnabled = true;
         public float adSimulateSeconds = 1.6f;
         public bool adSimulateFail = false;
 
@@ -132,7 +144,7 @@ namespace GoldJump
 
     /// <summary>
     /// 台子资源池配置。Typ 对应 PlatformType，Weight 为抽中权重。尺寸单位为设计像素。
-    /// PhotoPath：Resources/UI 下的贴图资源名；
+    /// PhotoPath：Resources/UI 下的贴图资源路径（如 pf/pf_1_1）；
     /// Radius：顶部台面中心判定圆半径；
     /// Length：圆形为半径，正方形 / 等边三角形为边长；
     /// Angle：摆放角度（度），台面的边与 x 轴（屏幕水平方向）的夹角，圆形忽略。
@@ -149,12 +161,13 @@ namespace GoldJump
         public float Weight;
     }
 
-    /// <summary>道具配置。BuffId 对应 BuffConfig.Id。</summary>
+    /// <summary>道具配置。PhotoPath 为 Resources/UI 下的图标资源路径（如 item/item_1）；BuffId 对应 BuffConfig.Id。</summary>
     [Serializable]
     public class ItemConfig
     {
         public int Id;
         public string Desc;
+        public string PhotoPath;
         public int BuffId;
     }
 
@@ -339,9 +352,9 @@ namespace GoldJump
         {
             return new List<PlatformConfig>
             {
-                new PlatformConfig { Id = 1, PhotoPath = "pf_1_1", Typ = 1, Radius = 10f, Length = 70f, Angle = 0f, Weight = 20f },
-                new PlatformConfig { Id = 2, PhotoPath = "pf_2_1", Typ = 2, Radius = 10f, Length = 99f, Angle = 45f, Weight = 20f },
-                new PlatformConfig { Id = 3, PhotoPath = "pf_3_1", Typ = 3, Radius = 10f, Length = 121f, Angle = 60f, Weight = 20f },
+                new PlatformConfig { Id = 1, PhotoPath = "pf/pf_1_1", Typ = 1, Radius = 10f, Length = 70f, Angle = 0f, Weight = 20f },
+                new PlatformConfig { Id = 2, PhotoPath = "pf/pf_2_1", Typ = 2, Radius = 10f, Length = 99f, Angle = 45f, Weight = 20f },
+                new PlatformConfig { Id = 3, PhotoPath = "pf/pf_3_1", Typ = 3, Radius = 10f, Length = 121f, Angle = 60f, Weight = 20f },
             };
         }
 
@@ -349,10 +362,10 @@ namespace GoldJump
         {
             return new List<ItemConfig>
             {
-                new ItemConfig { Id = 1, Desc = "复活一次，回到上一平台", BuffId = 1 },
-                new ItemConfig { Id = 2, Desc = "跳到下一个平台中心", BuffId = 2 },
-                new ItemConfig { Id = 3, Desc = "一段时间内得分翻倍", BuffId = 3 },
-                new ItemConfig { Id = 4, Desc = "N步内得分翻倍", BuffId = 4 },
+                new ItemConfig { Id = 1, PhotoPath = "item/item_1", Desc = "复活一次，回到上一平台", BuffId = 1 },
+                new ItemConfig { Id = 2, PhotoPath = "item/item_2", Desc = "跳到下一个平台中心", BuffId = 2 },
+                new ItemConfig { Id = 3, PhotoPath = "item/item_3", Desc = "一段时间内得分翻倍", BuffId = 3 },
+                new ItemConfig { Id = 4, PhotoPath = "item/item_4", Desc = "N步内得分翻倍", BuffId = 4 },
             };
         }
 
@@ -604,9 +617,11 @@ namespace GoldJump
             }
 
             if (c.cameraOffsetY < 1f) c.cameraOffsetY = 8f;
-            if (c.groundY > -0.1f) c.groundY = -2.8f;
+            if (c.groundY > -0.1f) c.groundY = -0.8f;
             if (c.pawnScale < 0.5f) c.pawnScale = 1.5f;
             if (c.pawnResourcePath == null) c.pawnResourcePath = "";
+            c.bgmVolume = Mathf.Clamp01(c.bgmVolume);
+            c.sfxVolume = Mathf.Clamp01(c.sfxVolume);
             if (c.lightIntensity < 0.1f) c.lightIntensity = 0.9f;
             if (c.shadowStrength < 0f || c.shadowStrength > 1f) c.shadowStrength = 0.5f;
             if (c.platformPopTime < 0.01f) c.platformPopTime = 0.18f;

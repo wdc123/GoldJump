@@ -17,6 +17,8 @@ namespace GoldJump
     {
         public string Title;
         public string Subtitle;
+        /// <summary>道具图标（ItemConfig.PhotoPath），为空时只显示文字。</summary>
+        public Sprite Icon;
         public bool Empty;
         public bool Dimmed;
     }

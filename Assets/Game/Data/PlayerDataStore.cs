@@ -8,6 +8,10 @@ namespace GoldJump
     {
         public string dataVersion = "V1.0.1";
         public int bestScore;
+        /// <summary>背景音乐开关（界面右上角），默认开。旧存档没有该字段时按默认值。</summary>
+        public bool musicEnabled = true;
+        /// <summary>音效开关（界面右上角），默认开。</summary>
+        public bool sfxEnabled = true;
     }
 
     /// <summary>
@@ -77,6 +81,19 @@ namespace GoldJump
             Data.bestScore = score;
             Save();
             return true;
+        }
+
+        /// <summary>切换音乐 / 音效开关后立即写入本地。</summary>
+        public void SetAudioSettings(bool musicEnabled, bool sfxEnabled)
+        {
+            if (Data.musicEnabled == musicEnabled && Data.sfxEnabled == sfxEnabled)
+            {
+                return;
+            }
+
+            Data.musicEnabled = musicEnabled;
+            Data.sfxEnabled = sfxEnabled;
+            Save();
         }
 
         public void Save()

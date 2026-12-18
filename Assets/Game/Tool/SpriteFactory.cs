@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
@@ -83,6 +83,90 @@ namespace GoldJump
             }
         }
 
+        static Sprite _softShadow;
+        static readonly Dictionary<string, Sprite> ItemIconCache = new Dictionary<string, Sprite>();
+
+        /// <summary>道具图标底部裁掉的比例：AI 出图右下角带不透明水印（约第 1450~1505 行 / 1536），加载时裁掉。</summary>
+        public const float ItemIconBottomCut = 0.06f;
+
+        /// <summary>按 ItemConfig.PhotoPath 加载 Resources/UI 下的道具图标，裁掉底部水印区域。找不到返回 null。</summary>
+        public static Sprite LoadItemIcon(string photoPath)
+        {
+            if (string.IsNullOrEmpty(photoPath))
+            {
+                return null;
+            }
+
+            string key = photoPath.Trim();
+            Sprite cached;
+            if (ItemIconCache.TryGetValue(key, out cached) && cached != null)
+            {
+                return cached;
+            }
+
+            string path = "UI/" + key;
+            Texture2D texture = Resources.Load<Texture2D>(path);
+            if (texture == null)
+            {
+                Sprite imported = Resources.Load<Sprite>(path);
+                if (imported != null)
+                {
+                    texture = imported.texture;
+                }
+            }
+
+            if (texture == null)
+            {
+                Debug.LogWarning("[Visual] 未找到道具图标 Resources/" + path);
+                return null;
+            }
+
+            float cut = Mathf.Round(texture.height * ItemIconBottomCut);
+            var rect = new Rect(0f, cut, texture.width, texture.height - cut);
+            Sprite sprite = Sprite.Create(texture, rect, new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = key;
+            ItemIconCache[key] = sprite;
+            return sprite;
+        }
+
+        /// <summary>棋子影子：白色柔边圆（中心不透明、边缘渐隐），颜色和透明度由 SpriteRenderer.color 控制。</summary>
+        public static Sprite SoftShadow
+        {
+            get
+            {
+                if (_softShadow == null)
+                {
+                    const int size = 64;
+                    var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                    {
+                        name = "SoftShadow",
+                        wrapMode = TextureWrapMode.Clamp,
+                        filterMode = FilterMode.Bilinear,
+                    };
+                    var pixels = new Color32[size * size];
+                    float half = (size - 1) * 0.5f;
+                    for (int y = 0; y < size; y++)
+                    {
+                        for (int x = 0; x < size; x++)
+                        {
+                            float dx = (x - half) / half;
+                            float dy = (y - half) / half;
+                            float d = Mathf.Sqrt(dx * dx + dy * dy);
+                            float t = Mathf.Clamp01((d - 0.45f) / 0.55f);
+                            float a = 1f - t * t * (3f - 2f * t);
+                            pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                        }
+                    }
+
+                    texture.SetPixels32(pixels);
+                    texture.Apply(false, true);
+                    _softShadow = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+                }
+
+                return _softShadow;
+            }
+        }
+
         // ------------------------------------------------------------------ 台子出图规范
         // 所有台子贴图（含金色台子）统一按项目根目录《台子出图规范.md》出图，
         // 代码不再为单张图登记数据。检查脚本：项目根目录 python check_platform_art.py。
@@ -152,7 +236,100 @@ namespace GoldJump
                 return meta;
             }
 
+            if (!string.IsNullOrEmpty(photoPath) && MeasuredMeta.TryGetValue(photoPath.Trim(), out meta))
+            {
+                return meta;
+            }
+
             return SpecMeta;
+        }
+
+        // ------------------------------------------------------------------ 实测对齐
+        // 出图允许 ±15 像素的中心误差和 ±3% 的宽度误差，直接按规范值放置时落点中心会和贴图顶面中心差几个像素。
+        // check_platform_art.py --write-meta 会把每张图实测的顶面中心和宽度写进 Resources/Config/PlatformArtMeta.json，
+        // 这里按实测值设置轴心和缩放，让逻辑中心（落点判定圆心、棋子站立点）正好落在贴图顶面中心。没有记录的图按规范值。
+
+        [System.Serializable]
+        class ArtMetaItem
+        {
+            public string PhotoPath;
+            public float AnchorX;
+            public float AnchorY;
+            public float WidthRatio;
+        }
+
+        [System.Serializable]
+        class ArtMetaList
+        {
+            public ArtMetaItem[] items;
+        }
+
+        static Dictionary<string, PlatformSpriteMeta> _measuredMeta;
+
+        static Dictionary<string, PlatformSpriteMeta> MeasuredMeta
+        {
+            get
+            {
+                if (_measuredMeta == null)
+                {
+                    _measuredMeta = LoadMeasuredMeta();
+                }
+
+                return _measuredMeta;
+            }
+        }
+
+        static Dictionary<string, PlatformSpriteMeta> LoadMeasuredMeta()
+        {
+            var map = new Dictionary<string, PlatformSpriteMeta>();
+            var asset = Resources.Load<TextAsset>("Config/PlatformArtMeta");
+            if (asset == null)
+            {
+                return map;
+            }
+
+            ArtMetaList list = null;
+            try
+            {
+                list = JsonUtility.FromJson<ArtMetaList>(asset.text);
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[Visual] PlatformArtMeta.json 解析失败，台子按规范值对齐：" + e.Message);
+            }
+
+            if (list == null || list.items == null)
+            {
+                return map;
+            }
+
+            foreach (ArtMetaItem item in list.items)
+            {
+                if (item == null || string.IsNullOrEmpty(item.PhotoPath))
+                {
+                    continue;
+                }
+
+                // 实测值明显异常（识别失败）时忽略，按规范值。
+                bool sane = item.AnchorX > 0.3f && item.AnchorX < 0.7f
+                            && item.AnchorY > 0.25f && item.AnchorY < 0.6f
+                            && item.WidthRatio > 0.3f && item.WidthRatio < 0.9f;
+                if (!sane)
+                {
+                    Debug.LogWarning("[Visual] PlatformArtMeta 中 " + item.PhotoPath + " 的实测值异常，按规范值对齐。");
+                    continue;
+                }
+
+                map[item.PhotoPath.Trim()] = new PlatformSpriteMeta
+                {
+                    AnchorX = item.AnchorX,
+                    AnchorY = item.AnchorY,
+                    WidthRatio = item.WidthRatio,
+                    BottomCut = ArtBottomCut,
+                };
+            }
+
+            return map;
         }
 
         /// <summary>按 Resources/UI 下的配置名字加载台子图：轴心放在规范规定的顶面中心，并裁掉底部留空区域。</summary>

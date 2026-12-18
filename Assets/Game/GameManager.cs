@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,6 +31,7 @@ namespace GoldJump
         Camera cam;
         GameUI ui;
         AdService ads;
+        AudioService audioService;
         PlayerPiece player;
         PlatformGenerator generator;
         Light sun;
@@ -97,10 +98,27 @@ namespace GoldJump
             ads = gameObject.AddComponent<AdService>();
             ads.Init(Config, ui);
 
+            audioService = gameObject.AddComponent<AudioService>();
+            audioService.Init(Config, PlayerData);
+            ui.SetAudioToggles(audioService.MusicEnabled, audioService.SfxEnabled);
+
             player = PlayerPiece.Create(transform, Config);
+            PawnShadowEffect.Attach(player, IsOverVisiblePlatform, Config.groundY,
+                sun != null ? sun.transform.forward : Vector3.down);
             generator = new PlatformGenerator(Config, barriers, platformConfigs);
 
             StartNewGame(true);
+        }
+
+        /// <summary>棋子影子用：逻辑位置是否在当前台子或下一块台子的台面范围内。</summary>
+        bool IsOverVisiblePlatform(Vector2 position)
+        {
+            if (currentPlatform != null && PlatformShape.Contains(currentPlatform, position - currentPlatform.Center))
+            {
+                return true;
+            }
+
+            return targetPlatform != null && PlatformShape.Contains(targetPlatform, position - targetPlatform.Center);
         }
 
         static void LockPortrait()
@@ -133,7 +151,8 @@ namespace GoldJump
             cam.orthographic = true;
             cam.orthographicSize = AdaptedOrthoSize();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.845f, 0.85f, 0.875f, 1f);
+            // 背景色与河水深色一致，视野边缘万一露出也不会突兀。
+            cam.backgroundColor = RiverWater.DeepColor;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 120f;
             Vector3 focus = Vector3.up * Config.cameraLookUp;
@@ -163,7 +182,8 @@ namespace GoldJump
             QualitySettings.shadowDistance = 60f;
             QualitySettings.pixelLightCount = Mathf.Max(QualitySettings.pixelLightCount, 4);
 
-            // 不创建可见地面：背景保持纯色，groundY 仅作为棋子坠落停止高度。
+            // 台子下方是河流水面，高度为 groundY；棋子坠落时落入水中。
+            RiverWater.Create(Config.groundY);
             var sunGo = new GameObject("Sun");
             sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -221,6 +241,8 @@ namespace GoldJump
             }
 
             ui.HideAllModals();
+            ui.ClearItemGainEffects();
+            audioService.StopCharge();
             ui.SetCharge(0f);
             ui.SetChargeVisible(false);
             RefreshHud();
@@ -313,7 +335,7 @@ namespace GoldJump
                 chargeTime += Time.deltaTime;
                 float t = Mathf.Clamp01(chargeTime / Mathf.Max(0.05f, Config.maxChargeTime));
                 ui.SetCharge(t);
-                player.SetCharging(t);
+                ChargeAction.Apply(player, t);
 
                 if (ReleasedThisFrame())
                 {
@@ -323,6 +345,15 @@ namespace GoldJump
                 {
                     // 手指滑到按钮上时取消本次蓄力，避免误触。
                     CancelCharge();
+                }
+            }
+
+            if (state == GameState.Ready || state == GameState.Charging)
+            {
+                // 矮脚马站在台上时转头面向下一块台子。
+                if (currentPlatform != null && targetPlatform != null)
+                {
+                    TurnAction.FaceTowards(player, targetPlatform.Center - currentPlatform.Center, Time.deltaTime);
                 }
             }
 
@@ -402,15 +433,17 @@ namespace GoldJump
             chargeTime = 0f;
             ui.SetCharge(0f);
             ui.SetChargeVisible(true);
-            player.SetCharging(0f);
+            ChargeAction.Apply(player, 0f);
+            audioService.PlayCharge();
         }
 
         void CancelCharge()
         {
             state = GameState.Ready;
             chargeTime = 0f;
-            player.ClearCharging();
+            ChargeAction.Clear(player);
             ui.SetChargeVisible(false);
+            audioService.StopCharge();
         }
 
         void ReleaseJump(float chargeT)
@@ -423,7 +456,9 @@ namespace GoldJump
 
             state = GameState.Jumping;
             ui.SetChargeVisible(false);
-            player.ClearCharging();
+            ChargeAction.Clear(player);
+            audioService.StopCharge();
+            audioService.PlayJump();
             StartCoroutine(JumpRoutine(chargeT));
         }
 
@@ -447,7 +482,7 @@ namespace GoldJump
             float duration = Mathf.Lerp(Config.jumpDurationMin, Config.jumpDurationMax, Mathf.Clamp01(duration01));
             float arc = Config.jumpArcHeight * Mathf.Lerp(0.82f, 1.28f, Mathf.Clamp01(chargeT));
 
-            yield return player.AnimateJump(start, end, duration, arc, direction);
+            yield return JumpAction.Play(player, start, end, duration, arc, direction);
             ResolveLanding(end);
         }
 
@@ -519,18 +554,18 @@ namespace GoldJump
 
             RefreshHud();
 
+            // 加分飘字：棋子头顶飘出本次得分，跳到中心为金黄色（替代原来底部的“+N”提示）。
+            ui.ShowScorePop(cam, player.transform.position + Vector3.up * (ScorePopHeadHeight * Config.pawnScale),
+                gain, center);
+            audioService.PlayScore(center);
+
             if (center)
             {
-                SpawnCenterBurst(end, currentPlatform.SizeWorld);
-                ui.Toast("+" + gain + "  中心命中 ×" + combo);
+                CenterHitEffect.Spawn(effectRoot, end, currentPlatform.SizeWorld);
             }
             else if (gold)
             {
                 ui.Toast("金色台子！");
-            }
-            else
-            {
-                ui.Toast("+" + gain);
             }
 
             if (stageCleared)
@@ -542,11 +577,14 @@ namespace GoldJump
 
             if (gold)
             {
-                GrantGoldItem();
+                GrantGoldItem(currentPlatform.Center);
             }
 
             state = GameState.Ready;
         }
+
+        /// <summary>加分飘字的起点：棋子头顶上方（模型本地高度，乘 pawnScale；矮脚马头顶约 0.62）。</summary>
+        const float ScorePopHeadHeight = 0.8f;
 
         int CalculateScore(bool center)
         {
@@ -623,6 +661,7 @@ namespace GoldJump
                     Empty = false,
                     Title = buff != null && !string.IsNullOrEmpty(buff.Name) ? buff.Name : item.Desc,
                     Subtitle = item.Desc,
+                    Icon = SpriteFactory.LoadItemIcon(item.PhotoPath),
                 });
             }
 
@@ -630,7 +669,7 @@ namespace GoldJump
         }
 
         /// <summary>到达金色台子：过滤掉当前已有的道具，从道具池随机取一个放入道具框；没有空位则跳过。</summary>
-        void GrantGoldItem()
+        void GrantGoldItem(Vector2 goldCenter)
         {
             if (inventory.EmptySlotCount <= 0)
             {
@@ -665,15 +704,32 @@ namespace GoldJump
             }
 
             ItemConfig picked = candidates[Random.Range(0, candidates.Count)];
-            if (inventory.Add(picked) < 0)
+            int slot = inventory.Add(picked);
+            if (slot < 0)
             {
                 return;
             }
 
             RefreshItems();
-            BuffConfig buff = ConfigLoader.FindBuff(buffConfigs, picked.BuffId);
-            string title = buff != null && !string.IsNullOrEmpty(buff.Name) ? buff.Name : picked.Desc;
-            ui.Toast("获得道具：" + title + "（点击下方道具框使用）");
+            // 表现：屏幕中间飘出“恭喜获得神秘道具”，道具从金色台子里冒出飞进道具格。
+            Vector3 source = cam != null
+                ? cam.WorldToScreenPoint(IsoWorld.ToWorld(goldCenter))
+                : new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
+            ui.PlayItemGain(SpriteFactory.LoadItemIcon(picked.PhotoPath), source, slot);
+        }
+
+        /// <summary>右上角“音乐”开关。</summary>
+        public void OnMusicToggleClicked()
+        {
+            audioService.SetMusicEnabled(!audioService.MusicEnabled);
+            ui.SetAudioToggles(audioService.MusicEnabled, audioService.SfxEnabled);
+        }
+
+        /// <summary>右上角“音效”开关。</summary>
+        public void OnSfxToggleClicked()
+        {
+            audioService.SetSfxEnabled(!audioService.SfxEnabled);
+            ui.SetAudioToggles(audioService.MusicEnabled, audioService.SfxEnabled);
         }
 
         /// <summary>点击道具框：使用道具后立刻生效。</summary>
@@ -700,7 +756,7 @@ namespace GoldJump
             BuffType type = (BuffType)buff.Type;
             if (type == BuffType.Revive)
             {
-                ui.Toast("复活道具会在坠落时使用（需观看广告）");
+                ui.Toast(ads.Enabled ? "复活道具会在坠落时使用（需观看广告）" : "复活道具会在坠落时使用");
                 return;
             }
 
@@ -800,7 +856,7 @@ namespace GoldJump
             inventory.RemoveAt(index);
             state = GameState.Jumping;
             ui.SetChargeVisible(false);
-            player.ClearCharging();
+            ChargeAction.Clear(player);
             RefreshHud();
             RefreshItems();
             StartCoroutine(SureJumpItemRoutine());
@@ -824,7 +880,8 @@ namespace GoldJump
             float maxWorld = Mathf.Max(0.01f, Config.maxChargeDistance / ConfigLoader.PixelsPerUnit);
             float duration = Mathf.Lerp(Config.jumpDurationMin, Config.jumpDurationMax,
                 Mathf.Clamp01(distanceWorld / maxWorld));
-            yield return player.AnimateJump(start, end, duration, Config.jumpArcHeight, direction);
+            audioService.PlayJump();
+            yield return JumpAction.Play(player, start, end, duration, Config.jumpArcHeight, direction);
             player.ResetTo(end);
             LandOnTarget(end, Vector2.zero);
         }
@@ -868,13 +925,14 @@ namespace GoldJump
             combo = 0;
             state = GameState.Dead;
             RefreshHud();
+            audioService.PlayDeath();
             StartCoroutine(DieRoutine());
         }
 
         IEnumerator DieRoutine()
         {
-            // 棋子下落到地面高度后停在地面上，不再穿透地面继续下落。
-            yield return player.AnimateFall(Config.groundY, Config.fallGravity);
+            // 棋子落入河面（groundY）后半身没入水中。
+            yield return FallAction.Play(player, Config.groundY, Config.fallGravity);
             Time.timeScale = 0f;
             ShowDeathPanel();
         }
@@ -882,7 +940,7 @@ namespace GoldJump
         void ShowDeathPanel()
         {
             ui.ShowDeath(score, inventory.CountByBuffType(BuffType.Revive, buffConfigs),
-                ads.IsReady("revive"), OnReviveClicked, OnEndClicked);
+                ads.IsReady("revive"), OnReviveClicked, OnEndClicked, ads.Enabled);
         }
 
         void OnReviveClicked()
@@ -983,7 +1041,7 @@ namespace GoldJump
 
             if (state == GameState.Charging)
             {
-                player.ClearCharging();
+                ChargeAction.Clear(player);
                 ui.SetChargeVisible(false);
             }
 
@@ -1040,94 +1098,6 @@ namespace GoldJump
             }
 
             return builder.ToString();
-        }
-
-        void SpawnCenterBurst(Vector2 position, float platformSize)
-        {
-            if (effectRoot == null)
-            {
-                return;
-            }
-
-            Vector3 world = IsoWorld.ToWorld(position);
-
-            var ringGo = new GameObject("CenterRing");
-            ringGo.transform.SetParent(effectRoot, false);
-            ringGo.transform.position = world + Vector3.up * 0.045f;
-            ringGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            var ring = ringGo.AddComponent<SpriteRenderer>();
-            ring.sprite = SpriteFactory.Ring;
-            ring.sortingOrder = 20;
-            ring.color = new Color(1f, 0.82f, 0.28f, 1f);
-
-            var sparks = new List<Transform>();
-            var velocities = new List<Vector3>();
-            var scales = new List<float>();
-            for (int i = 0; i < 10; i++)
-            {
-                float size = Random.Range(0.07f, 0.13f);
-                GameObject go = IsoMesh.Sphere(effectRoot, "Spark" + i, world + Vector3.up * 0.06f,
-                    size, IsoMaterials.EffectGold);
-                float angle = Random.Range(0f, Mathf.PI * 2f);
-                Vector3 velocity = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Random.Range(0.9f, 1.9f);
-                velocity.y = Random.Range(1.0f, 2.2f);
-                sparks.Add(go.transform);
-                velocities.Add(velocity);
-                scales.Add(size);
-            }
-
-            StartCoroutine(CenterBurstRoutine(ring, ringGo, sparks, velocities, scales, platformSize));
-        }
-
-        IEnumerator CenterBurstRoutine(SpriteRenderer ring, GameObject ringGo, List<Transform> sparks,
-            List<Vector3> velocities, List<float> scales, float platformSize)
-        {
-            float duration = 0.55f;
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                float dt = Time.deltaTime;
-                elapsed += dt;
-                float t = Mathf.Clamp01(elapsed / duration);
-                if (ringGo != null)
-                {
-                    float scale = Mathf.Lerp(0.25f, platformSize * 1.55f, 1f - Mathf.Pow(1f - t, 3f));
-                    ringGo.transform.localScale = new Vector3(scale, scale, 1f);
-                    Color color = ring.color;
-                    color.a = 1f - t;
-                    ring.color = color;
-                }
-
-                for (int i = 0; i < sparks.Count; i++)
-                {
-                    if (sparks[i] == null)
-                    {
-                        continue;
-                    }
-
-                    Vector3 velocity = velocities[i];
-                    velocity.y -= 5.2f * dt;
-                    velocities[i] = velocity;
-                    sparks[i].position += velocity * dt;
-                    float s = scales[i] * (1f - t);
-                    sparks[i].localScale = Vector3.one * Mathf.Max(0.001f, s);
-                }
-
-                yield return null;
-            }
-
-            if (ringGo != null)
-            {
-                Destroy(ringGo);
-            }
-
-            for (int i = 0; i < sparks.Count; i++)
-            {
-                if (sparks[i] != null)
-                {
-                    Destroy(sparks[i].gameObject);
-                }
-            }
         }
 
         // ---------- 输入 ----------

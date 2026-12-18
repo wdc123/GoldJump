@@ -1,62 +1,114 @@
-using System.Collections;
 using UnityEngine;
 
 namespace GoldJump
 {
-    /// <summary>等距 3D 棋子：长按压扁、抛物线跳跃、坠落表现。逻辑位置仍然使用二维坐标。</summary>
+    /// <summary>
+    /// 棋子实体（等距 3D 矮脚马）：只负责模型搭建、逻辑位置和姿态部件。
+    /// 蓄力、转向、跳跃、坠落等动作和影子特效在 Action 目录（ChargeAction / TurnAction / JumpAction / FallAction / PawnShadowEffect）。
+    /// 层级：Player（位置）→ Facing（朝向）→ Visual（蓄力形变 / 坠落翻转）→ Spin（跳跃姿态）→ 模型。
+    /// </summary>
     public class PlayerPiece : MonoBehaviour
     {
-        Transform visual;
-        Transform spin;
-        Vector2 logicalPosition;
-        float baseScale = 1.2f;
-        bool visible = true;
-        bool usesSprite;
+        /// <summary>翻滚枢轴高度：放在棋子中心附近，跳跃时绕中心转动，而不是绕底座甩动。</summary>
+        const float PivotY = 0.28f;
 
+        Vector2 logicalPosition;
+
+        /// <summary>逻辑平面位置（二维），落点判定使用。</summary>
         public Vector2 Position
         {
             get { return logicalPosition; }
         }
+
+        /// <summary>朝向层：只做绕竖直轴的转向。</summary>
+        public Transform Facing { get; private set; }
+
+        /// <summary>形变层：蓄力压扁、坠落翻转。</summary>
+        public Transform Visual { get; private set; }
+
+        /// <summary>姿态层：跳跃时的俯仰 / 翻滚。</summary>
+        public Transform Spin { get; private set; }
+
+        /// <summary>整体缩放（pawnScale）。</summary>
+        public float BaseScale { get; private set; }
+
+        /// <summary>是否使用配置的贴图棋子（贴图棋子始终正对相机，不转向）。</summary>
+        public bool UsesSprite { get; private set; }
+
+        /// <summary>是否可见（开始页隐藏）。</summary>
+        public bool Visible { get; private set; }
 
         public static PlayerPiece Create(Transform parent, GlobalConfig config)
         {
             var root = new GameObject("Player");
             root.transform.SetParent(parent, false);
             var piece = root.AddComponent<PlayerPiece>();
-            piece.baseScale = Mathf.Max(0.5f, config.pawnScale);
+            piece.BaseScale = Mathf.Max(0.5f, config.pawnScale);
+            piece.Visible = true;
             piece.BuildVisuals(config);
             return piece;
         }
 
+        /// <summary>动作驱动逻辑位置（跳跃过程中更新），同时把实体放到对应的世界位置（台面高度）。</summary>
+        public void SetLogicalPosition(Vector2 position, float height = 0f)
+        {
+            logicalPosition = position;
+            transform.position = IsoWorld.ToWorld(position) + Vector3.up * height;
+        }
+
+        /// <summary>恢复站立姿态（不改位置）。</summary>
+        public void ResetPose()
+        {
+            Visual.localPosition = Vector3.zero;
+            Visual.localRotation = Quaternion.identity;
+            Visual.localScale = Vector3.one * BaseScale;
+            Spin.localRotation = Quaternion.identity;
+        }
+
+        public void ResetTo(Vector2 position)
+        {
+            gameObject.SetActive(true);
+            Visible = true;
+            SetLogicalPosition(position);
+            ResetPose();
+        }
+
+        public void Hide()
+        {
+            Visible = false;
+            gameObject.SetActive(false);
+        }
+
         void BuildVisuals(GlobalConfig config)
         {
-            visual = new GameObject("Visual").transform;
-            visual.SetParent(transform, false);
-            visual.localScale = Vector3.one * baseScale;
+            Facing = new GameObject("Facing").transform;
+            Facing.SetParent(transform, false);
 
-            // 翻滚枢轴：放在棋子中心附近，跳跃时绕中心做前滚翻，而不是绕底座甩动。
-            const float pivotY = 0.28f;
-            spin = new GameObject("Spin").transform;
-            spin.SetParent(visual, false);
-            spin.localPosition = new Vector3(0f, pivotY, 0f);
+            Visual = new GameObject("Visual").transform;
+            Visual.SetParent(Facing, false);
+            Visual.localScale = Vector3.one * BaseScale;
 
-            // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 棋子。
+            Spin = new GameObject("Spin").transform;
+            Spin.SetParent(Visual, false);
+            Spin.localPosition = new Vector3(0f, PivotY, 0f);
+
+            // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 矮脚马。
             Sprite pawnSprite = SpriteFactory.LoadPawnSprite(config != null ? config.pawnResourcePath : null);
             if (pawnSprite != null)
             {
-                usesSprite = true;
-                BuildSpritePawn(pawnSprite, pivotY);
+                UsesSprite = true;
+                BuildSpritePawn(pawnSprite, PivotY);
             }
             else
             {
-                BuildMeshPawn(pivotY);
+                BuildMeshPawn(PivotY);
             }
         }
 
         void BuildSpritePawn(Sprite sprite, float pivotY)
         {
             var go = new GameObject("Sprite");
-            go.transform.SetParent(spin, false);
+            go.transform.SetParent(Spin, false);
             // 贴图高度已归一化为 PawnReferenceHeight(0.6)，中心对齐内置 3D 棋子的中心(约 y=0.03)。
             go.transform.localPosition = new Vector3(0f, 0.03f - pivotY, 0f);
             var renderer = go.AddComponent<SpriteRenderer>();
@@ -71,136 +123,60 @@ namespace GoldJump
             }
         }
 
+        /// <summary>
+        /// 内置 3D 矮脚马：圆滚滚的身体、四条短粗腿、大头、深色鬃毛和尾巴。模型朝向本地 +Z，
+        /// 脚底在 y=0（台面高度），总高度约 0.62，与原棋子一致，保证 pawnScale 和落点观感不变。
+        /// </summary>
         void BuildMeshPawn(float pivotY)
         {
-            Vector3 down = new Vector3(0f, -pivotY, 0f);
+            Vector3 d = new Vector3(0f, -pivotY, 0f);
+            Material coat = IsoMaterials.PonyCoat;
+            Material mane = IsoMaterials.PonyMane;
+            Material hoof = IsoMaterials.PonyHoof;
+            Material muzzle = IsoMaterials.PonyMuzzle;
+            Material eye = IsoMaterials.PonyEye;
 
-            // 底座
-            IsoMesh.Cylinder(spin, "Base", new Vector3(0f, 0.06f, 0f) + down, 0.34f, 0.06f, IsoMaterials.Pawn);
-            // 身体：下粗上细的截锥
-            IsoMesh.TaperedCylinder(spin, "Body", new Vector3(0f, 0.05f, 0f) + down,
-                0.165f, 0.095f, 0.30f, IsoMaterials.Pawn);
-            // 脖子/领口
-            IsoMesh.Cylinder(spin, "Collar", new Vector3(0f, 0.41f, 0f) + down, 0.22f, 0.055f, IsoMaterials.Pawn);
-            // 头
-            IsoMesh.Sphere(spin, "Head", new Vector3(0f, 0.50f, 0f) + down, 0.25f, IsoMaterials.Pawn);
-            // 头部高光，让深色棋子不至于成一团
-            IsoMesh.Sphere(spin, "Highlight", new Vector3(-0.035f, 0.545f, -0.055f) + down, 0.075f, IsoMaterials.PawnHighlight);
-        }
-
-        public void ResetTo(Vector2 position)
-        {
-            gameObject.SetActive(true);
-            visible = true;
-            logicalPosition = position;
-            transform.position = IsoWorld.ToWorld(position);
-            visual.localPosition = Vector3.zero;
-            visual.localRotation = Quaternion.identity;
-            visual.localScale = Vector3.one * baseScale;
-            if (spin != null)
+            // 四条短腿 + 蹄子
+            for (int i = 0; i < 4; i++)
             {
-                spin.localRotation = Quaternion.identity;
-            }
-        }
-
-        public void Hide()
-        {
-            visible = false;
-            gameObject.SetActive(false);
-        }
-
-        public void SetCharging(float t)
-        {
-            if (!visible || visual == null)
-            {
-                return;
+                float x = (i % 2 == 0) ? -0.075f : 0.075f;
+                float z = (i < 2) ? 0.115f : -0.115f;
+                IsoMesh.Cylinder(Spin, "Leg" + i, new Vector3(x, 0.17f, z) + d, 0.078f, 0.14f, coat);
+                IsoMesh.Cylinder(Spin, "Hoof" + i, new Vector3(x, 0.035f, z) + d, 0.088f, 0.035f, hoof);
             }
 
-            t = Mathf.Clamp01(t);
-            visual.localScale = new Vector3(
-                baseScale * (1f + t * 0.20f),
-                baseScale * (1f - t * 0.34f),
-                baseScale * (1f + t * 0.20f));
-        }
+            // 身体：横向略扁、前后拉长的椭球
+            IsoMesh.Ellipsoid(Spin, "Body", new Vector3(0f, 0.25f, 0f) + d, new Vector3(0.25f, 0.21f, 0.40f),
+                Quaternion.identity, coat);
+            // 脖子：向前上方倾斜
+            IsoMesh.Ellipsoid(Spin, "Neck", new Vector3(0f, 0.36f, 0.16f) + d, new Vector3(0.13f, 0.24f, 0.14f),
+                Quaternion.Euler(32f, 0f, 0f), coat);
+            // 头：鼻子略朝下
+            IsoMesh.Ellipsoid(Spin, "Head", new Vector3(0f, 0.475f, 0.255f) + d, new Vector3(0.145f, 0.145f, 0.23f),
+                Quaternion.Euler(28f, 0f, 0f), coat);
+            // 口鼻：浅色
+            IsoMesh.Ellipsoid(Spin, "Muzzle", new Vector3(0f, 0.43f, 0.355f) + d, new Vector3(0.12f, 0.10f, 0.11f),
+                Quaternion.Euler(28f, 0f, 0f), muzzle);
+            // 鼻孔
+            IsoMesh.Sphere(Spin, "NostrilL", new Vector3(-0.03f, 0.44f, 0.405f) + d, 0.018f, eye);
+            IsoMesh.Sphere(Spin, "NostrilR", new Vector3(0.03f, 0.44f, 0.405f) + d, 0.018f, eye);
+            // 眼睛
+            IsoMesh.Sphere(Spin, "EyeL", new Vector3(-0.066f, 0.50f, 0.29f) + d, 0.032f, eye);
+            IsoMesh.Sphere(Spin, "EyeR", new Vector3(0.066f, 0.50f, 0.29f) + d, 0.032f, eye);
+            // 耳朵
+            IsoMesh.Ellipsoid(Spin, "EarL", new Vector3(-0.045f, 0.575f, 0.225f) + d, new Vector3(0.035f, 0.08f, 0.03f),
+                Quaternion.Euler(-10f, 0f, 15f), coat);
+            IsoMesh.Ellipsoid(Spin, "EarR", new Vector3(0.045f, 0.575f, 0.225f) + d, new Vector3(0.035f, 0.08f, 0.03f),
+                Quaternion.Euler(-10f, 0f, -15f), coat);
 
-        public void ClearCharging()
-        {
-            if (visual == null)
-            {
-                return;
-            }
-
-            visual.localScale = Vector3.one * baseScale;
-        }
-
-        public IEnumerator AnimateJump(Vector2 start, Vector2 end, float duration, float arcHeight, Vector2 direction)
-        {
-            ClearCharging();
-            Vector3 worldDirection = IsoWorld.DirectionToWorld(direction);
-            worldDirection.y = 0f;
-            worldDirection = worldDirection.sqrMagnitude > 0.0001f ? worldDirection.normalized : Vector3.forward;
-            Vector3 tiltAxis = Vector3.Cross(Vector3.up, worldDirection);
-
-            // 空中做一次完整前滚翻（绕与前进方向垂直的水平轴转 360°）。
-            const float spinDegrees = 360f;
-            float elapsed = 0f;
-            while (elapsed < duration)
-            {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / duration);
-                float height = 4f * arcHeight * t * (1f - t);
-                logicalPosition = Vector2.Lerp(start, end, t);
-                Vector3 world = IsoWorld.ToWorld(logicalPosition) + Vector3.up * height;
-                transform.position = world;
-
-                // 用平滑曲线控制翻滚，起跳和落地附近转得更缓，空中转得最快。
-                float eased = Mathf.SmoothStep(0f, 1f, t);
-                spin.localRotation = Quaternion.AngleAxis(spinDegrees * eased, tiltAxis);
-                yield return null;
-            }
-
-            logicalPosition = end;
-            transform.position = IsoWorld.ToWorld(end);
-            spin.localRotation = Quaternion.identity;
-        }
-
-        /// <summary>
-        /// 坠落表现：棋子受重力下落，到达地面高度 groundY 后停在地面上并恢复站立姿态，不会穿透地面。
-        /// </summary>
-        public IEnumerator AnimateFall(float groundY, float gravity)
-        {
-            float elapsed = 0f;
-            float vy = -0.4f;
-            Vector3 position = transform.position;
-            float timeout = 2.5f;
-
-            while (elapsed < timeout)
-            {
-                float dt = Time.deltaTime;
-                elapsed += dt;
-                vy -= gravity * dt;
-                position.y += vy * dt;
-                position.x += 0.18f * dt;
-                transform.position = position;
-
-                if (position.y <= groundY)
-                {
-                    position.y = groundY;
-                    transform.position = position;
-                    break;
-                }
-
-                visual.Rotate(Vector3.right, -180f * dt, Space.Self);
-                yield return null;
-            }
-
-            // 落地后保持在地面上，等待死亡面板操作（复活或结算）；不隐藏、不下沉到地面以下。
-            visual.localRotation = Quaternion.identity;
-            visual.localScale = Vector3.one * baseScale;
-            if (spin != null)
-            {
-                spin.localRotation = Quaternion.identity;
-            }
+            // 鬃毛：沿脖子背面一条，再加额前一撮刘海
+            IsoMesh.Ellipsoid(Spin, "Mane", new Vector3(0f, 0.415f, 0.115f) + d, new Vector3(0.06f, 0.27f, 0.10f),
+                Quaternion.Euler(32f, 0f, 0f), mane);
+            IsoMesh.Ellipsoid(Spin, "Forelock", new Vector3(0f, 0.555f, 0.27f) + d, new Vector3(0.07f, 0.05f, 0.07f),
+                Quaternion.identity, mane);
+            // 尾巴：从臀部垂下，末端向后散开
+            IsoMesh.Ellipsoid(Spin, "Tail", new Vector3(0f, 0.20f, -0.215f) + d, new Vector3(0.075f, 0.22f, 0.085f),
+                Quaternion.Euler(22f, 0f, 0f), mane);
         }
     }
 }

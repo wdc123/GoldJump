@@ -16,6 +16,7 @@ namespace GoldJump
             public Image Background;
             public Text Title;
             public Text Subtitle;
+            public Image Icon;
         }
 
         static readonly Color Ink = new Color(0.16f, 0.16f, 0.19f, 1f);
@@ -134,6 +135,98 @@ namespace GoldJump
                 new Vector2(0f, 256f), new Vector2(900f, 46f));
 
             BuildShareButton(hud);
+            BuildAudioButtons(hud);
+        }
+
+        // ---------------------------------------------------------------- 音乐 / 音效开关
+
+        class ToggleView
+        {
+            public Button Button;
+            public Text Title;
+            public Text State;
+            public Image Slash;
+        }
+
+        ToggleView musicToggle;
+        ToggleView sfxToggle;
+
+        /// <summary>
+        /// 右上角的“音乐”“音效”开关。微信小游戏右上角有系统胶囊按钮（约占顶部 200 设计像素），
+        /// 所以按钮放在胶囊下方。
+        /// </summary>
+        const float AudioButtonTop = -210f;
+        const float AudioButtonSize = 96f;
+
+        void BuildAudioButtons(RectTransform hud)
+        {
+            musicToggle = BuildToggle(hud, "MusicToggle", "音乐",
+                new Vector2(-42f - AudioButtonSize - 16f, AudioButtonTop), () => game.OnMusicToggleClicked());
+            sfxToggle = BuildToggle(hud, "SfxToggle", "音效",
+                new Vector2(-42f, AudioButtonTop), () => game.OnSfxToggleClicked());
+        }
+
+        ToggleView BuildToggle(RectTransform hud, string name, string title, Vector2 position, Action onClick)
+        {
+            Button button = UiFactory.CreateButton(hud, name, string.Empty, new Vector2(AudioButtonSize, AudioButtonSize),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), position, PillColor, () =>
+                {
+                    if (game != null)
+                    {
+                        onClick();
+                    }
+                }, 22);
+            button.image.sprite = UiFactory.RoundedSprite;
+            button.image.type = Image.Type.Sliced;
+            Text existing = button.GetComponentInChildren<Text>();
+            if (existing != null)
+            {
+                existing.gameObject.SetActive(false);
+            }
+
+            Text titleText = UiFactory.Label(button.transform, "Title", title, 24, Color.white);
+            UiFactory.SetAnchor(titleText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 13f), new Vector2(AudioButtonSize, 32f));
+            titleText.raycastTarget = false;
+
+            Text stateText = UiFactory.Label(button.transform, "State", "开", 18, Color.white);
+            UiFactory.SetAnchor(stateText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, -20f), new Vector2(AudioButtonSize, 26f));
+            stateText.raycastTarget = false;
+
+            // 关闭时显示的斜线。
+            RectTransform slashRect = UiFactory.CreateRect("Slash", button.transform);
+            UiFactory.SetAnchor(slashRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(AudioButtonSize * 1.05f, 5f));
+            slashRect.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var slash = slashRect.gameObject.AddComponent<Image>();
+            slash.color = new Color(1f, 1f, 1f, 0.85f);
+            slash.raycastTarget = false;
+            slash.enabled = false;
+
+            return new ToggleView { Button = button, Title = titleText, State = stateText, Slash = slash };
+        }
+
+        /// <summary>刷新右上角音乐 / 音效开关的显示。</summary>
+        public void SetAudioToggles(bool musicOn, bool sfxOn)
+        {
+            ApplyToggle(musicToggle, musicOn);
+            ApplyToggle(sfxToggle, sfxOn);
+        }
+
+        void ApplyToggle(ToggleView view, bool on)
+        {
+            if (view == null)
+            {
+                return;
+            }
+
+            view.State.text = on ? "开" : "关";
+            view.Slash.enabled = !on;
+            view.Button.image.color = on ? PillColor : new Color(PillColor.r, PillColor.g, PillColor.b, 0.4f);
+            Color text = on ? Color.white : new Color(1f, 1f, 1f, 0.75f);
+            view.Title.color = text;
+            view.State.color = text;
         }
 
         /// <summary>界面下方三个道具框，用来存放当局获得的道具。</summary>
@@ -168,13 +261,22 @@ namespace GoldJump
                 button.colors = colors;
                 button.onClick.AddListener(() => OnItemSlotClicked(slotIndex));
 
-                Text title = UiFactory.Label(image.transform, "Title", "空", 28, Ink, TextAnchor.MiddleCenter);
+                Text title = UiFactory.Label(image.transform, "Title", "空", 24, Ink, TextAnchor.MiddleCenter);
                 UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                    new Vector2(0f, -18f), new Vector2(slotWidth - 12f, 42f));
+                    new Vector2(0f, -78f), new Vector2(slotWidth - 12f, 30f));
 
-                Text subtitle = UiFactory.Label(image.transform, "Subtitle", string.Empty, 18, Muted, TextAnchor.UpperCenter);
+                Text subtitle = UiFactory.Label(image.transform, "Subtitle", string.Empty, 15, Muted, TextAnchor.UpperCenter);
                 UiFactory.SetAnchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                    new Vector2(0f, -64f), new Vector2(slotWidth - 16f, 64f));
+                    new Vector2(0f, -106f), new Vector2(slotWidth - 12f, 28f));
+
+                // 道具图标：格子上半部分。获得道具时飞行动画的终点。
+                RectTransform iconRect = UiFactory.CreateRect("Icon", image.transform);
+                UiFactory.SetAnchor(iconRect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                    new Vector2(0f, -8f), new Vector2(SlotIconSize, SlotIconSize));
+                var icon = iconRect.gameObject.AddComponent<Image>();
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                icon.enabled = false;
 
                 itemSlots.Add(new ItemSlotView
                 {
@@ -183,9 +285,12 @@ namespace GoldJump
                     Background = image,
                     Title = title,
                     Subtitle = subtitle,
+                    Icon = icon,
                 });
             }
         }
+
+        const float SlotIconSize = 66f;
 
         void OnItemSlotClicked(int index)
         {
@@ -197,18 +302,95 @@ namespace GoldJump
 
         public void SetItemSlots(List<ItemSlotDisplay> slots)
         {
+            lastSlotDisplays = slots;
             for (int i = 0; i < itemSlots.Count; i++)
             {
                 ItemSlotView view = itemSlots[i];
                 ItemSlotDisplay data = slots != null && i < slots.Count ? slots[i] : null;
-                bool empty = data == null || data.Empty;
+                // 道具还在飞向该格子时，先按空格显示，飞到后再显示图标和文字。
+                bool empty = data == null || data.Empty || pendingSlots.Contains(i);
                 view.Title.text = empty ? "空" : (data.Title ?? string.Empty);
                 view.Subtitle.text = empty ? string.Empty : (data.Subtitle ?? string.Empty);
                 view.Title.color = empty ? Faint : Ink;
                 view.Subtitle.color = empty ? Faint : Muted;
                 view.Background.color = empty ? new Color(0.945f, 0.945f, 0.952f, 0.55f) : SoftColor;
+                view.Icon.sprite = empty ? null : data.Icon;
+                view.Icon.enabled = !empty && data.Icon != null;
+                // 没有图标时文字回到格子中间。
+                bool hasIcon = view.Icon.enabled;
+                view.Title.rectTransform.anchoredPosition = new Vector2(0f, hasIcon ? -78f : -34f);
+                view.Subtitle.rectTransform.anchoredPosition = new Vector2(0f, hasIcon ? -106f : -70f);
                 // 空道具格不可点击；复活道具需要在坠落时使用，点击只给出提示。
                 view.Button.interactable = !empty;
+            }
+        }
+
+        // ------------------------------------------------------------ 获得道具表现
+
+        List<ItemSlotDisplay> lastSlotDisplays;
+        readonly HashSet<int> pendingSlots = new HashSet<int>();
+        readonly List<GameObject> gainEffects = new List<GameObject>();
+
+        /// <summary>“恭喜获得神秘道具”的位置：画面中上方，避开道具从台子往上冒的路径。</summary>
+        const float GainTextY = 420f;
+
+        /// <summary>
+        /// 金色台子获得道具：屏幕中上方飘出“恭喜获得神秘道具”并渐隐（FloatingTextEffect）；道具图标从金色台子里冒出，
+        /// 再沿弧线飞进目标道具格（ItemFlyEffect），到达后格子才显示该道具并弹一下（PunchScaleAction）。
+        /// </summary>
+        public void PlayItemGain(Sprite icon, Vector3 sourceScreenPoint, int slotIndex)
+        {
+            gainEffects.Add(FloatingTextEffect.Spawn(root, "恭喜获得神秘道具", GainTextY).gameObject);
+
+            if (slotIndex < 0 || slotIndex >= itemSlots.Count)
+            {
+                return;
+            }
+
+            if (icon == null)
+            {
+                // 没有图标资源时跳过飞行动画，格子直接显示。
+                PunchScaleAction.Play(itemSlots[slotIndex].Root.transform);
+                return;
+            }
+
+            // 道具还在飞时，目标格子先按空格显示。
+            pendingSlots.Add(slotIndex);
+            SetItemSlots(lastSlotDisplays);
+            ItemFlyEffect fly = ItemFlyEffect.Spawn(root, icon, sourceScreenPoint,
+                itemSlots[slotIndex].Icon.rectTransform, SlotIconSize, () => OnItemArrived(slotIndex));
+            gainEffects.Add(fly.gameObject);
+        }
+
+        void OnItemArrived(int slotIndex)
+        {
+            pendingSlots.Remove(slotIndex);
+            SetItemSlots(lastSlotDisplays);
+            PunchScaleAction.Play(itemSlots[slotIndex].Root.transform);
+        }
+
+        /// <summary>落地加分时在棋子头顶飘出“+N”：跳到中心为金黄色，否则为白色。</summary>
+        public void ShowScorePop(Camera worldCamera, Vector3 headWorldPosition, int gain, bool center)
+        {
+            gainEffects.Add(ScorePopEffect.Spawn(root, worldCamera, headWorldPosition, gain, center).gameObject);
+        }
+
+        /// <summary>重新开局时清掉还在播放的获得道具表现。</summary>
+        public void ClearItemGainEffects()
+        {
+            for (int i = 0; i < gainEffects.Count; i++)
+            {
+                if (gainEffects[i] != null)
+                {
+                    Destroy(gainEffects[i]);
+                }
+            }
+
+            gainEffects.Clear();
+            pendingSlots.Clear();
+            for (int i = 0; i < itemSlots.Count; i++)
+            {
+                PunchScaleAction.Stop(itemSlots[i].Root.transform);
             }
         }
 
@@ -362,12 +544,12 @@ namespace GoldJump
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, PanelColor, true);
             RectTransform panel = panelImage.rectTransform;
 
-            Text title = UiFactory.Label(panel, "Title", "跃光", 118, Ink, TextAnchor.MiddleCenter);
+            Text title = UiFactory.Label(panel, "Title", "小马过江", 118, Ink, TextAnchor.MiddleCenter);
             UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -120f), new Vector2(700f, 160f));
 
             Text subtitle = UiFactory.Label(panel, "Subtitle",
-                "长按蓄力 · 松手跳跃\n棋子会自动朝下一块台子起跳", 30, Muted, TextAnchor.MiddleCenter);
+                "长按蓄力 · 松手跳跃\n小马会自动朝下一块台子起跳", 30, Muted, TextAnchor.MiddleCenter);
             UiFactory.SetAnchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -320f), new Vector2(720f, 150f));
 
@@ -379,7 +561,7 @@ namespace GoldJump
                 new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -600f),
                 ButtonDark, Color.white, 38, null);
 
-            Text hint = UiFactory.Label(panel, "Hint", "落在台子中心可以触发连击加分", 23, Faint);
+            Text hint = UiFactory.Label(panel, "Hint", "小提示：落在台子中心可以触发连击加分", 23, Faint);
             UiFactory.SetAnchor(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
                 new Vector2(0f, 66f), new Vector2(700f, 46f));
         }
@@ -588,7 +770,8 @@ namespace GoldJump
             }
         }
 
-        public void ShowDeath(int score, int reviveItemCount, bool reviveAdReady, Action onRevive, Action onEnd)
+        public void ShowDeath(int score, int reviveItemCount, bool reviveAdReady, Action onRevive, Action onEnd,
+            bool adEnabled = true)
         {
             deathScoreText.text = score.ToString();
             deathInfoText.text = "复活道具 ×" + reviveItemCount;
@@ -599,10 +782,19 @@ namespace GoldJump
 
             if (canRevive)
             {
-                reviveLabel.text = reviveAdReady
-                    ? "看广告使用复活道具（剩 " + reviveItemCount + " 个）"
-                    : "广告未就绪（剩 " + reviveItemCount + " 个）";
-                deathNoteText.text = "观看完整广告后消耗复活道具，回到上一个成功平台";
+                if (adEnabled)
+                {
+                    reviveLabel.text = reviveAdReady
+                        ? "看广告使用复活道具（剩 " + reviveItemCount + " 个）"
+                        : "广告未就绪（剩 " + reviveItemCount + " 个）";
+                    deathNoteText.text = "观看完整广告后消耗复活道具，回到上一个成功平台";
+                }
+                else
+                {
+                    reviveLabel.text = "使用复活道具（剩 " + reviveItemCount + " 个）";
+                    deathNoteText.text = "消耗复活道具，回到上一个成功平台";
+                }
+
                 deathNoteText.gameObject.SetActive(true);
             }
             else

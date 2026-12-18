@@ -77,8 +77,8 @@ namespace GoldJump
     }
 
     /// <summary>
-    /// 台子外观：统一使用配置的资源贴图展示（普通台子取 PlatformConfig.PhotoPath，金色台子取 goldPlatformPath），
-    /// 不再使用 3D 叠层；金色台子额外保留金色点光源呼吸光。同时负责出现动画。
+    /// 台子实体外观：统一使用配置的资源贴图展示（普通台子取 PlatformConfig.PhotoPath，金色台子取 goldPlatformPath），
+    /// 弹出动画（PlatformPopAction）和金色呼吸光（GoldLightEffect）在 Action 目录。
     /// </summary>
     public class PlatformView : MonoBehaviour
     {
@@ -86,16 +86,11 @@ namespace GoldJump
         // 避免平台贴图平面从棋子模型中间切过造成棋子“穿透/被台面盖住”的观感。
         const float PlatformDepthOffset = 0.6f;
 
-        float popTime = 0.18f;
-        float elapsed;
         bool gold;
-        Light goldLight;
-        float goldLightBase;
         Transform visual;
 
         public void Build(PlatformData data, GlobalConfig config)
         {
-            popTime = Mathf.Max(0.02f, config.platformPopTime);
             gold = data.IsGold;
 
             visual = new GameObject("Visual").transform;
@@ -109,16 +104,105 @@ namespace GoldJump
 
             if (gold)
             {
-                AddGoldLight();
+                GoldLightEffect.Attach(transform);
             }
 
             Camera cam = Camera.main;
             if (cam != null)
             {
                 visual.position = transform.position + cam.transform.forward * PlatformDepthOffset;
+                ApplyWaterline(data, config, cam);
             }
 
-            visual.localScale = new Vector3(0.82f, 0.88f, 0.82f);
+            PlatformPopAction.Play(gameObject, config.platformPopTime)
+                .Add(visual, PlatformPopAction.BodyStartFactor);
+        }
+
+        void AddSpriteRenderer(GameObject go, Sprite sprite, Material material)
+        {
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.color = Color.white;
+            if (material != null)
+            {
+                renderer.sharedMaterial = material;
+                spriteRenderers.Add(renderer);
+            }
+        }
+
+        readonly System.Collections.Generic.List<SpriteRenderer> spriteRenderers =
+            new System.Collections.Generic.List<SpriteRenderer>();
+
+        static readonly int WaterlineCurveId = Shader.PropertyToID("_WaterlineCurve");
+        static readonly int WaterlineVId = Shader.PropertyToID("_WaterlineV");
+        static readonly int LevelOffsetId = Shader.PropertyToID("_LevelOffset");
+
+        /// <summary>
+        /// 计算贴图平面上的水线位置，传给 PlatformSprite 着色器。
+        /// 贴图是正对相机、并沿相机前向后移 PlatformDepthOffset 的平面，不在台子真实的 3D 位置上；
+        /// 真实台身上高度 W（河面）、朝相机方向水平深度 d 的点，投影到贴图平面上的高度为
+        ///   y = -offset·sinP + W·cos²P - d·sinP·cosP      （P 为相机俯角）
+        /// 台身前沿的 d 在两侧最小（d_side）、在正中最大（d_center），着色器在两者之间按椭圆（圆柱）或 V 形（多边形）插值。
+        /// </summary>
+        void ApplyWaterline(PlatformData data, GlobalConfig config, Camera cam)
+        {
+            if (spriteRenderers.Count == 0)
+            {
+                return;
+            }
+
+            Vector3 forward = cam.transform.forward;
+            float sinP = Mathf.Clamp01(-forward.y);
+            float cosP = Mathf.Sqrt(Mathf.Max(0f, 1f - sinP * sinP));
+            Vector3 toCamera = new Vector3(-forward.x, 0f, -forward.z);
+            toCamera = toCamera.sqrMagnitude > 1e-6f ? toCamera.normalized : Vector3.back;
+
+            float dCenter;
+            float dSide;
+            float vShape;
+            Vector2[] vertices = PlatformShape.GetVertices(data.Type, data.LengthWorld, data.Angle);
+            if (vertices == null)
+            {
+                dCenter = data.LengthWorld;
+                dSide = 0f;
+                vShape = 0f;
+            }
+            else
+            {
+                Vector3 right = cam.transform.right;
+                dCenter = float.MinValue;
+                float minX = float.MaxValue;
+                float maxX = float.MinValue;
+                float dLeft = 0f;
+                float dRight = 0f;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    Vector3 w = IsoWorld.ToWorld(vertices[i]);
+                    float d = Vector3.Dot(w, toCamera);
+                    float x = Vector3.Dot(w, right);
+                    dCenter = Mathf.Max(dCenter, d);
+                    if (x < minX) { minX = x; dLeft = d; }
+                    if (x > maxX) { maxX = x; dRight = d; }
+                }
+
+                dSide = (dLeft + dRight) * 0.5f;
+                vShape = 1f;
+            }
+
+            float w0 = config.groundY;
+            float levelOffset = -PlatformDepthOffset * sinP - w0 * sinP * sinP - dSide * sinP * cosP;
+            float curve = Mathf.Max(0f, dCenter - dSide) * sinP * cosP;
+
+            var block = new MaterialPropertyBlock();
+            for (int i = 0; i < spriteRenderers.Count; i++)
+            {
+                SpriteRenderer r = spriteRenderers[i];
+                r.GetPropertyBlock(block);
+                block.SetFloat(WaterlineCurveId, curve);
+                block.SetFloat(WaterlineVId, vShape);
+                block.SetFloat(LevelOffsetId, levelOffset);
+                r.SetPropertyBlock(block);
+            }
         }
 
         bool BuildSprite(PlatformData data)
@@ -151,9 +235,20 @@ namespace GoldJump
             var go = new GameObject("Sprite");
             go.transform.SetParent(visual, false);
 
-            var renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = sprite;
-            renderer.color = Color.white;
+            // 有河流着色器时同一张图画两次：水下部分排在河面之前（被半透明河面覆盖），水上部分排在河面之后。
+            Material under = IsoMaterials.PlatformSpriteUnder;
+            Material above = IsoMaterials.PlatformSpriteAbove;
+            if (under != null && above != null)
+            {
+                AddSpriteRenderer(go, sprite, above);
+                var underGo = new GameObject("Underwater");
+                underGo.transform.SetParent(go.transform, false);
+                AddSpriteRenderer(underGo, sprite, under);
+            }
+            else
+            {
+                AddSpriteRenderer(go, sprite, null);
+            }
 
             float spriteWidth = sprite.bounds.size.x;
             float scale = spriteWidth > 0.0001f ? desiredWidth / spriteWidth : 1f;
@@ -164,40 +259,6 @@ namespace GoldJump
             if (cam != null)
             {
                 visual.rotation = cam.transform.rotation;
-            }
-        }
-
-        void AddGoldLight()
-        {
-            var lightGo = new GameObject("GoldLight");
-            lightGo.transform.SetParent(transform, false);
-            lightGo.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            goldLight = lightGo.AddComponent<Light>();
-            goldLight.type = LightType.Point;
-            goldLight.color = new Color(1f, 0.78f, 0.28f);
-            goldLight.range = 3.2f;
-            goldLight.intensity = 0.75f;
-            goldLight.shadows = LightShadows.None;
-            goldLightBase = goldLight.intensity;
-        }
-
-        void Update()
-        {
-            if (elapsed < popTime)
-            {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / popTime);
-                float eased = 1f - Mathf.Pow(1f - t, 3f);
-                visual.localScale = new Vector3(
-                    Mathf.Lerp(0.82f, 1f, eased),
-                    Mathf.Lerp(0.88f, 1f, eased),
-                    Mathf.Lerp(0.82f, 1f, eased));
-            }
-
-            if (gold && goldLight != null)
-            {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.4f + transform.position.x * 0.6f);
-                goldLight.intensity = Mathf.Lerp(goldLightBase * 0.7f, goldLightBase * 1.25f, pulse);
             }
         }
     }

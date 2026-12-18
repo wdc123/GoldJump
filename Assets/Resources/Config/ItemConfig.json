@@ -3,21 +3,25 @@
     {
       "Id": 1,
       "Desc": "复活一次，回到上一平台",
+      "PhotoPath": "item/item_1",
       "BuffId": 1
     },
     {
       "Id": 2,
       "Desc": "跳到下一个平台中心",
+      "PhotoPath": "item/item_2",
       "BuffId": 2
     },
     {
       "Id": 3,
       "Desc": "一段时间内得分翻倍",
+      "PhotoPath": "item/item_3",
       "BuffId": 3
     },
     {
       "Id": 4,
       "Desc": "N步内得分翻倍",
+      "PhotoPath": "item/item_4",
       "BuffId": 4
     }
   ]

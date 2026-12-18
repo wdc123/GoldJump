@@ -305,7 +305,8 @@ def measure_top_face(im, spec_profile):
 # ============================================================ 检查
 
 def analyze(path, label, typ, angle, basis):
-    """测量一张台子图相对规范的偏差（只读）。返回 (明细行, 错误, 提示)。"""
+    """测量一张台子图相对规范的偏差（只读）。返回 (明细行, 错误, 提示)。实测中心 / 宽度放在 analyze.last_measure。"""
+    analyze.last_measure = None
     lines, errors, notes = [], [], []
     if not os.path.exists(path):
         return lines, ["找不到文件 %s" % rel(path)], notes
@@ -371,6 +372,9 @@ def analyze(path, label, typ, angle, basis):
     lines.append("形状误差    %.2f（允许 ≤ %.2f，按 %s Angle=%g 比较）  %s"
                  % (shape_err, MAX_SHAPE_ERROR, SHAPE_NAME.get(typ, "?"), angle, r_shape))
     lines.append("台身最低点  第 %.0f 行，裁切线第 %d 行  %s" % (bottom, CANVAS_H - BOTTOM_CUT, r_bottom))
+    # 实测值（规范画布坐标），--write-meta 时写进 PlatformArtMeta.json，游戏按实测中心和宽度对齐。
+    notes_measure = {"cx": cx, "cy": cy, "width": width}
+    analyze.last_measure = notes_measure
     if r_center != "合格" or r_width != "合格":
         s = TOP_WIDTH / width
         lines.append("修正参考    以图片左上角为原点等比缩放 ×%.3f，再移动 (%+.0f, %+.0f) 像素"
@@ -399,7 +403,9 @@ def analyze(path, label, typ, angle, basis):
     d.rectangle([face["left"] * k, face["top"] * k, face["right"] * k, face["bottom"] * k],
                 outline=(0, 255, 0, 255), width=3)
     d.line([0, CANVAS_H - BOTTOM_CUT, bg.size[0], CANVAS_H - BOTTOM_CUT], fill=(255, 200, 0, 255), width=3)
-    bg.convert("RGB").save(os.path.join(OUT_DIR, label + ".png"))
+    # 资源路径可能带子目录（如 pf/pf_1_1），对照图平铺输出到 ArtCheck 下，文件名用下划线连接。
+    safe_label = label.replace("/", "_").replace("\\", "_")
+    bg.convert("RGB").save(os.path.join(OUT_DIR, safe_label + ".png"))
     return lines, errors, notes
 
 
@@ -423,6 +429,9 @@ def main():
                         help="资源名（如 pf_2_6，从 Resources/UI 读取）或任意图片路径（如 D:/AI/新台子.png）；不填则检查全部被配置引用的贴图")
     parser.add_argument("--typ", type=int, choices=(1, 2, 3), help="形状 1 圆 / 2 正方形 / 3 等边三角形（不填则按资源名从配置查）")
     parser.add_argument("--angle", type=float, help="摆放角度（不填则从配置查；查不到时 圆 0 / 正方形 45 / 三角形 60）")
+    parser.add_argument("--write-meta", action="store_true",
+                        help="把每张图实测的顶面中心和宽度写入 Assets/Resources/Config/PlatformArtMeta.json，"
+                             "游戏按实测值对齐落点中心（不修改图片）")
     args = parser.parse_args()
 
     cfg = load_json("GlobalConfig.json")
@@ -447,8 +456,17 @@ def main():
         jobs.append((name, path, typ, angle))
 
     failed = 0
+    measured = []
     for name, path, typ, angle in jobs:
         lines, errors, notes = analyze(path, name, typ, angle, basis)
+        m = analyze.last_measure
+        if m is not None and path.startswith(UI_DIR):
+            measured.append({
+                "PhotoPath": name,
+                "AnchorX": round(m["cx"] / CANVAS_W, 5),
+                "AnchorY": round(m["cy"] / CANVAS_H, 5),
+                "WidthRatio": round(m["width"] / CANVAS_W, 5),
+            })
         tag = "（SpriteFactory.LegacyMeta 中仍有这张图的旧数据）" if name in legacy else ""
         print("%s %s %s%s" % ("[不合格]" if errors else "[合格]  ", name, SHAPE_NAME.get(typ, "?"), tag))
         for line in lines:
@@ -463,7 +481,29 @@ def main():
 
     print("\n共 %d 张，合格 %d，不合格 %d。对照图（红线 = 规范顶面，绿框 = 识别到的顶面）在 %s"
           % (len(jobs), len(jobs) - failed, failed, OUT_DIR))
+    if args.write_meta:
+        write_art_meta(measured)
     sys.exit(1 if failed else 0)
+
+
+def write_art_meta(measured):
+    """合并写入 PlatformArtMeta.json：本次测到的图覆盖旧记录，其余记录保留。"""
+    path = os.path.join(CONFIG_DIR, "PlatformArtMeta.json")
+    old = {}
+    if os.path.exists(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                for it in json.load(f).get("items", []):
+                    old[it.get("PhotoPath")] = it
+        except (ValueError, OSError):
+            old = {}
+    for it in measured:
+        old[it["PhotoPath"]] = it
+    items = [old[k] for k in sorted(old)]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump({"items": items}, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    print("已写入 %s（%d 条，本次更新 %d 条）" % (rel(path), len(items), len(measured)))
 
 
 if __name__ == "__main__":

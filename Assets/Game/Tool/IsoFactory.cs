@@ -39,6 +39,11 @@ namespace GoldJump
         static Material goldSideLight;
         static Material pawn;
         static Material pawnHighlight;
+        static Material ponyCoat;
+        static Material ponyMane;
+        static Material ponyHoof;
+        static Material ponyMuzzle;
+        static Material ponyEye;
         static Material ground;
         static Material effectGold;
         static Material effectWhite;
@@ -52,9 +57,72 @@ namespace GoldJump
         public static Material GoldSideLight { get { return Get(ref goldSideLight, "Iso_GoldSideLight", new Color(1f, 0.78f, 0.28f), 0.28f, 0.2f); } }
         public static Material Pawn { get { return Get(ref pawn, "Iso_Pawn", new Color(0.16f, 0.14f, 0.24f), 0.38f); } }
         public static Material PawnHighlight { get { return Get(ref pawnHighlight, "Iso_PawnHighlight", new Color(0.28f, 0.25f, 0.38f), 0.4f); } }
+        public static Material PonyCoat { get { return Get(ref ponyCoat, "Iso_PonyCoat", new Color(0.70f, 0.42f, 0.22f), 0.25f); } }
+        public static Material PonyMane { get { return Get(ref ponyMane, "Iso_PonyMane", new Color(0.24f, 0.14f, 0.09f), 0.2f); } }
+        public static Material PonyHoof { get { return Get(ref ponyHoof, "Iso_PonyHoof", new Color(0.17f, 0.14f, 0.13f), 0.35f); } }
+        public static Material PonyMuzzle { get { return Get(ref ponyMuzzle, "Iso_PonyMuzzle", new Color(0.90f, 0.78f, 0.64f), 0.2f); } }
+        public static Material PonyEye { get { return Get(ref ponyEye, "Iso_PonyEye", new Color(0.05f, 0.04f, 0.05f), 0.8f); } }
         public static Material Ground { get { return Get(ref ground, "Iso_Ground", new Color(0.845f, 0.85f, 0.875f), 0.02f); } }
         public static Material EffectGold { get { return Get(ref effectGold, "Iso_EffectGold", new Color(1f, 0.82f, 0.3f), 0.25f, 0f, 0.7f); } }
         public static Material EffectWhite { get { return Get(ref effectWhite, "Iso_EffectWhite", new Color(1f, 1f, 1f), 0.05f, 0f, 0.3f); } }
+
+        static Material platformSpriteUnder;
+        static Material platformSpriteAbove;
+        static bool platformSpriteMissing;
+
+        /// <summary>水下部分渲染队列：在河面（Transparent-10）之前绘制，之后被半透明河面覆盖。</summary>
+        public const int PlatformUnderwaterQueue = 2980;
+        /// <summary>水上部分渲染队列：在河面之后绘制，不被河面覆盖。</summary>
+        public const int PlatformAboveWaterQueue = 3000;
+
+        /// <summary>台子水下部分材质（GoldJump/PlatformSprite，_Part=0）。着色器缺失时返回 null。</summary>
+        public static Material PlatformSpriteUnder
+        {
+            get
+            {
+                EnsurePlatformSprite();
+                return platformSpriteUnder;
+            }
+        }
+
+        /// <summary>台子水上部分材质（GoldJump/PlatformSprite，_Part=1）。着色器缺失时返回 null。</summary>
+        public static Material PlatformSpriteAbove
+        {
+            get
+            {
+                EnsurePlatformSprite();
+                return platformSpriteAbove;
+            }
+        }
+
+        static void EnsurePlatformSprite()
+        {
+            if ((platformSpriteUnder != null && platformSpriteAbove != null) || platformSpriteMissing)
+            {
+                return;
+            }
+
+            Shader shader = Resources.Load<Shader>("Shaders/PlatformSprite");
+            if (shader == null)
+            {
+                shader = Shader.Find("GoldJump/PlatformSprite");
+            }
+
+            if (shader == null)
+            {
+                platformSpriteMissing = true;
+                Debug.LogWarning("[Visual] 找不到台子着色器 GoldJump/PlatformSprite，台子将不显示水下效果。");
+                return;
+            }
+
+            platformSpriteUnder = new Material(shader) { name = "PlatformSprite_Underwater" };
+            platformSpriteUnder.SetFloat("_Part", 0f);
+            platformSpriteUnder.renderQueue = PlatformUnderwaterQueue;
+
+            platformSpriteAbove = new Material(shader) { name = "PlatformSprite_AboveWater" };
+            platformSpriteAbove.SetFloat("_Part", 1f);
+            platformSpriteAbove.renderQueue = PlatformAboveWaterQueue;
+        }
 
         static Material Get(ref Material field, string name, Color color, float smoothness = 0.08f,
             float metallic = 0f, float emission = 0f)
@@ -122,6 +190,15 @@ namespace GoldJump
         public static GameObject Sphere(Transform parent, string name, Vector3 localPosition, float diameter, Material material)
         {
             return Primitive(PrimitiveType.Sphere, parent, name, localPosition, Vector3.one * diameter, material);
+        }
+
+        /// <summary>椭球：size 为三个轴向的直径，rotation 为本地旋转。</summary>
+        public static GameObject Ellipsoid(Transform parent, string name, Vector3 localPosition, Vector3 size,
+            Quaternion rotation, Material material)
+        {
+            GameObject go = Primitive(PrimitiveType.Sphere, parent, name, localPosition, size, material);
+            go.transform.localRotation = rotation;
+            return go;
         }
 
         public static GameObject Prism(Transform parent, string name, Vector3 topCenter, float width, float height, Material material)
