@@ -9,9 +9,9 @@
   5. 台身不能伸进底部 92 像素（4.5%）裁切区（加载时会被裁掉；水印可以放在这里）
 
 用法（项目根目录）：
-  python check_platform_art.py                      检查所有被配置引用的台子贴图（含金色台子）
-  python check_platform_art.py pf_2_6 ...           只检查指定资源（从 Assets/Resources/UI 读取，形状从配置查）
-  python check_platform_art.py D:/AI/新台子.png --typ 2 [--angle 45]
+  python tool.py art                      检查所有被配置引用的台子贴图（含金色台子）
+  python tool.py art pf_2_6 ...           只检查指定资源（从 Assets/Resources/UI 读取，形状从配置查）
+  python tool.py art D:/AI/新台子.png --typ 2 [--angle 45]
                                                     检查任意位置的图片（白底或透明底、任意尺寸都可以）
 只读工具：只输出每张图的偏差值，不修改、不移动任何图片。
 每张图会在 ArtCheck/ 下输出一张对照图：红线 = 规范要求的顶面轮廓，绿框 = 实际识别到的顶面范围。
@@ -29,7 +29,7 @@ from collections import deque
 
 from PIL import Image, ImageDraw, ImageFilter
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # tools/ 的上一级 = Unity 项目根目录
 UI_DIR = os.path.join(ROOT, "Assets", "Resources", "UI")
 CONFIG_DIR = os.path.join(ROOT, "Assets", "Resources", "Config")
 SPRITE_FACTORY = os.path.join(ROOT, "Assets", "Game", "Tool", "SpriteFactory.cs")
@@ -432,7 +432,7 @@ def load_targets(cfg):
     return targets
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="台子贴图出图规范检查：测量每张图相对规范的偏差（只读，不修改任何图片）")
     parser.add_argument("items", nargs="*",
                         help="资源名（如 pf_2_6，从 Resources/UI 读取）或任意图片路径（如 D:/AI/新台子.png）；不填则检查全部被配置引用的贴图")
@@ -441,7 +441,7 @@ def main():
     parser.add_argument("--write-meta", action="store_true",
                         help="把每张图实测的顶面中心和宽度写入 Assets/Resources/Config/PlatformArtMeta.json，"
                              "游戏按实测值对齐落点中心（不修改图片）")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_json("ConstConfig.json")
     basis = camera_basis(cfg)

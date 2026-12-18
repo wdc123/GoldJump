@@ -186,7 +186,7 @@ namespace GoldJump
             Font font = Resources.Load<Font>(GameFontPath);
             if (font == null)
             {
-                Debug.LogError("[UI] 找不到游戏字体 Resources/" + GameFontPath + "，中文无法显示。请在项目根目录运行 python tools/build_font.py。");
+                Debug.LogError("[UI] 找不到游戏字体 Resources/" + GameFontPath + "，中文无法显示。请在项目根目录运行 python tool.py font。");
             }
 
             return font;

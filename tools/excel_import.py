@@ -24,8 +24,8 @@ Excel 表格式（每个工作表固定前 4 行是表头，第 5 行开始是�
            以及它们的数组：[]int32 / []float / []string / []Asset ...
 
 用法（在项目根目录下，直接运行即可，路径默认都相对本脚本所在目录）：
-  python excel_import.py
-可选参数见 python excel_import.py -h
+  python tool.py config
+可选参数见 python tool.py config -h
 """
 import argparse
 import json
@@ -315,7 +315,7 @@ def generate_cs(file_stem, columns, namespace):
 
     lines = []
     lines.append(f"// {GENERATED_MARK}")
-    lines.append(f"// 由 excel_import.py 根据 Excel/{file_stem}.xlsx 自动生成，请勿手动修改（重新导入会被覆盖）。")
+    lines.append(f"// 由 tools/excel_import.py（python tool.py config）根据 Excel/{file_stem}.xlsx 自动生成，请勿手动修改（重新导入会被覆盖）。")
     lines.append("// </auto-generated>")
     lines.append("using System;")
     lines.append("using System.Collections.Generic;")
@@ -549,7 +549,7 @@ def generate_const_key_cs(records, namespace):
     """生成 ConstKey.cs：ConstConfig 里每个 Key 一个字符串常量，注释里写上备注和当前值。"""
     lines = []
     lines.append(f"// {GENERATED_MARK}")
-    lines.append(f"// 由 excel_import.py 根据 Excel/{CONST_TABLE}.xlsx 的 {CONST_KEY_COLUMN} 列自动生成，请勿手动修改（重新导入会被覆盖）。")
+    lines.append(f"// 由 tools/excel_import.py（python tool.py config）根据 Excel/{CONST_TABLE}.xlsx 的 {CONST_KEY_COLUMN} 列自动生成，请勿手动修改（重新导入会被覆盖）。")
     lines.append("// </auto-generated>")
     lines.append("")
     lines.append(f"namespace {namespace}")
@@ -637,8 +637,8 @@ def generate_const_class_cs(records):
     """生成游戏运行时使用的 ConstConfig 类：ConstConfig 表每个 Key 一个字段，类型取 Type 列，注释取 Desc。"""
     lines = []
     lines.append(f"// {GENERATED_MARK}")
-    lines.append(f"// 由 excel_import.py 根据 Excel/{CONST_TABLE}.xlsx 自动生成，请勿手动修改（重新导入会被覆盖）。")
-    lines.append(f"// 改配置：编辑 Excel/{CONST_TABLE}.xlsx（Key / Val / Type / Desc）后运行 python excel_import.py。")
+    lines.append(f"// 由 tools/excel_import.py（python tool.py config）根据 Excel/{CONST_TABLE}.xlsx 自动生成，请勿手动修改（重新导入会被覆盖）。")
+    lines.append(f"// 改配置：编辑 Excel/{CONST_TABLE}.xlsx（Key / Val / Type / Desc）后运行 python tool.py config。")
     lines.append("// </auto-generated>")
     lines.append("using System;")
     lines.append("")
@@ -789,8 +789,8 @@ def process_excel_files(excel_dir, sheet_name, json_dir, cs_dir, namespace, runt
     return True
 
 
-def main():
-    base_dir = os.path.dirname(os.path.abspath(__file__))   # 本脚本所在目录 = Unity 项目根目录
+def main(argv=None):
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # tools/ 的上一级 = Unity 项目根目录
 
     parser = argparse.ArgumentParser(description="把 Excel 配置导出为 JSON 和 C# 结构")
     parser.add_argument("--excel-dir", default=os.path.join(base_dir, "Excel"), help="Excel 所在目录")
@@ -805,7 +805,7 @@ def main():
     parser.add_argument("--const-class-path",
                         default=os.path.join(base_dir, "Assets", "Game", "Data", f"{CONST_TABLE}.cs"),
                         help=f"游戏运行时使用的 {CONST_TABLE} 类（按 Key + Type 生成）；传空字符串则不生成")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if not os.path.isdir(args.excel_dir):
         print(f"目录不存在: {args.excel_dir}")

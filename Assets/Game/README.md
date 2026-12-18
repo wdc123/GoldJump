@@ -25,7 +25,7 @@ Assets/Game/
   GameBootstrap.cs          运行时自动启动
   GameManager.cs            主流程、输入、跳跃判定、计分、死亡/复活/结算
   Data/
-    ConstConfig.cs          常量配置类（excel_import.py 按 ConstConfig.xlsx 自动生成，不要手改）
+    ConstConfig.cs          常量配置类（python tool.py config 按 ConstConfig.xlsx 自动生成，不要手改）
     GameConfig.cs           BarrierConfig / PlatformConfig / ItemConfig / BuffConfig 与加载校验
     PlayerDataStore.cs      yueguang_player_data 本地存档、版本迁移
   Unit/                     实体单位（只放实体，动作和特效放 Action/）
@@ -63,18 +63,32 @@ Assets/Resources/
   Config/PlatformConfig.json 台子池（PhotoPath / Typ / Radius 中心半径 / Length 边长或半径 / Angle 摆放角度）
   Config/ItemConfig.json     道具池（Id、Desc、PhotoPath 图标、BuffId）
   Config/BuffConfig.json     增益效果（Id、Name、Type、Value、Desc）
-  Config/PlatformArtMeta.json 台子贴图实测顶面中心 / 宽度（check_platform_art.py --write-meta 生成）
+  Config/PlatformArtMeta.json 台子贴图实测顶面中心 / 宽度（tool.py art --write-meta 生成）
   UI/demo.jpg               表现参考图
   UI/pf/                    台子贴图（PlatformConfig.PhotoPath / goldPlatformPath，如 pf/pf_1_1、pf/pf_gold）
   UI/item/                  道具图标（ItemConfig.PhotoPath，如 item/item_1）
   Audio/                    背景音乐与音效（资源名由 ConstConfig 的 bgmPath 等配置）
 ```
 
+## 工具脚本
+
+配置表导入、台子贴图检查、字体生成都通过项目根目录的 `tool.py` 运行（依赖 `pip install openpyxl pillow fonttools`）：
+
+| 命令 | 作用 |
+| --- | --- |
+| `python tool.py config` | Excel 配置表 → `Assets/Resources/Config/*.json` 和 `Assets/Game/Data/ConstConfig.cs` |
+| `python tool.py art` | 检查台子贴图是否符合《台子出图规范.md》（只读），可加资源名只查一张，如 `python tool.py art pf/pf_2_6` |
+| `python tool.py art --write-meta` | 检查并写入 `PlatformArtMeta.json`（贴图实测顶面中心、宽度、裁剪框） |
+| `python tool.py font` | 生成随包中文字体 `Assets/Resources/Fonts/GameFont.otf` |
+| `python tool.py all` | 依次执行 config、art --write-meta、font，改完表或换了贴图后跑这一条 |
+
+每个子命令的参数用 `python tool.py <子命令> -h` 查看。实现分别在 `tools/excel_import.py`、`tools/check_platform_art.py`、`tools/build_font.py`。
+
 ## 配置
 
-数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `ConstConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python excel_import.py`，会重新生成 `Assets/Resources/Config/*.json`（`ConstConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。
+数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `ConstConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python tool.py config`，会重新生成 `Assets/Resources/Config/*.json`（`ConstConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。
 
-ConstConfig 是常量配置的唯一来源：每行 `Key`（字段名）/ `Val`（值）/ `Type`（`int` / `float` / `bool` / `string`）/ `Desc`（说明）。`excel_import.py` 按这张表生成 `Resources/Config/ConstConfig.json` 和 `Assets/Game/Data/ConstConfig.cs`（自动生成，不要手改），代码里通过 `GameManager.Config.xxx` 读取。新增常量只需要在表里加一行再运行脚本。值和 Type 不匹配时脚本会报错。
+ConstConfig 是常量配置的唯一来源：每行 `Key`（字段名）/ `Val`（值）/ `Type`（`int` / `float` / `bool` / `string`）/ `Desc`（说明）。`python tool.py config` 按这张表生成 `Resources/Config/ConstConfig.json` 和 `Assets/Game/Data/ConstConfig.cs`（自动生成，不要手改），代码里通过 `GameManager.Config.xxx` 读取。新增常量只需要在表里加一行再运行脚本。值和 Type 不匹配时脚本会报错。
 
 - `ConstConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、三种台子形状出现概率 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability`（先按这三项概率选出形状，再在该形状的 `PlatformConfig` 里按 `Weight` 抽取；概率不需要严格相加为 1，抽取时会按有可用配置的形状归一化；没有 `Weight > 0` 配置的形状不参与抽取；三项全为 0 时可用形状等概率）、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`（世界单位，1 = 100 设计像素；相邻台子中心距离在 `[max(jumpDistanceMin, 两台外接半径之和 + 该间隙), jumpDistanceMax]` 内均匀随机）、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
 - 通关规则：`PlatformGenerator` 只生成在 `BarrierConfig` 中有对应步数分段的平台；当下一步数没有匹配到任何分段时停止生成新平台，玩家走完最后一块有效平台后进入结算并提示“恭喜通关！”（将最后一段的 `endStep` 改为有限值即可限定通关步数，例如 `endStep = 24` 表示走完该段后通关）。
@@ -87,17 +101,17 @@ ConstConfig 是常量配置的唯一来源：每行 `Key`（字段名）/ `Val`�
   `外接半径 = 配置外接半径 × (1 - 累计缩小比例)`（配置外接半径由 `Typ + Length` 推导，累计缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`；`Length` 与 `Radius` 按同一比例缩放。
   内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。若某一步数没有匹配到任何分段，则不再生成该步数的平台，走完前面的平台后提示“恭喜通关”。
 - `PlatformConfig`：生成台子时先按 `ConstConfig` 的 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability` 选出形状，再在该形状的配置（`Typ` 相同）里按 `Weight` 权重抽取；`Weight = 0` 的配置不会被抽到。`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图路径（如 `pf/pf_1_1`）；`Radius` 是顶部台面中心判定圆半径（超过台面内切圆时截断并打警告）；`Length` 圆形为半径、正方形 / 等边三角形为边长；`Angle` 是摆放角度（度），即台面的边与 x 轴的夹角（x 轴为屏幕水平方向，从台面上方看逆时针为正，边按逆时针方向计），圆形忽略。正方形 `Angle=0` 边与屏幕水平、`Angle=45` 呈菱形；等边三角形 `Angle=0` 底边水平尖朝上，`Angle=60`（等价 180 / 300）顶边水平尖朝下（与现有三角形资源图一致）。贴图按台面的屏幕投影宽度缩放。
-- 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 指定的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。所有台子贴图统一按项目根目录《台子出图规范.md》出图（画布 1152×2048、顶面中心 (576, 900)、顶面宽 691 像素），代码按规范计算轴心和缩放，新资源不需要改代码；用 `python check_platform_art.py` 检查贴图是否合规；出图允许的几像素误差由 `python check_platform_art.py --write-meta` 矫正：它把每张图实测的顶面中心和宽度写进 `Resources/Config/PlatformArtMeta.json`，游戏按实测值对齐，保证落点判定圆心（棋子站立点）正好在贴图顶面中心。新增或替换台子贴图后要重新运行一次。现有旧图暂由 `SpriteFactory.LegacyMeta` 兼容，重出后删除对应行。金色台子形状由 `goldPlatformTyp` / `goldPlatformAngle` 配置（默认正方形、45°），尺寸固定为 `goldPlatformFixedSize`（外接圆直径，不受缩小比例影响），并保留金色点光源呼吸光。
+- 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 指定的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。所有台子贴图统一按项目根目录《台子出图规范.md》出图（画布 1152×2048、顶面中心 (576, 900)、顶面宽 691 像素），代码按规范计算轴心和缩放，新资源不需要改代码；用 `python tool.py art` 检查贴图是否合规；出图允许的几像素误差由 `python tool.py art --write-meta` 矫正：它把每张图实测的顶面中心和宽度写进 `Resources/Config/PlatformArtMeta.json`，游戏按实测值对齐，保证落点判定圆心（棋子站立点）正好在贴图顶面中心。新增或替换台子贴图后要重新运行一次。现有旧图暂由 `SpriteFactory.LegacyMeta` 兼容，重出后删除对应行。金色台子形状由 `goldPlatformTyp` / `goldPlatformAngle` 配置（默认正方形、45°），尺寸固定为 `goldPlatformFixedSize`（外接圆直径，不受缩小比例影响），并保留金色点光源呼吸光。
 - `ItemConfig`：`Id`、`Desc`、`PhotoPath`（`Resources/UI` 下的图标路径，如 `item/item_1`，显示在道具格和获得道具飞行动画里；加载时裁掉底部 6% 的水印区域，见 `SpriteFactory.ItemIconBottomCut`）、`BuffId`（对应 `BuffConfig.Id`）。
 - `BuffConfig`：`Id`、`Name`、`Type`（1 复活 / 2 百分百跳跃 / 3 限时积分翻倍 / 4 步数积分翻倍）、`Value`（限时秒数 / 步数）、`Desc`。
 
-> `excel_import.py` 的原始数组 JSON 与生成的 C# / ConstKey 会输出到 `Generated/`（在 `Assets` 外，不参与 Unity 编译，仅供查看）；游戏运行时读取的是 `Assets/Resources/Config/` 下按 `ConfigLoader` 格式生成的 JSON。
+> `tools/excel_import.py` 的原始数组 JSON 与生成的 C# / ConstKey 会输出到 `Generated/`（在 `Assets` 外，不参与 Unity 编译，仅供查看）；游戏运行时读取的是 `Assets/Resources/Config/` 下按 `ConfigLoader` 格式生成的 JSON。
 
 ## 字体
 
 界面文字统一使用随包字体 `Assets/Resources/Fonts/GameFont.otf`。WebGL / 微信小游戏读不到手机的系统字体，微信系统字体在开发者工具和 iOS 18 上也不可用，所以不依赖它们。这个字体是思源黑体（Noto Sans SC，SIL OFL 1.1 授权，见 `tools/fonts/OFL.txt`）的子集，只保留游戏代码和配置表里用到的字、3755 个一级常用汉字和常用标点，大约 0.8MB。
 
-改了界面文字或配置表后，如果出现方框，在项目根目录运行 `python tools/build_font.py` 重新生成（依赖 `pip install fonttools openpyxl`）。源字体放在 `tools/fonts/NotoSansSC-Regular.otf`，不在 Assets 下，不会打进包里。
+改了界面文字或配置表后，如果出现方框，在项目根目录运行 `python tool.py font` 重新生成（依赖 `pip install fonttools openpyxl`）。源字体放在 `tools/fonts/NotoSansSC-Regular.otf`，不在 Assets 下，不会打进包里。
 
 ## 音频
 

@@ -7,7 +7,7 @@
   - 英文、数字、常用中英文标点。
 
 用法（项目根目录）：
-  python tools/build_font.py [源字体路径，默认 tools/fonts/NotoSansSC-Regular.otf]
+  python tool.py font [源字体路径，默认 tools/fonts/NotoSansSC-Regular.otf]
 改了界面文字或配置表、出现了字体里没有的生僻字时，重新运行一次即可。
 依赖：pip install fonttools openpyxl
 """
@@ -18,7 +18,7 @@ import sys
 import openpyxl
 from fontTools import subset
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # tools/ 的上一级 = Unity 项目根目录
 DEFAULT_SOURCE = os.path.join(ROOT, "tools", "fonts", "NotoSansSC-Regular.otf")
 OUTPUT = os.path.join(ROOT, "Assets", "Resources", "Fonts", "GameFont.otf")
 
@@ -50,8 +50,9 @@ def used_chars():
     return chars
 
 
-def main():
-    source = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_SOURCE
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    source = argv[0] if argv else DEFAULT_SOURCE
     if not os.path.exists(source):
         sys.exit("找不到源字体：" + source)
 
@@ -76,7 +77,8 @@ def main():
 
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     subset.save_font(font, OUTPUT, options)
-    missing = [c for c in used_chars() if ord(c) >= 0x80 and not ord(c) in font.getBestCmap() and not c.isspace()]
+    cmap = font.getBestCmap()
+    missing = [c for c in used_chars() if ord(c) >= 0x80 and ord(c) not in cmap and not c.isspace()]
     print("已生成 %s（%d 个字符，%.2f MB）" % (os.path.relpath(OUTPUT, ROOT), len(chars), os.path.getsize(OUTPUT) / 1048576))
     if missing:
         print("源字体里没有这些字符（会显示为方框）：" + "".join(sorted(set(missing))))

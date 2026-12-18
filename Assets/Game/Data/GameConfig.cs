@@ -108,7 +108,7 @@ namespace GoldJump
         public const float PixelsPerUnit = 100f;
 
         /// <summary>
-        /// 读取常量配置 Resources/Config/ConstConfig.json（由 Excel/ConstConfig.xlsx 经 excel_import.py 导出）。
+        /// 读取常量配置 Resources/Config/ConstConfig.json（由 Excel/ConstConfig.xlsx 经 python tool.py config 导出）。
         /// 文件缺失、解析失败、缺字段或数值不合法时直接抛出 ConfigException，不使用任何兜底值。
         /// </summary>
         public static ConstConfig LoadConst()
@@ -213,7 +213,7 @@ namespace GoldJump
             var asset = Resources.Load<TextAsset>("Config/" + name);
             if (asset == null)
             {
-                throw Fail("未找到 Resources/Config/" + name + ".json，请在项目根目录运行 python excel_import.py");
+                throw Fail("未找到 Resources/Config/" + name + ".json，请在项目根目录运行 python tool.py config");
             }
 
             return asset.text;
@@ -264,7 +264,7 @@ namespace GoldJump
                 return;
             }
 
-            throw Fail(table + " 配置有误（改 Excel/" + table + ".xlsx 后运行 python excel_import.py）：\n  - "
+            throw Fail(table + " 配置有误（改 Excel/" + table + ".xlsx 后运行 python tool.py config）：\n  - "
                        + string.Join("\n  - ", errors));
         }
 

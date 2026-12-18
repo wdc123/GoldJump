@@ -169,8 +169,8 @@ namespace GoldJump
 
         // ------------------------------------------------------------------ 台子出图规范
         // 所有台子贴图（含金色台子）统一按项目根目录《台子出图规范.md》出图，
-        // 代码不再为单张图登记数据。检查脚本：项目根目录 python check_platform_art.py。
-        // 修改以下规范值时，要同步修改 check_platform_art.py 和《台子出图规范.md》。
+        // 代码不再为单张图登记数据。检查脚本：项目根目录 python tool.py art。
+        // 修改以下规范值时，要同步修改 tools/check_platform_art.py 和《台子出图规范.md》。
         /// <summary>规范画布宽度（像素）。</summary>
         public const float ArtCanvasWidth = 1152f;
         /// <summary>规范画布高度（像素）。</summary>
@@ -210,7 +210,7 @@ namespace GoldJump
         };
 
         // 【过渡期兼容】以下旧贴图不符合出图规范，暂时保留实测数据，保证替换前显示与判定一致。
-        // 美术按规范重新出图并通过 check_platform_art.py 检查后，删除对应行即可；全部删完后可删除整个表。
+        // 美术按规范重新出图并通过 python tool.py art 检查后，删除对应行即可；全部删完后可删除整个表。
         // 新资源不要再往这里加。
         static readonly Dictionary<string, PlatformSpriteMeta> LegacyMeta = BuildLegacyMeta();
 
@@ -252,7 +252,7 @@ namespace GoldJump
 
         // ------------------------------------------------------------------ 实测对齐
         // 出图允许 ±15 像素的中心误差和 ±3% 的宽度误差，直接按规范值放置时落点中心会和贴图顶面中心差几个像素。
-        // check_platform_art.py --write-meta 会把每张图实测的顶面中心和宽度写进 Resources/Config/PlatformArtMeta.json，
+        // tool.py art --write-meta 会把每张图实测的顶面中心和宽度写进 Resources/Config/PlatformArtMeta.json，
         // 这里按实测值设置轴心和缩放，让逻辑中心（落点判定圆心、棋子站立点）正好落在贴图顶面中心。没有记录的图按规范值。
 
         [System.Serializable]

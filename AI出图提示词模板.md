@@ -124,12 +124,12 @@ pure white background, no shadow, no ground, no text, no watermark, only one obj
 1. **测偏差**：AI 出的原图直接测，白底、任意尺寸都可以，工具不会修改原图：
 
    ```
-   python check_platform_art.py D:/AI/新台子.png --typ 2 --angle 45
+   python tool.py art D:/AI/新台子.png --typ 2 --angle 45
    ```
 
    输出顶面中心、宽度、高宽比、形状、台身最低点的实测值和偏差。高宽比或形状不合格时，说明 AI 的视角或朝向不对，直接重新出图，见第 5 节。
 2. **调整**：在作图软件里按“修正参考”的缩放和移动量，把图放到 1152 × 2048 透明画布上（可叠 `ArtSpec/template_*.png` 参考）。白底要抠成透明背景。
-3. **放入并复查**：存为 `pf_{形状}_{序号}.png` 放进 `Assets/Resources/UI/`，在 `Excel/PlatformConfig.xlsx` 新增一行（`PhotoPath` / `Typ` / `Angle` 按第 2.2 节填），运行 `python excel_import.py`，再运行 `python check_platform_art.py pf_2_6`，各项都在允许误差内即可。
+3. **放入并复查**：存为 `pf_{形状}_{序号}.png` 放进 `Assets/Resources/UI/`，在 `Excel/PlatformConfig.xlsx` 新增一行（`PhotoPath` / `Typ` / `Angle` 按第 2.2 节填），运行 `python tool.py config`，再运行 `python tool.py art pf_2_6`，各项都在允许误差内即可。
 
 ## 5. 常见问题
 
