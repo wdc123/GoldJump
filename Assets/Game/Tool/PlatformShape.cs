@@ -51,6 +51,29 @@ namespace GoldJump
             return ContainsConvexPolygon(vertices, local);
         }
 
+        /// <summary>点到台面边缘的最短距离（点在台面内为正）。圆形为 length - |point|。</summary>
+        public static float DistanceToEdge(PlatformType type, float length, float angleDeg, Vector2 point)
+        {
+            if (type == PlatformType.Circle)
+            {
+                return length - point.magnitude;
+            }
+
+            Vector2[] polygon = GetVertices(type, length, angleDeg);
+            float best = float.MaxValue;
+            for (int i = 0; i < polygon.Length; i++)
+            {
+                Vector2 a = polygon[i];
+                Vector2 b = polygon[(i + 1) % polygon.Length];
+                Vector2 edge = (b - a).normalized;
+                // 顶点逆时针，内侧在边的左边：距离 = cross(edge, point - a)。
+                float distance = edge.x * (point.y - a.y) - edge.y * (point.x - a.x);
+                best = Mathf.Min(best, distance);
+            }
+
+            return best;
+        }
+
         /// <summary>中心圆判定：棋子中心落在中心判定圆内（含边界）。</summary>
         public static bool ContainsCenter(Vector2 local, float centerRadius)
         {

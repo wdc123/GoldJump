@@ -72,13 +72,12 @@ namespace GoldJump
 
             Instance = this;
             Application.targetFrameRate = 60;
-            WeChatPlatform.Init();
 
             LockPortrait();   // ← 新增，放在最前面
 
             Config = ConfigLoader.LoadConst();
             barriers = ConfigLoader.LoadBarriers();
-            platformConfigs = ConfigLoader.LoadPlatforms();
+            platformConfigs = ConfigLoader.LoadPlatforms(Config);
             buffConfigs = ConfigLoader.LoadBuffs();
             itemConfigs = ConfigLoader.LoadItems(buffConfigs);
             inventory = new ItemInventory(Config.itemSlotCount);
@@ -86,6 +85,7 @@ namespace GoldJump
             PlayerData = new PlayerDataStore();
             PlayerData.Load(Config.gameVersion);
             bestScore = PlayerData.BestScore;
+            WeChatPlatform.Init(Config, () => bestScore);
 
             SetupCamera();
             BuildEnvironment();
@@ -180,7 +180,7 @@ namespace GoldJump
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.58f, 0.59f, 0.64f);
             RenderSettings.fog = false;
-            // 不使用实时阴影：台子是贴图、河面是半透明面，都接收不到实时阴影，小马的影子是 PawnShadowEffect 画的假影子。
+            // 不使用实时阴影：台子是贴图、河面是半透明面，都接收不到实时阴影，小羊的影子是 PawnShadowEffect 画的假影子。
             // 开着实时阴影每帧要多渲染阴影贴图和一遍全屏阴影收集，在微信 / WebGL 上开销很大。
             QualitySettings.shadows = ShadowQuality.Disable;
             // 只有主光逐像素计算；金色台子的点光源按顶点光处理，避免河面整屏再画一遍附加光照。
@@ -239,7 +239,7 @@ namespace GoldJump
             if (currentPlatform != null)
             {
                 currentPlatform.Reveal(platformRoot, Config);
-                player.ResetTo(currentPlatform.Center);
+                player.ResetTo(currentPlatform.HitCenter);
             }
 
             ui.HideAllModals();
@@ -315,7 +315,7 @@ namespace GoldJump
 
             if (visible)
             {
-                player.ResetTo(currentPlatform != null ? currentPlatform.Center : Vector2.zero);
+                player.ResetTo(currentPlatform != null ? currentPlatform.HitCenter : Vector2.zero);
             }
             else
             {
@@ -352,10 +352,10 @@ namespace GoldJump
 
             if (state == GameState.Ready || state == GameState.Charging)
             {
-                // 矮脚马站在台上时转头面向下一块台子。
+                // 小绵羊站在台上时转头面向下一块台子。
                 if (currentPlatform != null && targetPlatform != null)
                 {
-                    TurnAction.FaceTowards(player, targetPlatform.Center - currentPlatform.Center, Time.deltaTime);
+                    TurnAction.FaceTowards(player, targetPlatform.HitCenter - player.Position, Time.deltaTime);
                 }
             }
 
@@ -495,7 +495,9 @@ namespace GoldJump
             }
 
             Vector2 start = player.Position;
-            Vector2 toTarget = targetPlatform.Center - start;
+            // 朝中心点（HitCenter，青草和中心判定圆的位置）起跳：三角形的中心点相对几何中心有偏移，
+            // 朝几何中心跳的话轨迹会从判定圆旁边擦过，怎么跳都跳不中青草。
+            Vector2 toTarget = targetPlatform.HitCenter - start;
             Vector2 direction = toTarget.sqrMagnitude > 0.0001f ? toTarget.normalized : Vector2.up;
 
             float distanceWorld = Mathf.Lerp(Config.minChargeDistance, Config.maxChargeDistance, Mathf.Clamp01(chargeT))
@@ -547,7 +549,8 @@ namespace GoldJump
 
         void LandOnTarget(Vector2 end, Vector2 localTarget)
         {
-            bool center = PlatformShape.ContainsCenter(localTarget, targetPlatform.InnerRadiusWorld);
+            bool center = PlatformShape.ContainsCenter(localTarget - targetPlatform.CenterOffsetWorld,
+                targetPlatform.InnerRadiusWorld);
 
             if (center)
             {
@@ -577,14 +580,15 @@ namespace GoldJump
 
             RefreshHud();
 
-            // 加分飘字：棋子头顶飘出本次得分，跳到中心为金黄色（替代原来底部的“+N”提示）。
+            // 加分飘字：棋子头顶飘出本次得分，跳到中心按连击档位着色（绿、蓝、紫、金、橙、红），否则为白色。
             ui.ShowScorePop(cam, player.transform.position + Vector3.up * (ScorePopHeadHeight * Config.pawnScale),
-                gain, center);
+                gain, center ? combo : 0, Config.comboMaxLimit);
             audioService.PlayScore(center);
 
             if (center)
             {
-                CenterHitEffect.Spawn(effectRoot, end, currentPlatform.SizeWorld);
+                CenterHitEffect.Spawn(effectRoot, end, currentPlatform.SizeWorld, combo, Config.comboMaxLimit);
+                EatGrass(currentPlatform);
             }
             else if (gold)
             {
@@ -606,7 +610,17 @@ namespace GoldJump
             state = GameState.Ready;
         }
 
-        /// <summary>加分飘字的起点：棋子头顶上方（模型本地高度，乘 pawnScale；矮脚马头顶约 0.62）。</summary>
+        /// <summary>跳到台子中心：小羊吃掉中心的小青草。没跳到中心时不调用，草保留。</summary>
+        static void EatGrass(PlatformData platform)
+        {
+            PlatformView view = platform != null && platform.View != null ? platform.View.GetComponent<PlatformView>() : null;
+            if (view != null && view.Grass != null)
+            {
+                view.Grass.Eat();
+            }
+        }
+
+        /// <summary>加分飘字的起点：棋子头顶上方（模型本地高度，乘 pawnScale；小绵羊头顶约 0.6）。</summary>
         const float ScorePopHeadHeight = 0.8f;
 
         int CalculateScore(bool center)
@@ -885,6 +899,25 @@ namespace GoldJump
             StartCoroutine(SureJumpItemRoutine());
         }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// 编辑器调试按钮“必中”：不消耗道具、不看广告，直接跳到下一个台子中心点（和 100% 跳跃道具同一套跳跃流程）。
+        /// 只编译进 Unity 编辑器，微信小游戏等其他平台没有这个按钮和方法。
+        /// </summary>
+        public void OnDebugSureJumpClicked()
+        {
+            if (state != GameState.Ready || generator == null || generator.NextTarget == null)
+            {
+                return;
+            }
+
+            state = GameState.Jumping;
+            ui.SetChargeVisible(false);
+            ChargeAction.Clear(player);
+            StartCoroutine(SureJumpItemRoutine());
+        }
+#endif
+
         /// <summary>100%跳跃：系统帮助直接跳到下一个平台中心。</summary>
         IEnumerator SureJumpItemRoutine()
         {
@@ -896,7 +929,7 @@ namespace GoldJump
             }
 
             Vector2 start = player.Position;
-            Vector2 end = targetPlatform.Center;
+            Vector2 end = targetPlatform.HitCenter;
             Vector2 direction = end - start;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
             float distanceWorld = Vector2.Distance(start, end);
@@ -906,7 +939,8 @@ namespace GoldJump
             audioService.PlayJump();
             yield return JumpAction.Play(player, start, end, duration, Config.jumpArcHeight, direction);
             player.ResetTo(end);
-            LandOnTarget(end, Vector2.zero);
+            // 落点相对几何中心的位置：中心点（HitCenter）相对几何中心有偏移，不能传 0。
+            LandOnTarget(end, end - targetPlatform.Center);
         }
 
         void TickBuffs(float dt)
@@ -1012,7 +1046,7 @@ namespace GoldJump
                 inventory.RemoveAt(reviveSlot);
                 ui.HideDeath();
                 Time.timeScale = 1f;
-                player.ResetTo(currentPlatform != null ? currentPlatform.Center : Vector2.zero);
+                player.ResetTo(currentPlatform != null ? currentPlatform.HitCenter : Vector2.zero);
                 state = GameState.Ready;
                 targetPlatform = generator.NextTarget;
                 RefreshHud();

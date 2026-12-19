@@ -182,13 +182,13 @@
     },
     {
       "PhotoPath": "pf/pf_3_1",
-      "AnchorX": 0.50087,
-      "AnchorY": 0.43415,
+      "AnchorX": 0.5,
+      "AnchorY": 0.43696,
       "WidthRatio": 0.60069,
-      "CropLeft": 0.19618,
+      "CropLeft": 0.19444,
       "CropTop": 0.38379,
       "CropRight": 0.80642,
-      "CropBottom": 0.86328
+      "CropBottom": 0.76074
     },
     {
       "PhotoPath": "pf/pf_3_2",

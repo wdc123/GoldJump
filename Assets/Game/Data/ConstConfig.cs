@@ -80,6 +80,11 @@ namespace GoldJump
             "platformDropHeight",
             "platformDropTime",
             "waterImpactStrength",
+            "shareTitle",
+            "pawnBlinkResourcePath",
+            "pawnBlinkIntervalMin",
+            "pawnBlinkIntervalMax",
+            "pawnBlinkTime",
         };
 
         /// <summary>存档/配置版本号（表中值：V1.0.1）</summary>
@@ -160,7 +165,7 @@ namespace GoldJump
         /// <summary>坠落重力（表中值：28）</summary>
         public float fallGravity;
 
-        /// <summary>正交相机尺寸（表中值：3.5）</summary>
+        /// <summary>正交相机尺寸（表中值：4.5）</summary>
         public float cameraOrthoSize;
 
         /// <summary>相机跟随插值（表中值：5）</summary>
@@ -205,7 +210,7 @@ namespace GoldJump
         /// <summary>开始台尺寸倍率(相对PlatformConfig外半径)（表中值：1.2）</summary>
         public float startPlatformScale;
 
-        /// <summary>棋子贴图资源路径（表中值：）</summary>
+        /// <summary>棋子贴图资源路径(Resources/UI下;贴图棋子站立时的睁眼图)（表中值：sheep_open_eye）</summary>
         public string pawnResourcePath;
 
         /// <summary>金色台子形状(1圆 2正方形 3等边三角形)（表中值：2）</summary>
@@ -271,7 +276,22 @@ namespace GoldJump
         /// <summary>台子从天而降的下落时长(秒)（表中值：0.55）</summary>
         public float platformDropTime;
 
-        /// <summary>台子落水时水浪冲击强度(0为不播放)（表中值：0.3）</summary>
+        /// <summary>台子落水时水浪冲击强度(0为不播放)（表中值：0.35）</summary>
         public float waterImpactStrength;
+
+        /// <summary>转发分享标题({score} 替换为历史最高分)（表中值：我在跳台子上拿到了 {score} 分，来挑战我吧！）</summary>
+        public string shareTitle;
+
+        /// <summary>棋子眨眼时的闭眼贴图(Resources/UI下,与pawnResourcePath同尺寸对齐;为空不眨眼)（表中值：sheep_close_eye）</summary>
+        public string pawnBlinkResourcePath;
+
+        /// <summary>棋子站在台子上时两次眨眼的最短间隔(秒)（表中值：2.5）</summary>
+        public float pawnBlinkIntervalMin;
+
+        /// <summary>棋子站在台子上时两次眨眼的最长间隔(秒)（表中值：4.5）</summary>
+        public float pawnBlinkIntervalMax;
+
+        /// <summary>每次眨眼闭眼持续时间(秒)（表中值：0.12）</summary>
+        public float pawnBlinkTime;
     }
 }

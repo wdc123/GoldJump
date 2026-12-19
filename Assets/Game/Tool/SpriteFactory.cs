@@ -485,7 +485,7 @@ namespace GoldJump
             Sprite sprite = Sprite.Create(
                 texture,
                 new Rect(0f, 0f, texture.width, texture.height),
-                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0f),
                 pixelsPerUnit,
                 0,
                 SpriteMeshType.FullRect);

@@ -39,11 +39,11 @@ namespace GoldJump
         static Material goldSideLight;
         static Material pawn;
         static Material pawnHighlight;
-        static Material ponyCoat;
-        static Material ponyMane;
-        static Material ponyHoof;
-        static Material ponyMuzzle;
-        static Material ponyEye;
+        static Material sheepWool;
+        static Material sheepFace;
+        static Material sheepHoof;
+        static Material sheepEyeWhite;
+        static Material sheepEye;
         static Material ground;
         static Material effectGold;
         static Material effectWhite;
@@ -57,11 +57,27 @@ namespace GoldJump
         public static Material GoldSideLight { get { return Get(ref goldSideLight, "Iso_GoldSideLight", new Color(1f, 0.78f, 0.28f), 0.28f, 0.2f); } }
         public static Material Pawn { get { return Get(ref pawn, "Iso_Pawn", new Color(0.16f, 0.14f, 0.24f), 0.38f); } }
         public static Material PawnHighlight { get { return Get(ref pawnHighlight, "Iso_PawnHighlight", new Color(0.28f, 0.25f, 0.38f), 0.4f); } }
-        public static Material PonyCoat { get { return Get(ref ponyCoat, "Iso_PonyCoat", new Color(0.70f, 0.42f, 0.22f), 0.25f); } }
-        public static Material PonyMane { get { return Get(ref ponyMane, "Iso_PonyMane", new Color(0.24f, 0.14f, 0.09f), 0.2f); } }
-        public static Material PonyHoof { get { return Get(ref ponyHoof, "Iso_PonyHoof", new Color(0.17f, 0.14f, 0.13f), 0.35f); } }
-        public static Material PonyMuzzle { get { return Get(ref ponyMuzzle, "Iso_PonyMuzzle", new Color(0.90f, 0.78f, 0.64f), 0.2f); } }
-        public static Material PonyEye { get { return Get(ref ponyEye, "Iso_PonyEye", new Color(0.05f, 0.04f, 0.05f), 0.8f); } }
+        public static Material SheepWool { get { return Get(ref sheepWool, "Iso_SheepWool", new Color(0.97f, 0.96f, 0.93f), 0.05f); } }
+        public static Material SheepFace { get { return Get(ref sheepFace, "Iso_SheepFace", new Color(0.24f, 0.20f, 0.20f), 0.2f); } }
+        public static Material SheepHoof { get { return Get(ref sheepHoof, "Iso_SheepHoof", new Color(0.10f, 0.09f, 0.09f), 0.35f); } }
+        public static Material SheepEyeWhite { get { return Get(ref sheepEyeWhite, "Iso_SheepEyeWhite", new Color(0.98f, 0.98f, 0.98f), 0.5f); } }
+        public static Material SheepEye { get { return Get(ref sheepEye, "Iso_SheepEye", new Color(0.04f, 0.04f, 0.05f), 0.8f); } }
+
+        static Material grass;
+
+        /// <summary>小青草：不受光照、使用顶点颜色（根部深绿到叶尖嫩绿），开销很小。</summary>
+        public static Material Grass
+        {
+            get
+            {
+                if (grass == null)
+                {
+                    grass = new Material(Shader.Find("Sprites/Default")) { name = "Iso_Grass" };
+                }
+
+                return grass;
+            }
+        }
         public static Material Ground { get { return Get(ref ground, "Iso_Ground", new Color(0.845f, 0.85f, 0.875f), 0.02f); } }
         public static Material EffectGold { get { return Get(ref effectGold, "Iso_EffectGold", new Color(1f, 0.82f, 0.3f), 0.25f, 0f, 0.7f); } }
         public static Material EffectWhite { get { return Get(ref effectWhite, "Iso_EffectWhite", new Color(1f, 1f, 1f), 0.05f, 0f, 0.3f); } }

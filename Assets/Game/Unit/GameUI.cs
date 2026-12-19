@@ -137,7 +137,29 @@ namespace GoldJump
 
             BuildShareButton(hud);
             BuildAudioButtons(hud);
+#if UNITY_EDITOR
+            BuildDebugSureJumpButton(hud);
+#endif
         }
+
+#if UNITY_EDITOR
+        /// <summary>编辑器调试按钮：音乐 / 音效开关下方，点击后百分百跳到下一个台子中心点。只在 Unity 编辑器里有。</summary>
+        void BuildDebugSureJumpButton(RectTransform hud)
+        {
+            Button button = UiFactory.CreateButton(hud, "DebugSureJump", "必中", new Vector2(AudioButtonSize * 2f + 16f, 80f),
+                new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-42f, AudioButtonTop - AudioButtonSize - 16f),
+                new Color(0.85f, 0.25f, 0.25f, 0.85f), () =>
+                {
+                    if (game != null)
+                    {
+                        game.OnDebugSureJumpClicked();
+                    }
+                }, 26);
+            SetButtonText(button, "必中", 30, Color.white);
+            button.image.sprite = UiFactory.RoundedSprite;
+            button.image.type = Image.Type.Sliced;
+        }
+#endif
 
         // ---------------------------------------------------------------- 音乐 / 音效开关
 
@@ -370,10 +392,10 @@ namespace GoldJump
             PunchScaleAction.Play(itemSlots[slotIndex].Root.transform);
         }
 
-        /// <summary>落地加分时在棋子头顶飘出“+N”：跳到中心为金黄色，否则为白色。</summary>
-        public void ShowScorePop(Camera worldCamera, Vector3 headWorldPosition, int gain, bool center)
+        /// <summary>落地加分时在棋子头顶飘出“+N”：combo 为 0（没跳到中心）为白色，否则按连击档位着色、连击越高越醒目。</summary>
+        public void ShowScorePop(Camera worldCamera, Vector3 headWorldPosition, int gain, int combo, int comboMax)
         {
-            gainEffects.Add(ScorePopEffect.Spawn(root, worldCamera, headWorldPosition, gain, center).gameObject);
+            gainEffects.Add(ScorePopEffect.Spawn(root, worldCamera, headWorldPosition, gain, combo, comboMax).gameObject);
         }
 
         /// <summary>重新开局时清掉还在播放的获得道具表现。</summary>
@@ -395,11 +417,20 @@ namespace GoldJump
             }
         }
 
+        /// <summary>左下角“分享”：拉起微信转发给朋友；编辑器里只提示。</summary>
+        void OnShareClicked()
+        {
+            if (!WeChatPlatform.Share())
+            {
+                Toast("分享仅在微信中可用");
+            }
+        }
+
         void BuildShareButton(RectTransform hud)
         {
             Button share = UiFactory.CreateButton(hud, "Share", "分享", new Vector2(96f, 96f),
                 new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(42f, 44f),
-                PillColor, () => Toast("分享功能待接入"), 22);
+                PillColor, OnShareClicked, 22);
             SetButtonText(share, "分享", 22, Color.white);
             share.image.sprite = UiFactory.RoundedSprite;
             share.image.type = Image.Type.Sliced;
@@ -553,14 +584,28 @@ namespace GoldJump
                 Debug.LogWarning("[UI] 找不到主界面背景 Resources/UI/bg，使用纯色兜底。");
             }
 
-            // 游戏名：小马（褐色）+ 过江（蓝色），用富文本着色。
-            Text title = UiFactory.Label(startPanel.transform, "Title",
-                "<color=#8B5A2B>小马</color><color=#1F6FD0>过江</color>", 138,
-                Color.white, TextAnchor.MiddleCenter, true);
-            UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 0.87f), new Vector2(0.5f, 0.5f),
-                Vector2.zero, new Vector2(960f, 190f));
-            title.fontStyle = FontStyle.Bold;
-            UiFactory.AddOutline(title, new Color(1f, 1f, 1f, 0.92f), 4f);
+            // 游戏名：标题图 title.png（“小羊过河”），放在开始按钮上方，保持原图比例。
+            Sprite titleSprite = Resources.Load<Sprite>("UI/title");
+            if (titleSprite != null)
+            {
+                RectTransform titleRect = UiFactory.CreateRect("Title", startPanel.transform);
+                UiFactory.SetAnchor(titleRect, new Vector2(0.5f, 0.69f), new Vector2(0.5f, 0.5f),
+                    Vector2.zero, new Vector2(760f, 650f));
+                var titleImage = titleRect.gameObject.AddComponent<Image>();
+                titleImage.sprite = titleSprite;
+                titleImage.preserveAspect = true;
+                titleImage.raycastTarget = false;
+            }
+            else
+            {
+                Debug.LogWarning("[UI] 找不到标题图 Resources/UI/title，使用文字标题兜底。");
+                Text title = UiFactory.Label(startPanel.transform, "Title", "小羊过河", 138,
+                    new Color(1f, 0.55f, 0.15f), TextAnchor.MiddleCenter, true);
+                UiFactory.SetAnchor(title.rectTransform, new Vector2(0.5f, 0.87f), new Vector2(0.5f, 0.5f),
+                    Vector2.zero, new Vector2(960f, 190f));
+                title.fontStyle = FontStyle.Bold;
+                UiFactory.AddOutline(title, new Color(1f, 1f, 1f, 0.92f), 4f);
+            }
 
             // 感叹号标志：背景透明，只显示“!”，点击后弹出玩法介绍。
             Button helpButton = UiFactory.CreateButton(startPanel.transform, "HowToPlay", "!", new Vector2(88f, 88f),
@@ -666,7 +711,7 @@ namespace GoldJump
             introTitle.fontStyle = FontStyle.Bold;
 
             Text introText = UiFactory.Label(panel, "IntroText",
-                "长按屏幕蓄力，松手起跳\n小马会自动朝下一块台子跳去\n落在台子中心可触发连击加分\n踩到金色台子可获得神秘道具",
+                "长按屏幕蓄力，松手起跳\n小羊会自动朝下一块台子跳去\n落在台子中心可触发连击加分\n踩到金色台子可获得神秘道具",
                 29, new Color(0.28f, 0.31f, 0.38f, 1f), TextAnchor.MiddleCenter);
             UiFactory.SetAnchor(introText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -112f), new Vector2(700f, 240f));

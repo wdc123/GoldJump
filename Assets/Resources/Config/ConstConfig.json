@@ -25,7 +25,7 @@
   "jumpDurationMax": 0.62,
   "jumpArcHeight": 1.1,
   "fallGravity": 28.0,
-  "cameraOrthoSize": 3.5,
+  "cameraOrthoSize": 4.5,
   "cameraFollowLerp": 5.0,
   "cameraLookUp": 0.2,
   "cameraOffsetX": 9.0,
@@ -40,7 +40,7 @@
   "itemSlotCount": 3,
   "scoreDoubleMaxStacks": 2,
   "startPlatformScale": 1.2,
-  "pawnResourcePath": "",
+  "pawnResourcePath": "sheep_open_eye",
   "goldPlatformTyp": 2,
   "goldPlatformAngle": 45.0,
   "circlePlatformProbability": 0.5,
@@ -62,5 +62,10 @@
   "normalPlatformMinSize": 40.0,
   "platformDropHeight": 9.0,
   "platformDropTime": 0.55,
-  "waterImpactStrength": 0.3
+  "waterImpactStrength": 0.35,
+  "shareTitle": "我在跳台子上拿到了 {score} 分，来挑战我吧！",
+  "pawnBlinkResourcePath": "sheep_close_eye",
+  "pawnBlinkIntervalMin": 2.5,
+  "pawnBlinkIntervalMax": 4.5,
+  "pawnBlinkTime": 0.12
 }

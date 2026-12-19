@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace GoldJump
 {
-    /// <summary>转向动作：矮脚马平滑转头面向逻辑方向（贴图棋子始终正对相机，不转向）。</summary>
+    /// <summary>转向动作：3D 小绵羊平滑转头面向逻辑方向；贴图棋子始终正对相机，只按方向左右翻转贴图。</summary>
     public static class TurnAction
     {
         const float TurnSharpness = 12f;
@@ -10,7 +10,18 @@ namespace GoldJump
         /// <summary>deltaTime &lt;= 0 时立即转到位。</summary>
         public static void FaceTowards(PlayerPiece piece, Vector2 logicalDirection, float deltaTime)
         {
-            if (piece == null || piece.UsesSprite || piece.Facing == null || logicalDirection.sqrMagnitude < 0.0001f)
+            if (piece == null || logicalDirection.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            if (piece.UsesSprite)
+            {
+                piece.FaceSpriteTowards(logicalDirection);
+                return;
+            }
+
+            if (piece.Facing == null)
             {
                 return;
             }

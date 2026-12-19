@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GoldJump
 {
     /// <summary>
-    /// 棋子实体（等距 3D 矮脚马）：只负责模型搭建、逻辑位置和姿态部件。
+    /// 棋子实体（等距 3D 小绵羊）：只负责模型搭建、逻辑位置和姿态部件。
     /// 蓄力、转向、跳跃、坠落等动作和影子特效在 Action 目录（ChargeAction / TurnAction / JumpAction / FallAction / PawnShadowEffect）。
     /// 层级：Player（位置）→ Facing（朝向）→ Visual（蓄力形变 / 坠落翻转）→ Spin（跳跃姿态）→ 模型。
     /// </summary>
@@ -11,6 +11,16 @@ namespace GoldJump
     {
         /// <summary>翻滚枢轴高度：放在棋子中心附近，跳跃时绕中心转动，而不是绕底座甩动。</summary>
         const float PivotY = 0.28f;
+
+        /// <summary>贴图棋子的绘制顺序：在台子贴图、影子、小青草之后，中心命中光圈（20）之前。</summary>
+        const int SpriteSortingOrder = 3;
+
+        /// <summary>棋子贴图原图里角色脸朝屏幕左边（sheep.png）；朝右跳时左右翻转。</summary>
+        const bool SpriteArtFacesLeft = true;
+
+        SpriteRenderer spriteRenderer;
+        Sprite openEyeSprite;
+        Sprite closedEyeSprite;
 
         Vector2 logicalPosition;
 
@@ -34,6 +44,9 @@ namespace GoldJump
 
         /// <summary>是否使用配置的贴图棋子（贴图棋子始终正对相机，不转向）。</summary>
         public bool UsesSprite { get; private set; }
+
+        /// <summary>是否站在台面上：跳跃、坠落过程中为 false（由 JumpAction / FallAction 设置，ResetTo 恢复为 true）。</summary>
+        public bool Grounded { get; set; }
 
         /// <summary>是否可见（开始页隐藏）。</summary>
         public bool Visible { get; private set; }
@@ -63,6 +76,7 @@ namespace GoldJump
             Visual.localRotation = Quaternion.identity;
             Visual.localScale = Vector3.one * BaseScale;
             Spin.localRotation = Quaternion.identity;
+            Spin.localScale = Vector3.one;
         }
 
         public void ResetTo(Vector2 position)
@@ -71,6 +85,60 @@ namespace GoldJump
             Visible = true;
             SetLogicalPosition(position);
             ResetPose();
+            Grounded = true;
+        }
+
+        /// <summary>眨眼：pawnBlinkResourcePath 为空时不眨眼；配置了但找不到资源或尺寸与睁眼图不一致时抛出 ConfigException。</summary>
+        void SetupBlink(Sprite openSprite, ConstConfig config)
+        {
+            if (string.IsNullOrWhiteSpace(config.pawnBlinkResourcePath))
+            {
+                return;
+            }
+
+            Sprite closedSprite = SpriteFactory.LoadPawnSprite(config.pawnBlinkResourcePath);
+            if (closedSprite == null)
+            {
+                throw new ConfigException("pawnBlinkResourcePath 配置的闭眼贴图找不到：" + config.pawnBlinkResourcePath);
+            }
+
+            if (closedSprite.texture.width != openSprite.texture.width || closedSprite.texture.height != openSprite.texture.height)
+            {
+                throw new ConfigException("闭眼贴图 " + config.pawnBlinkResourcePath + " 的尺寸必须和睁眼贴图 "
+                                          + config.pawnResourcePath + " 一致（两张图要对齐）");
+            }
+
+            openEyeSprite = openSprite;
+            closedEyeSprite = closedSprite;
+            BlinkAction.Attach(this, config);
+        }
+
+        /// <summary>切换睁眼 / 闭眼贴图（BlinkAction 调用）。</summary>
+        public void SetEyesClosed(bool eyesClosed)
+        {
+            if (spriteRenderer != null && closedEyeSprite != null)
+            {
+                spriteRenderer.sprite = eyesClosed ? closedEyeSprite : openEyeSprite;
+            }
+        }
+
+        /// <summary>贴图棋子朝向：按逻辑方向在屏幕上偏左还是偏右，左右翻转贴图，让角色脸朝跳跃方向。</summary>
+        public void FaceSpriteTowards(Vector2 logicalDirection)
+        {
+            Camera cam = Camera.main;
+            if (spriteRenderer == null || cam == null || logicalDirection.sqrMagnitude < 0.0001f)
+            {
+                return;
+            }
+
+            float screenX = Vector3.Dot(IsoWorld.DirectionToWorld(logicalDirection), cam.transform.right);
+            if (Mathf.Abs(screenX) < 0.0001f)
+            {
+                return;
+            }
+
+            bool towardsRight = screenX > 0f;
+            spriteRenderer.flipX = SpriteArtFacesLeft ? towardsRight : !towardsRight;
         }
 
         public void Hide()
@@ -92,12 +160,13 @@ namespace GoldJump
             Spin.SetParent(Visual, false);
             Spin.localPosition = new Vector3(0f, PivotY, 0f);
 
-            // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 矮脚马。
+            // 优先使用 ConstConfig.pawnResourcePath 配置的棋子贴图资源；未配置或找不到时用内置 3D 小绵羊。
             Sprite pawnSprite = SpriteFactory.LoadPawnSprite(config.pawnResourcePath);
             if (pawnSprite != null)
             {
                 UsesSprite = true;
                 BuildSpritePawn(pawnSprite, PivotY);
+                SetupBlink(pawnSprite, config);
             }
             else
             {
@@ -109,11 +178,14 @@ namespace GoldJump
         {
             var go = new GameObject("Sprite");
             go.transform.SetParent(Spin, false);
-            // 贴图高度已归一化为 PawnReferenceHeight(0.6)，中心对齐内置 3D 棋子的中心(约 y=0.03)。
-            go.transform.localPosition = new Vector3(0f, 0.03f - pivotY, 0f);
+            // 贴图高度已归一化为 PawnReferenceHeight(0.6)，轴心在贴图底边中点：脚底对齐台面（y=0）。
+            go.transform.localPosition = new Vector3(0f, -pivotY, 0f);
             var renderer = go.AddComponent<SpriteRenderer>();
+            spriteRenderer = renderer;
             renderer.sprite = sprite;
             renderer.color = Color.white;
+            // 排在台子贴图（0）、影子（1）、小青草（2）之后，站在草上时不被草盖住。
+            renderer.sortingOrder = SpriteSortingOrder;
 
             // 让贴图正对相机，保持 2D 资源替换后的立体视角观感。
             Camera cam = Camera.main;
@@ -124,59 +196,65 @@ namespace GoldJump
         }
 
         /// <summary>
-        /// 内置 3D 矮脚马：圆滚滚的身体、四条短粗腿、大头、深色鬃毛和尾巴。模型朝向本地 +Z，
-        /// 脚底在 y=0（台面高度），总高度约 0.62，与原棋子一致，保证 pawnScale 和落点观感不变。
+        /// 内置 3D 小绵羊：一团蓬松的白羊毛身体（主椭球 + 一圈羊毛球）、深色的脸和四条细腿、
+        /// 白眼睛黑眼珠、向两侧耷拉的耳朵、头顶一撮羊毛和一个小尾巴球。模型朝向本地 +Z，
+        /// 脚底在 y=0（台面高度），总高度约 0.6，与原棋子一致，保证 pawnScale 和落点观感不变。
         /// </summary>
         void BuildMeshPawn(float pivotY)
         {
             Vector3 d = new Vector3(0f, -pivotY, 0f);
-            Material coat = IsoMaterials.PonyCoat;
-            Material mane = IsoMaterials.PonyMane;
-            Material hoof = IsoMaterials.PonyHoof;
-            Material muzzle = IsoMaterials.PonyMuzzle;
-            Material eye = IsoMaterials.PonyEye;
+            Material wool = IsoMaterials.SheepWool;
+            Material face = IsoMaterials.SheepFace;
+            Material hoof = IsoMaterials.SheepHoof;
+            Material eyeWhite = IsoMaterials.SheepEyeWhite;
+            Material eye = IsoMaterials.SheepEye;
 
-            // 四条短腿 + 蹄子
+            // 四条细腿 + 蹄子
             for (int i = 0; i < 4; i++)
             {
-                float x = (i % 2 == 0) ? -0.075f : 0.075f;
-                float z = (i < 2) ? 0.115f : -0.115f;
-                IsoMesh.Cylinder(Spin, "Leg" + i, new Vector3(x, 0.17f, z) + d, 0.078f, 0.14f, coat);
-                IsoMesh.Cylinder(Spin, "Hoof" + i, new Vector3(x, 0.035f, z) + d, 0.088f, 0.035f, hoof);
+                float x = (i % 2 == 0) ? -0.08f : 0.08f;
+                float z = (i < 2) ? 0.11f : -0.11f;
+                IsoMesh.Cylinder(Spin, "Leg" + i, new Vector3(x, 0.18f, z) + d, 0.055f, 0.15f, face);
+                IsoMesh.Cylinder(Spin, "Hoof" + i, new Vector3(x, 0.035f, z) + d, 0.064f, 0.035f, hoof);
             }
 
-            // 身体：横向略扁、前后拉长的椭球
-            IsoMesh.Ellipsoid(Spin, "Body", new Vector3(0f, 0.25f, 0f) + d, new Vector3(0.25f, 0.21f, 0.40f),
-                Quaternion.identity, coat);
-            // 脖子：向前上方倾斜
-            IsoMesh.Ellipsoid(Spin, "Neck", new Vector3(0f, 0.36f, 0.16f) + d, new Vector3(0.13f, 0.24f, 0.14f),
-                Quaternion.Euler(32f, 0f, 0f), coat);
-            // 头：鼻子略朝下
-            IsoMesh.Ellipsoid(Spin, "Head", new Vector3(0f, 0.475f, 0.255f) + d, new Vector3(0.145f, 0.145f, 0.23f),
-                Quaternion.Euler(28f, 0f, 0f), coat);
-            // 口鼻：浅色
-            IsoMesh.Ellipsoid(Spin, "Muzzle", new Vector3(0f, 0.43f, 0.355f) + d, new Vector3(0.12f, 0.10f, 0.11f),
-                Quaternion.Euler(28f, 0f, 0f), muzzle);
-            // 鼻孔
-            IsoMesh.Sphere(Spin, "NostrilL", new Vector3(-0.03f, 0.44f, 0.405f) + d, 0.018f, eye);
-            IsoMesh.Sphere(Spin, "NostrilR", new Vector3(0.03f, 0.44f, 0.405f) + d, 0.018f, eye);
-            // 眼睛
-            IsoMesh.Sphere(Spin, "EyeL", new Vector3(-0.066f, 0.50f, 0.29f) + d, 0.032f, eye);
-            IsoMesh.Sphere(Spin, "EyeR", new Vector3(0.066f, 0.50f, 0.29f) + d, 0.032f, eye);
-            // 耳朵
-            IsoMesh.Ellipsoid(Spin, "EarL", new Vector3(-0.045f, 0.575f, 0.225f) + d, new Vector3(0.035f, 0.08f, 0.03f),
-                Quaternion.Euler(-10f, 0f, 15f), coat);
-            IsoMesh.Ellipsoid(Spin, "EarR", new Vector3(0.045f, 0.575f, 0.225f) + d, new Vector3(0.035f, 0.08f, 0.03f),
-                Quaternion.Euler(-10f, 0f, -15f), coat);
+            // 羊毛身体：主椭球 + 背上、两侧、前后的羊毛球，轮廓蓬松
+            IsoMesh.Ellipsoid(Spin, "Body", new Vector3(0f, 0.30f, -0.01f) + d, new Vector3(0.34f, 0.27f, 0.44f),
+                Quaternion.identity, wool);
+            Vector3[] puffs =
+            {
+                new Vector3(0f, 0.41f, 0.08f), new Vector3(0f, 0.42f, -0.07f),
+                new Vector3(-0.11f, 0.38f, 0.0f), new Vector3(0.11f, 0.38f, 0.0f),
+                new Vector3(-0.13f, 0.30f, 0.11f), new Vector3(0.13f, 0.30f, 0.11f),
+                new Vector3(-0.13f, 0.30f, -0.12f), new Vector3(0.13f, 0.30f, -0.12f),
+                new Vector3(-0.09f, 0.37f, -0.16f), new Vector3(0.09f, 0.37f, -0.16f),
+                new Vector3(0f, 0.31f, 0.19f), new Vector3(0f, 0.30f, -0.21f),
+            };
+            for (int i = 0; i < puffs.Length; i++)
+            {
+                IsoMesh.Sphere(Spin, "Wool" + i, puffs[i] + d, 0.16f, wool);
+            }
 
-            // 鬃毛：沿脖子背面一条，再加额前一撮刘海
-            IsoMesh.Ellipsoid(Spin, "Mane", new Vector3(0f, 0.415f, 0.115f) + d, new Vector3(0.06f, 0.27f, 0.10f),
-                Quaternion.Euler(32f, 0f, 0f), mane);
-            IsoMesh.Ellipsoid(Spin, "Forelock", new Vector3(0f, 0.555f, 0.27f) + d, new Vector3(0.07f, 0.05f, 0.07f),
-                Quaternion.identity, mane);
-            // 尾巴：从臀部垂下，末端向后散开
-            IsoMesh.Ellipsoid(Spin, "Tail", new Vector3(0f, 0.20f, -0.215f) + d, new Vector3(0.075f, 0.22f, 0.085f),
-                Quaternion.Euler(22f, 0f, 0f), mane);
+            // 尾巴：屁股上一个小羊毛球
+            IsoMesh.Sphere(Spin, "Tail", new Vector3(0f, 0.36f, -0.27f) + d, 0.09f, wool);
+
+            // 头：深色的脸，鼻子略朝下
+            IsoMesh.Ellipsoid(Spin, "Head", new Vector3(0f, 0.42f, 0.27f) + d, new Vector3(0.15f, 0.16f, 0.21f),
+                Quaternion.Euler(24f, 0f, 0f), face);
+            // 头顶一撮羊毛
+            IsoMesh.Sphere(Spin, "Topknot", new Vector3(0f, 0.51f, 0.24f) + d, 0.12f, wool);
+            IsoMesh.Sphere(Spin, "TopknotL", new Vector3(-0.045f, 0.49f, 0.21f) + d, 0.09f, wool);
+            IsoMesh.Sphere(Spin, "TopknotR", new Vector3(0.045f, 0.49f, 0.21f) + d, 0.09f, wool);
+            // 眼睛：白眼睛 + 黑眼珠
+            IsoMesh.Sphere(Spin, "EyeWhiteL", new Vector3(-0.042f, 0.45f, 0.345f) + d, 0.048f, eyeWhite);
+            IsoMesh.Sphere(Spin, "EyeWhiteR", new Vector3(0.042f, 0.45f, 0.345f) + d, 0.048f, eyeWhite);
+            IsoMesh.Sphere(Spin, "EyeL", new Vector3(-0.042f, 0.448f, 0.366f) + d, 0.024f, eye);
+            IsoMesh.Sphere(Spin, "EyeR", new Vector3(0.042f, 0.448f, 0.366f) + d, 0.024f, eye);
+            // 耳朵：向两侧伸出、略微耷拉
+            IsoMesh.Ellipsoid(Spin, "EarL", new Vector3(-0.10f, 0.45f, 0.24f) + d, new Vector3(0.10f, 0.035f, 0.055f),
+                Quaternion.Euler(0f, 15f, 25f), face);
+            IsoMesh.Ellipsoid(Spin, "EarR", new Vector3(0.10f, 0.45f, 0.24f) + d, new Vector3(0.10f, 0.035f, 0.055f),
+                Quaternion.Euler(0f, -15f, -25f), face);
         }
     }
 }

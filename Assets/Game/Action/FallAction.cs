@@ -20,6 +20,7 @@ namespace GoldJump
 
         public static IEnumerator Play(PlayerPiece piece, float groundY, float gravity)
         {
+            piece.Grounded = false;
             Transform transform = piece.transform;
             float elapsed = 0f;
             float vy = InitialVelocity;

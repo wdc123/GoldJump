@@ -152,11 +152,11 @@ namespace GoldJump
             return list;
         }
 
-        public static List<PlatformConfig> LoadPlatforms()
+        public static List<PlatformConfig> LoadPlatforms(ConstConfig config)
         {
             List<PlatformConfig> list = LoadList<PlatformConfigList, PlatformConfig>("PlatformConfig", w => w.items);
             var errors = new List<string>();
-            ValidatePlatforms(list, errors);
+            ValidatePlatforms(list, config, errors);
             ThrowIfAny("PlatformConfig", errors);
             return list;
         }
@@ -290,7 +290,7 @@ namespace GoldJump
             }
         }
 
-        static void ValidatePlatforms(List<PlatformConfig> list, List<string> errors)
+        static void ValidatePlatforms(List<PlatformConfig> list, ConstConfig config, List<string> errors)
         {
             bool hasSquare = false;
             bool hasWeighted = false;
@@ -310,6 +310,14 @@ namespace GoldJump
                     float inscribed = InscribedRadius((PlatformType)pc.Typ, pc.Length);
                     Require(errors, pc.Radius <= inscribed,
                         id + "Radius=" + pc.Radius + " 超出台面内切圆半径 " + inscribed.ToString("0.##"));
+
+                    // 中心点移到视觉中心（见 GrassTuft.RootOffset）后，判定圆仍不能超出台面。
+                    var type = (PlatformType)pc.Typ;
+                    Vector2 offset = VisualCenterOffset(config, pc.Radius);
+                    float room = PlatformShape.DistanceToEdge(type, pc.Length, pc.Angle, offset);
+                    Require(errors, pc.Radius <= room,
+                        id + "中心点移到视觉中心（往屏幕下方 " + offset.magnitude.ToString("0.#") + "）后，Radius=" + pc.Radius
+                        + " 超出台面（最大 " + room.ToString("0.##") + "），请调小 Radius 或调大 Length");
                 }
 
                 if (pc.Weight > 0f)
@@ -321,6 +329,26 @@ namespace GoldJump
 
             Require(errors, hasWeighted, "至少要有一个 Weight > 0 的台子");
             Require(errors, hasSquare, "开始台固定为正方形，至少要有一个 Typ=2 且 Weight > 0 的台子");
+        }
+
+        /// <summary>相机俯角的正切：cameraOffsetY / 水平距离。</summary>
+        public static float CameraPitchTan(ConstConfig config)
+        {
+            float horizontal = Mathf.Sqrt(config.cameraOffsetX * config.cameraOffsetX + config.cameraOffsetZ * config.cameraOffsetZ);
+            return config.cameraOffsetY / horizontal;
+        }
+
+        /// <summary>台子中心点（判定圆、小青草、小羊站立点）相对几何中心的偏移（单位同 centerRadius），见 GrassTuft.RootOffset。</summary>
+        public static Vector2 VisualCenterOffset(ConstConfig config, float centerRadius)
+        {
+            return GrassTuft.RootOffset(centerRadius, ToCameraLogical(config), CameraPitchTan(config));
+        }
+
+        /// <summary>逻辑平面里“朝向相机”的方向（即屏幕向下的方向），由相机偏移 cameraOffsetX / cameraOffsetZ 决定。</summary>
+        public static Vector2 ToCameraLogical(ConstConfig config)
+        {
+            Vector2 logical = IsoWorld.ToLogical(new Vector3(config.cameraOffsetX, 0f, config.cameraOffsetZ));
+            return logical.normalized;
         }
 
         /// <summary>台面内切圆半径（设计像素）。</summary>
@@ -469,6 +497,10 @@ namespace GoldJump
             Require(errors, c.cameraOffsetY >= 1f, "cameraOffsetY 必须 ≥ 1");
             Require(errors, c.groundY <= -0.1f, "groundY 必须 ≤ -0.1（河面要在台面下方）");
             Require(errors, c.pawnScale >= 0.5f, "pawnScale 必须 ≥ 0.5");
+            Require(errors, c.pawnBlinkIntervalMin >= 0.5f, "pawnBlinkIntervalMin 必须 ≥ 0.5");
+            Require(errors, c.pawnBlinkIntervalMax >= c.pawnBlinkIntervalMin, "pawnBlinkIntervalMax 不能小于 pawnBlinkIntervalMin");
+            Require(errors, c.pawnBlinkTime >= 0.03f && c.pawnBlinkTime < c.pawnBlinkIntervalMin,
+                "pawnBlinkTime 必须 ≥ 0.03 且小于 pawnBlinkIntervalMin");
             Require(errors, c.lightIntensity >= 0.1f, "lightIntensity 必须 ≥ 0.1");
             Require(errors, c.shadowStrength >= 0f && c.shadowStrength <= 1f, "shadowStrength 必须在 0~1");
             Require(errors, c.bgmVolume >= 0f && c.bgmVolume <= 1f, "bgmVolume 必须在 0~1");

@@ -12,10 +12,12 @@
 - 松手：棋子自动朝“下一块平台”的方向抛物线起跳，蓄力决定跳跃距离。
 - 二维逻辑中的“向右/向上”会分别投影到等距画面的右上 / 左上，和 demo 的平台分布一致。
 - 落点完全离开下一块平台且没有踩回当前平台：坠落死亡。
-- 落在平台中心区域（`PlatformConfig.Radius` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。
+- 落在平台中心区域（`PlatformConfig.Radius` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。脚底光效和头顶飘字按连击数依次为绿、蓝、紫、金、橙、红（第 6 次及以上为红），连击越高，光环圈数、火花数量、字号越大（`Tool/ComboStyle.cs`，强度按 `comboMaxLimit` 归一化）。
+- 台子的中心点（中心判定圆、小青草、小羊站立点和起跳瞄准点）自动放在视觉中心，不需要配置：草从台面往上长，草根沿朝镜头方向挪 `(草高 × 0.25) / tan(相机俯角)`，让草丛下方 1/4 处在画面上正好落在台面几何中心（`GrassTuft.RootOffset` / `VisualAnchorRatio`，草高 = 2 × `PlatformConfig.Radius`，俯角由 `cameraOffsetX/Y/Z` 决定）。台面形状判定和贴图位置仍以几何中心为准。
 - 道具栏：界面下方 3 个道具框；开局赠送 1 个复活道具放在第一格。使用下方道具需要观看激励视频广告，完整播放后才消耗道具并生效；广告关闭/加载失败/未播放完成时不消耗道具、不生效；广告未就绪时道具不可用。
 - 金台：落地后过滤掉当前已有的道具，从 `ItemConfig` 道具池随机取 1 个放入道具框；没有空位则跳过。获得时屏幕中上方飘出“恭喜获得神秘道具”并渐隐，道具图标从金色台子里冒出、沿弧线飞进对应道具格，到达后格子才显示该道具（`GameUI.PlayItemGain`）。
 - 道具效果：复活（坠落时使用，回到上一个成功平台并保留分数/步数/增益）、100%跳跃（立刻跳到下一个平台中心）、限时积分翻倍、步数积分翻倍（HUD 展示剩余倒计时/剩余步数）。
+- 调试：Unity 编辑器里右上角音乐 / 音效开关下方有红色“必中”按钮，点击后不消耗道具、不看广告直接跳到下一个台子中心点（`#if UNITY_EDITOR`，微信小游戏等其他平台不编译进去）。
 - 死亡：有复活道具时可立即复活；没有则只能结算。
 
 ## 目录
@@ -30,8 +32,9 @@ Assets/Game/
     PlayerDataStore.cs      yueguang_player_data 本地存档、版本迁移
   Unit/                     实体单位（只放实体，动作和特效放 Action/）
     PlatformData.cs         平台数据 + 台子外观（配置贴图、水线、中心判定圆）
-    PlayerPiece.cs          棋子实体：矮脚马模型、逻辑位置、姿态部件（Facing / Visual / Spin）
+    PlayerPiece.cs          棋子实体：小绵羊模型、逻辑位置、姿态部件（Facing / Visual / Spin）
     RiverWater.cs           河面
+    GrassTuft.cs            台子中心的一捆小青草（起始台没有）
     PlatformGenerator.cs    平台池预生成、方向/距离/偏移/避免重叠；画面只保留上一个/当前/下一个三块台子
     BuffSystem.cs           道具栏（3 格）与 BuffType 定义
     AdService.cs            激励视频中间层（adEnabled 开关，默认模拟广告）
@@ -39,7 +42,7 @@ Assets/Game/
   Action/                   动作与特效（与 Unit 同级）
     ChargeAction.cs         蓄力压扁
     TurnAction.cs           转向下一块台子
-    JumpAction.cs           抛物线跳跃（矮脚马跃起姿态 / 贴图棋子前滚翻）
+    JumpAction.cs           抛物线跳跃（不翻滚：上升抬头、下落低头；贴图棋子在屏幕平面内倾斜并略微拉长）
     FallAction.cs           坠落、落水半身没入
     PawnShadowEffect.cs     棋子影子（台面 / 河面）
     PlatformPopAction.cs    台子弹出（起始台）
@@ -47,6 +50,8 @@ Assets/Game/
     WaterSplashEffect.cs    台子落水水花（扩散白沫光环 + 水珠）
     GoldLightEffect.cs      金色台子呼吸光
     CenterHitEffect.cs      中心命中光环 + 火花
+    BlinkAction.cs          贴图棋子站在台上时定时眨眼
+    GrassEatAction.cs       跳到中心时小青草被吃掉
     ScorePopEffect.cs       加分飘字（棋子头顶 +N，中心命中金黄色、普通白色）
     FloatingTextEffect.cs   屏幕飘字（恭喜获得神秘道具）
     ItemFlyEffect.cs        道具从金色台子飞进道具格
@@ -68,6 +73,9 @@ Assets/Resources/
   Config/BuffConfig.json     增益效果（Id、Name、Type、Value、Desc）
   Config/PlatformArtMeta.json 台子贴图实测顶面中心 / 宽度（tool.py art --write-meta 生成）
   UI/demo.jpg               表现参考图
+  UI/title.png              主界面标题图“小羊过河”（缺失时用文字标题）
+  UI/sheep_open_eye.png     棋子贴图（ConstConfig.pawnResourcePath = sheep_open_eye；轴心在底边中点，脚底踩在台面上；原图脸朝左，按下一个台子在屏幕左/右自动左右翻转；为空时用内置 3D 小绵羊）
+  UI/sheep_close_eye.png    眨眼闭眼图（pawnBlinkResourcePath，和睁眼图同尺寸对齐；站在台上每隔 pawnBlinkIntervalMin~Max 秒闭眼 pawnBlinkTime 秒，BlinkAction）
   UI/pf/                    台子贴图（PlatformConfig.PhotoPath / goldPlatformPath，如 pf/pf_1_1、pf/pf_gold）
   UI/item/                  道具图标（ItemConfig.PhotoPath，如 item/item_1）
   Audio/                    背景音乐与音效（资源名由 ConstConfig 的 bgmPath 等配置）

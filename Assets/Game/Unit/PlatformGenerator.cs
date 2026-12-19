@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
@@ -224,23 +224,29 @@ namespace GoldJump
             PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
             PlatformType type = PlatformType.Square;
             float startScale = config.startPlatformScale;
-            return BuildData(0, Vector2.zero, type, pc.Length * startScale, pc.Radius * startScale, pc.Angle,
+            PlatformData start = BuildData(0, Vector2.zero, type, pc.Length * startScale, pc.Radius * startScale, pc.Angle,
                 pc.PhotoPath.Trim(), false);
+            start.IsStart = true;
+            return start;
         }
 
-        static PlatformData BuildData(int step, Vector2 center, PlatformType type, float lengthPx, float centerRadiusPx,
+        PlatformData BuildData(int step, Vector2 center, PlatformType type, float lengthPx, float centerRadiusPx,
             float angle, string photoPath, bool gold)
         {
-            float inscribed = ConfigLoader.InscribedRadius(type, lengthPx);
+            // 台子的中心点（判定圆、小青草、小羊站立点）移到视觉中心：草丛在画面上正好位于台面中间（GrassTuft.RootOffset）；
+            // 判定圆不能超出移动后的位置到台面边缘的距离。
+            Vector2 centerOffset = ConfigLoader.VisualCenterOffset(config, centerRadiusPx);
+            float maxRadius = PlatformShape.DistanceToEdge(type, lengthPx, angle, centerOffset);
             return new PlatformData
             {
                 Index = step,
                 Step = step,
                 Center = center,
+                CenterOffsetPx = centerOffset,
                 LengthPx = lengthPx,
                 Angle = angle,
                 OuterRadiusPx = PlatformShape.CircumRadius(type, lengthPx),
-                InnerRadiusPx = Mathf.Clamp(centerRadiusPx, 0f, inscribed),
+                InnerRadiusPx = Mathf.Clamp(centerRadiusPx, 0f, maxRadius),
                 Type = type,
                 PhotoPath = photoPath,
                 IsGold = gold,

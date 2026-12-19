@@ -4,7 +4,7 @@
       "Id": 1,
       "PhotoPath": "pf/pf_1_1",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -13,7 +13,7 @@
       "Id": 2,
       "PhotoPath": "pf/pf_1_2",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -22,7 +22,7 @@
       "Id": 3,
       "PhotoPath": "pf/pf_1_3",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -31,7 +31,7 @@
       "Id": 4,
       "PhotoPath": "pf/pf_1_4",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -40,7 +40,7 @@
       "Id": 5,
       "PhotoPath": "pf/pf_1_5",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -49,7 +49,7 @@
       "Id": 6,
       "PhotoPath": "pf/pf_1_6",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -58,7 +58,7 @@
       "Id": 7,
       "PhotoPath": "pf/pf_1_7",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -67,7 +67,7 @@
       "Id": 8,
       "PhotoPath": "pf/pf_1_8",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -76,7 +76,7 @@
       "Id": 9,
       "PhotoPath": "pf/pf_1_9",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -85,7 +85,7 @@
       "Id": 10,
       "PhotoPath": "pf/pf_1_10",
       "Typ": 1,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 75.0,
       "Angle": 45.0,
       "Weight": 10.0
@@ -94,7 +94,7 @@
       "Id": 11,
       "PhotoPath": "pf/pf_2_1",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -103,7 +103,7 @@
       "Id": 12,
       "PhotoPath": "pf/pf_2_2",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -112,7 +112,7 @@
       "Id": 13,
       "PhotoPath": "pf/pf_2_3",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -121,7 +121,7 @@
       "Id": 14,
       "PhotoPath": "pf/pf_2_4",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -130,7 +130,7 @@
       "Id": 15,
       "PhotoPath": "pf/pf_2_5",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -139,7 +139,7 @@
       "Id": 16,
       "PhotoPath": "pf/pf_2_6",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -148,7 +148,7 @@
       "Id": 17,
       "PhotoPath": "pf/pf_2_7",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -157,7 +157,7 @@
       "Id": 18,
       "PhotoPath": "pf/pf_2_8",
       "Typ": 2,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 100.0,
       "Angle": 45.0,
       "Weight": 12.5
@@ -166,7 +166,7 @@
       "Id": 19,
       "PhotoPath": "pf/pf_3_1",
       "Typ": 3,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 135.0,
       "Angle": 60.0,
       "Weight": 20.0
@@ -175,7 +175,7 @@
       "Id": 20,
       "PhotoPath": "pf/pf_3_2",
       "Typ": 3,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 135.0,
       "Angle": 60.0,
       "Weight": 20.0
@@ -184,7 +184,7 @@
       "Id": 21,
       "PhotoPath": "pf/pf_3_3",
       "Typ": 3,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 135.0,
       "Angle": 60.0,
       "Weight": 20.0
@@ -193,7 +193,7 @@
       "Id": 22,
       "PhotoPath": "pf/pf_3_4",
       "Typ": 3,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 135.0,
       "Angle": 60.0,
       "Weight": 20.0
@@ -202,7 +202,7 @@
       "Id": 23,
       "PhotoPath": "pf/pf_3_5",
       "Typ": 3,
-      "Radius": 10.0,
+      "Radius": 12.0,
       "Length": 135.0,
       "Angle": 60.0,
       "Weight": 20.0

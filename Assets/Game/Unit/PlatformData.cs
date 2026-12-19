@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace GoldJump
 {
@@ -7,7 +7,13 @@ namespace GoldJump
     {
         public int Index;
         public int Step;
+        /// <summary>台子的几何中心（逻辑坐标）：台面形状、贴图位置、台子间距都以它为准。</summary>
         public Vector2 Center;
+        /// <summary>
+        /// 中心点相对几何中心的偏移（设计像素）：往屏幕下方移，让草丛在画面上看起来正好在台面中间（GrassTuft.RootOffset）；
+        /// 中心判定圆、小青草、小羊站立点、起跳瞄准点都使用偏移后的 HitCenter。
+        /// </summary>
+        public Vector2 CenterOffsetPx;
         /// <summary>台面尺寸（设计像素，已按分段缩小）：圆形为半径，正方形 / 等边三角形为边长。对应 PlatformConfig.Length。</summary>
         public float LengthPx;
         /// <summary>摆放角度（度）：台面的边与 x 轴（屏幕水平方向）的夹角。对应 PlatformConfig.Angle。</summary>
@@ -19,6 +25,8 @@ namespace GoldJump
         public PlatformType Type;
         public string PhotoPath;
         public bool IsGold;
+        /// <summary>是否是开局的起始台（小羊一开始站在它的中心）。</summary>
+        public bool IsStart;
         public bool GoldRewardConsumed;
         public GameObject View;
 
@@ -52,6 +60,18 @@ namespace GoldJump
         public float InnerRadiusWorld
         {
             get { return InnerRadiusPx / ConfigLoader.PixelsPerUnit; }
+        }
+
+        /// <summary>中心点偏移（世界单位）。</summary>
+        public Vector2 CenterOffsetWorld
+        {
+            get { return CenterOffsetPx / ConfigLoader.PixelsPerUnit; }
+        }
+
+        /// <summary>中心判定圆的圆心、小青草和小羊站立的位置（逻辑坐标）= Center + CenterOffsetWorld。</summary>
+        public Vector2 HitCenter
+        {
+            get { return Center + CenterOffsetWorld; }
         }
 
         public float HalfSizeWorld
@@ -90,6 +110,9 @@ namespace GoldJump
         bool gold;
         Transform visual;
 
+        /// <summary>台面中心的小青草；起始台没有，为 null。</summary>
+        public GrassTuft Grass { get; private set; }
+
         public void Build(PlatformData data, ConstConfig config)
         {
             gold = data.IsGold;
@@ -113,6 +136,12 @@ namespace GoldJump
             {
                 visual.position = transform.position + cam.transform.forward * PlatformDepthOffset;
                 ApplyWaterline(data, config, cam);
+            }
+
+            // 台面中心的一捆小青草（起始台小羊一开始就站在中心，不放）。挂在 Visual 下，跟着台子一起下落、回弹。
+            if (!data.IsStart)
+            {
+                Grass = GrassTuft.Create(visual, IsoWorld.ToWorld(data.HitCenter), data.InnerRadiusWorld);
             }
 
             if (data.Index == 0)
