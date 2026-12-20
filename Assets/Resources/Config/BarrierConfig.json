@@ -2,93 +2,7107 @@
   "items": [
     {
       "Id": 1,
-      "startStep": 0,
-      "endStep": 9,
-      "scaleReduceMin": 0.0,
-      "scaleReduceMax": 0.0,
+      "pfTotalNum": 6,
+      "scaleReduceMin": 0.02,
+      "scaleReduceMax": 0.05,
       "shrinkProbability": 0.0,
-      "goldProbability": 0.0
+      "energyMax": 0
     },
     {
       "Id": 2,
-      "startStep": 10,
-      "endStep": 19,
-      "scaleReduceMin": 0.01,
-      "scaleReduceMax": 0.0500000000000001,
-      "shrinkProbability": 0.05,
-      "goldProbability": 0.01
+      "pfTotalNum": 6,
+      "scaleReduceMin": 0.025,
+      "scaleReduceMax": 0.058,
+      "shrinkProbability": 0.03,
+      "energyMax": 0
     },
     {
       "Id": 3,
-      "startStep": 20,
-      "endStep": 29,
-      "scaleReduceMin": 0.0499999999999997,
-      "scaleReduceMax": 0.1,
-      "shrinkProbability": 0.15,
-      "goldProbability": 0.015
+      "pfTotalNum": 8,
+      "scaleReduceMin": 0.06,
+      "scaleReduceMax": 0.12,
+      "shrinkProbability": 0.18,
+      "energyMax": 0
     },
     {
       "Id": 4,
-      "startStep": 30,
-      "endStep": 44,
-      "scaleReduceMin": 0.0999999999999998,
-      "scaleReduceMax": 0.15,
-      "shrinkProbability": 0.25,
-      "goldProbability": 0.02
+      "pfTotalNum": 8,
+      "scaleReduceMin": 0.0604,
+      "scaleReduceMax": 0.1207,
+      "shrinkProbability": 0.1812,
+      "energyMax": 0
     },
     {
       "Id": 5,
-      "startStep": 45,
-      "endStep": 59,
-      "scaleReduceMin": 0.15,
-      "scaleReduceMax": 0.2,
-      "shrinkProbability": 0.3,
-      "goldProbability": 0.025
+      "pfTotalNum": 8,
+      "scaleReduceMin": 0.0607,
+      "scaleReduceMax": 0.1213,
+      "shrinkProbability": 0.1824,
+      "energyMax": 0
     },
     {
       "Id": 6,
-      "startStep": 60,
-      "endStep": 79,
-      "scaleReduceMin": 0.2,
-      "scaleReduceMax": 0.25,
-      "shrinkProbability": 0.35,
-      "goldProbability": 0.03
+      "pfTotalNum": 8,
+      "scaleReduceMin": 0.0611,
+      "scaleReduceMax": 0.1219,
+      "shrinkProbability": 0.1835,
+      "energyMax": 0
     },
     {
       "Id": 7,
-      "startStep": 80,
-      "endStep": 99,
-      "scaleReduceMin": 0.25,
-      "scaleReduceMax": 0.3,
-      "shrinkProbability": 0.36,
-      "goldProbability": 0.035
+      "pfTotalNum": 9,
+      "scaleReduceMin": 0.0614,
+      "scaleReduceMax": 0.1225,
+      "shrinkProbability": 0.1846,
+      "energyMax": 0
     },
     {
       "Id": 8,
-      "startStep": 100,
-      "endStep": 129,
-      "scaleReduceMin": 0.3,
-      "scaleReduceMax": 0.35,
-      "shrinkProbability": 0.37,
-      "goldProbability": 0.04
+      "pfTotalNum": 9,
+      "scaleReduceMin": 0.0618,
+      "scaleReduceMax": 0.1231,
+      "shrinkProbability": 0.1856,
+      "energyMax": 20
     },
     {
       "Id": 9,
-      "startStep": 130,
-      "endStep": 169,
-      "scaleReduceMin": 0.35,
-      "scaleReduceMax": 0.4,
-      "shrinkProbability": 0.38,
-      "goldProbability": 0.045
+      "pfTotalNum": 15,
+      "scaleReduceMin": 0.0621,
+      "scaleReduceMax": 0.1237,
+      "shrinkProbability": 0.1867,
+      "energyMax": 25
     },
     {
       "Id": 10,
-      "startStep": 170,
-      "endStep": 999,
-      "scaleReduceMin": 0.4,
-      "scaleReduceMax": 0.45,
-      "shrinkProbability": 0.39,
-      "goldProbability": 0.05
+      "pfTotalNum": 16,
+      "scaleReduceMin": 0.0624,
+      "scaleReduceMax": 0.1243,
+      "shrinkProbability": 0.1878,
+      "energyMax": 25
+    },
+    {
+      "Id": 11,
+      "pfTotalNum": 17,
+      "scaleReduceMin": 0.0627,
+      "scaleReduceMax": 0.1249,
+      "shrinkProbability": 0.1888,
+      "energyMax": 25
+    },
+    {
+      "Id": 12,
+      "pfTotalNum": 18,
+      "scaleReduceMin": 0.0631,
+      "scaleReduceMax": 0.1255,
+      "shrinkProbability": 0.1898,
+      "energyMax": 25
+    },
+    {
+      "Id": 13,
+      "pfTotalNum": 19,
+      "scaleReduceMin": 0.0634,
+      "scaleReduceMax": 0.1261,
+      "shrinkProbability": 0.1909,
+      "energyMax": 25
+    },
+    {
+      "Id": 14,
+      "pfTotalNum": 20,
+      "scaleReduceMin": 0.0637,
+      "scaleReduceMax": 0.1267,
+      "shrinkProbability": 0.1919,
+      "energyMax": 25
+    },
+    {
+      "Id": 15,
+      "pfTotalNum": 21,
+      "scaleReduceMin": 0.064,
+      "scaleReduceMax": 0.1272,
+      "shrinkProbability": 0.1929,
+      "energyMax": 25
+    },
+    {
+      "Id": 16,
+      "pfTotalNum": 22,
+      "scaleReduceMin": 0.0644,
+      "scaleReduceMax": 0.1278,
+      "shrinkProbability": 0.194,
+      "energyMax": 25
+    },
+    {
+      "Id": 17,
+      "pfTotalNum": 23,
+      "scaleReduceMin": 0.0647,
+      "scaleReduceMax": 0.1284,
+      "shrinkProbability": 0.195,
+      "energyMax": 25
+    },
+    {
+      "Id": 18,
+      "pfTotalNum": 24,
+      "scaleReduceMin": 0.065,
+      "scaleReduceMax": 0.1289,
+      "shrinkProbability": 0.196,
+      "energyMax": 25
+    },
+    {
+      "Id": 19,
+      "pfTotalNum": 25,
+      "scaleReduceMin": 0.0653,
+      "scaleReduceMax": 0.1295,
+      "shrinkProbability": 0.197,
+      "energyMax": 25
+    },
+    {
+      "Id": 20,
+      "pfTotalNum": 26,
+      "scaleReduceMin": 0.0656,
+      "scaleReduceMax": 0.1301,
+      "shrinkProbability": 0.198,
+      "energyMax": 35
+    },
+    {
+      "Id": 21,
+      "pfTotalNum": 27,
+      "scaleReduceMin": 0.0659,
+      "scaleReduceMax": 0.1306,
+      "shrinkProbability": 0.199,
+      "energyMax": 35
+    },
+    {
+      "Id": 22,
+      "pfTotalNum": 28,
+      "scaleReduceMin": 0.0662,
+      "scaleReduceMax": 0.1312,
+      "shrinkProbability": 0.2,
+      "energyMax": 35
+    },
+    {
+      "Id": 23,
+      "pfTotalNum": 29,
+      "scaleReduceMin": 0.0666,
+      "scaleReduceMax": 0.1317,
+      "shrinkProbability": 0.201,
+      "energyMax": 35
+    },
+    {
+      "Id": 24,
+      "pfTotalNum": 30,
+      "scaleReduceMin": 0.0669,
+      "scaleReduceMax": 0.1323,
+      "shrinkProbability": 0.202,
+      "energyMax": 35
+    },
+    {
+      "Id": 25,
+      "pfTotalNum": 31,
+      "scaleReduceMin": 0.0672,
+      "scaleReduceMax": 0.1329,
+      "shrinkProbability": 0.203,
+      "energyMax": 35
+    },
+    {
+      "Id": 26,
+      "pfTotalNum": 32,
+      "scaleReduceMin": 0.0675,
+      "scaleReduceMax": 0.1334,
+      "shrinkProbability": 0.204,
+      "energyMax": 35
+    },
+    {
+      "Id": 27,
+      "pfTotalNum": 33,
+      "scaleReduceMin": 0.0678,
+      "scaleReduceMax": 0.134,
+      "shrinkProbability": 0.205,
+      "energyMax": 35
+    },
+    {
+      "Id": 28,
+      "pfTotalNum": 34,
+      "scaleReduceMin": 0.0681,
+      "scaleReduceMax": 0.1345,
+      "shrinkProbability": 0.206,
+      "energyMax": 35
+    },
+    {
+      "Id": 29,
+      "pfTotalNum": 35,
+      "scaleReduceMin": 0.0684,
+      "scaleReduceMax": 0.1351,
+      "shrinkProbability": 0.207,
+      "energyMax": 35
+    },
+    {
+      "Id": 30,
+      "pfTotalNum": 36,
+      "scaleReduceMin": 0.0687,
+      "scaleReduceMax": 0.1356,
+      "shrinkProbability": 0.208,
+      "energyMax": 35
+    },
+    {
+      "Id": 31,
+      "pfTotalNum": 37,
+      "scaleReduceMin": 0.069,
+      "scaleReduceMax": 0.1362,
+      "shrinkProbability": 0.209,
+      "energyMax": 35
+    },
+    {
+      "Id": 32,
+      "pfTotalNum": 38,
+      "scaleReduceMin": 0.0693,
+      "scaleReduceMax": 0.1367,
+      "shrinkProbability": 0.2099,
+      "energyMax": 35
+    },
+    {
+      "Id": 33,
+      "pfTotalNum": 39,
+      "scaleReduceMin": 0.0696,
+      "scaleReduceMax": 0.1373,
+      "shrinkProbability": 0.2109,
+      "energyMax": 35
+    },
+    {
+      "Id": 34,
+      "pfTotalNum": 40,
+      "scaleReduceMin": 0.0699,
+      "scaleReduceMax": 0.1378,
+      "shrinkProbability": 0.2119,
+      "energyMax": 60
+    },
+    {
+      "Id": 35,
+      "pfTotalNum": 41,
+      "scaleReduceMin": 0.0702,
+      "scaleReduceMax": 0.1384,
+      "shrinkProbability": 0.2129,
+      "energyMax": 60
+    },
+    {
+      "Id": 36,
+      "pfTotalNum": 42,
+      "scaleReduceMin": 0.0705,
+      "scaleReduceMax": 0.1389,
+      "shrinkProbability": 0.2138,
+      "energyMax": 60
+    },
+    {
+      "Id": 37,
+      "pfTotalNum": 43,
+      "scaleReduceMin": 0.0709,
+      "scaleReduceMax": 0.1394,
+      "shrinkProbability": 0.2148,
+      "energyMax": 60
+    },
+    {
+      "Id": 38,
+      "pfTotalNum": 44,
+      "scaleReduceMin": 0.0712,
+      "scaleReduceMax": 0.14,
+      "shrinkProbability": 0.2158,
+      "energyMax": 60
+    },
+    {
+      "Id": 39,
+      "pfTotalNum": 45,
+      "scaleReduceMin": 0.0715,
+      "scaleReduceMax": 0.1405,
+      "shrinkProbability": 0.2168,
+      "energyMax": 60
+    },
+    {
+      "Id": 40,
+      "pfTotalNum": 46,
+      "scaleReduceMin": 0.0718,
+      "scaleReduceMax": 0.1411,
+      "shrinkProbability": 0.2177,
+      "energyMax": 60
+    },
+    {
+      "Id": 41,
+      "pfTotalNum": 47,
+      "scaleReduceMin": 0.0721,
+      "scaleReduceMax": 0.1416,
+      "shrinkProbability": 0.2187,
+      "energyMax": 60
+    },
+    {
+      "Id": 42,
+      "pfTotalNum": 48,
+      "scaleReduceMin": 0.0724,
+      "scaleReduceMax": 0.1422,
+      "shrinkProbability": 0.2197,
+      "energyMax": 60
+    },
+    {
+      "Id": 43,
+      "pfTotalNum": 49,
+      "scaleReduceMin": 0.0727,
+      "scaleReduceMax": 0.1427,
+      "shrinkProbability": 0.2206,
+      "energyMax": 60
+    },
+    {
+      "Id": 44,
+      "pfTotalNum": 50,
+      "scaleReduceMin": 0.073,
+      "scaleReduceMax": 0.1432,
+      "shrinkProbability": 0.2216,
+      "energyMax": 85
+    },
+    {
+      "Id": 45,
+      "pfTotalNum": 51,
+      "scaleReduceMin": 0.0733,
+      "scaleReduceMax": 0.1438,
+      "shrinkProbability": 0.2226,
+      "energyMax": 85
+    },
+    {
+      "Id": 46,
+      "pfTotalNum": 52,
+      "scaleReduceMin": 0.0736,
+      "scaleReduceMax": 0.1443,
+      "shrinkProbability": 0.2235,
+      "energyMax": 85
+    },
+    {
+      "Id": 47,
+      "pfTotalNum": 53,
+      "scaleReduceMin": 0.0739,
+      "scaleReduceMax": 0.1448,
+      "shrinkProbability": 0.2245,
+      "energyMax": 85
+    },
+    {
+      "Id": 48,
+      "pfTotalNum": 54,
+      "scaleReduceMin": 0.0742,
+      "scaleReduceMax": 0.1454,
+      "shrinkProbability": 0.2254,
+      "energyMax": 85
+    },
+    {
+      "Id": 49,
+      "pfTotalNum": 55,
+      "scaleReduceMin": 0.0745,
+      "scaleReduceMax": 0.1459,
+      "shrinkProbability": 0.2264,
+      "energyMax": 85
+    },
+    {
+      "Id": 50,
+      "pfTotalNum": 56,
+      "scaleReduceMin": 0.0748,
+      "scaleReduceMax": 0.1464,
+      "shrinkProbability": 0.2274,
+      "energyMax": 85
+    },
+    {
+      "Id": 51,
+      "pfTotalNum": 57,
+      "scaleReduceMin": 0.0751,
+      "scaleReduceMax": 0.147,
+      "shrinkProbability": 0.2283,
+      "energyMax": 85
+    },
+    {
+      "Id": 52,
+      "pfTotalNum": 58,
+      "scaleReduceMin": 0.0754,
+      "scaleReduceMax": 0.1475,
+      "shrinkProbability": 0.2293,
+      "energyMax": 85
+    },
+    {
+      "Id": 53,
+      "pfTotalNum": 59,
+      "scaleReduceMin": 0.0757,
+      "scaleReduceMax": 0.148,
+      "shrinkProbability": 0.2302,
+      "energyMax": 85
+    },
+    {
+      "Id": 54,
+      "pfTotalNum": 60,
+      "scaleReduceMin": 0.076,
+      "scaleReduceMax": 0.1486,
+      "shrinkProbability": 0.2312,
+      "energyMax": 100
+    },
+    {
+      "Id": 55,
+      "pfTotalNum": 61,
+      "scaleReduceMin": 0.0762,
+      "scaleReduceMax": 0.1491,
+      "shrinkProbability": 0.2321,
+      "energyMax": 100
+    },
+    {
+      "Id": 56,
+      "pfTotalNum": 62,
+      "scaleReduceMin": 0.0765,
+      "scaleReduceMax": 0.1496,
+      "shrinkProbability": 0.2331,
+      "energyMax": 100
+    },
+    {
+      "Id": 57,
+      "pfTotalNum": 63,
+      "scaleReduceMin": 0.0768,
+      "scaleReduceMax": 0.1502,
+      "shrinkProbability": 0.234,
+      "energyMax": 100
+    },
+    {
+      "Id": 58,
+      "pfTotalNum": 64,
+      "scaleReduceMin": 0.0771,
+      "scaleReduceMax": 0.1507,
+      "shrinkProbability": 0.235,
+      "energyMax": 100
+    },
+    {
+      "Id": 59,
+      "pfTotalNum": 65,
+      "scaleReduceMin": 0.0774,
+      "scaleReduceMax": 0.1512,
+      "shrinkProbability": 0.2359,
+      "energyMax": 100
+    },
+    {
+      "Id": 60,
+      "pfTotalNum": 66,
+      "scaleReduceMin": 0.0777,
+      "scaleReduceMax": 0.1518,
+      "shrinkProbability": 0.2369,
+      "energyMax": 100
+    },
+    {
+      "Id": 61,
+      "pfTotalNum": 67,
+      "scaleReduceMin": 0.078,
+      "scaleReduceMax": 0.1523,
+      "shrinkProbability": 0.2378,
+      "energyMax": 100
+    },
+    {
+      "Id": 62,
+      "pfTotalNum": 68,
+      "scaleReduceMin": 0.0783,
+      "scaleReduceMax": 0.1528,
+      "shrinkProbability": 0.2388,
+      "energyMax": 100
+    },
+    {
+      "Id": 63,
+      "pfTotalNum": 69,
+      "scaleReduceMin": 0.0786,
+      "scaleReduceMax": 0.1534,
+      "shrinkProbability": 0.2397,
+      "energyMax": 100
+    },
+    {
+      "Id": 64,
+      "pfTotalNum": 70,
+      "scaleReduceMin": 0.0789,
+      "scaleReduceMax": 0.1539,
+      "shrinkProbability": 0.2407,
+      "energyMax": 100
+    },
+    {
+      "Id": 65,
+      "pfTotalNum": 71,
+      "scaleReduceMin": 0.0792,
+      "scaleReduceMax": 0.1544,
+      "shrinkProbability": 0.2416,
+      "energyMax": 100
+    },
+    {
+      "Id": 66,
+      "pfTotalNum": 72,
+      "scaleReduceMin": 0.0795,
+      "scaleReduceMax": 0.1549,
+      "shrinkProbability": 0.2426,
+      "energyMax": 100
+    },
+    {
+      "Id": 67,
+      "pfTotalNum": 73,
+      "scaleReduceMin": 0.0798,
+      "scaleReduceMax": 0.1555,
+      "shrinkProbability": 0.2435,
+      "energyMax": 100
+    },
+    {
+      "Id": 68,
+      "pfTotalNum": 74,
+      "scaleReduceMin": 0.0801,
+      "scaleReduceMax": 0.156,
+      "shrinkProbability": 0.2444,
+      "energyMax": 100
+    },
+    {
+      "Id": 69,
+      "pfTotalNum": 75,
+      "scaleReduceMin": 0.0804,
+      "scaleReduceMax": 0.1565,
+      "shrinkProbability": 0.2454,
+      "energyMax": 100
+    },
+    {
+      "Id": 70,
+      "pfTotalNum": 76,
+      "scaleReduceMin": 0.0807,
+      "scaleReduceMax": 0.157,
+      "shrinkProbability": 0.2463,
+      "energyMax": 100
+    },
+    {
+      "Id": 71,
+      "pfTotalNum": 77,
+      "scaleReduceMin": 0.081,
+      "scaleReduceMax": 0.1576,
+      "shrinkProbability": 0.2473,
+      "energyMax": 100
+    },
+    {
+      "Id": 72,
+      "pfTotalNum": 78,
+      "scaleReduceMin": 0.0813,
+      "scaleReduceMax": 0.1581,
+      "shrinkProbability": 0.2482,
+      "energyMax": 100
+    },
+    {
+      "Id": 73,
+      "pfTotalNum": 79,
+      "scaleReduceMin": 0.0816,
+      "scaleReduceMax": 0.1586,
+      "shrinkProbability": 0.2491,
+      "energyMax": 100
+    },
+    {
+      "Id": 74,
+      "pfTotalNum": 80,
+      "scaleReduceMin": 0.0818,
+      "scaleReduceMax": 0.1591,
+      "shrinkProbability": 0.2501,
+      "energyMax": 100
+    },
+    {
+      "Id": 75,
+      "pfTotalNum": 81,
+      "scaleReduceMin": 0.0821,
+      "scaleReduceMax": 0.1597,
+      "shrinkProbability": 0.251,
+      "energyMax": 100
+    },
+    {
+      "Id": 76,
+      "pfTotalNum": 82,
+      "scaleReduceMin": 0.0824,
+      "scaleReduceMax": 0.1602,
+      "shrinkProbability": 0.252,
+      "energyMax": 100
+    },
+    {
+      "Id": 77,
+      "pfTotalNum": 83,
+      "scaleReduceMin": 0.0827,
+      "scaleReduceMax": 0.1607,
+      "shrinkProbability": 0.2529,
+      "energyMax": 100
+    },
+    {
+      "Id": 78,
+      "pfTotalNum": 84,
+      "scaleReduceMin": 0.083,
+      "scaleReduceMax": 0.1612,
+      "shrinkProbability": 0.2538,
+      "energyMax": 100
+    },
+    {
+      "Id": 79,
+      "pfTotalNum": 85,
+      "scaleReduceMin": 0.0833,
+      "scaleReduceMax": 0.1617,
+      "shrinkProbability": 0.2548,
+      "energyMax": 100
+    },
+    {
+      "Id": 80,
+      "pfTotalNum": 86,
+      "scaleReduceMin": 0.0836,
+      "scaleReduceMax": 0.1623,
+      "shrinkProbability": 0.2557,
+      "energyMax": 100
+    },
+    {
+      "Id": 81,
+      "pfTotalNum": 87,
+      "scaleReduceMin": 0.0839,
+      "scaleReduceMax": 0.1628,
+      "shrinkProbability": 0.2566,
+      "energyMax": 100
+    },
+    {
+      "Id": 82,
+      "pfTotalNum": 88,
+      "scaleReduceMin": 0.0842,
+      "scaleReduceMax": 0.1633,
+      "shrinkProbability": 0.2576,
+      "energyMax": 100
+    },
+    {
+      "Id": 83,
+      "pfTotalNum": 89,
+      "scaleReduceMin": 0.0845,
+      "scaleReduceMax": 0.1638,
+      "shrinkProbability": 0.2585,
+      "energyMax": 100
+    },
+    {
+      "Id": 84,
+      "pfTotalNum": 90,
+      "scaleReduceMin": 0.0848,
+      "scaleReduceMax": 0.1644,
+      "shrinkProbability": 0.2594,
+      "energyMax": 100
+    },
+    {
+      "Id": 85,
+      "pfTotalNum": 91,
+      "scaleReduceMin": 0.085,
+      "scaleReduceMax": 0.1649,
+      "shrinkProbability": 0.2604,
+      "energyMax": 100
+    },
+    {
+      "Id": 86,
+      "pfTotalNum": 92,
+      "scaleReduceMin": 0.0853,
+      "scaleReduceMax": 0.1654,
+      "shrinkProbability": 0.2613,
+      "energyMax": 100
+    },
+    {
+      "Id": 87,
+      "pfTotalNum": 93,
+      "scaleReduceMin": 0.0856,
+      "scaleReduceMax": 0.1659,
+      "shrinkProbability": 0.2622,
+      "energyMax": 100
+    },
+    {
+      "Id": 88,
+      "pfTotalNum": 94,
+      "scaleReduceMin": 0.0859,
+      "scaleReduceMax": 0.1664,
+      "shrinkProbability": 0.2631,
+      "energyMax": 100
+    },
+    {
+      "Id": 89,
+      "pfTotalNum": 95,
+      "scaleReduceMin": 0.0862,
+      "scaleReduceMax": 0.167,
+      "shrinkProbability": 0.2641,
+      "energyMax": 100
+    },
+    {
+      "Id": 90,
+      "pfTotalNum": 96,
+      "scaleReduceMin": 0.0865,
+      "scaleReduceMax": 0.1675,
+      "shrinkProbability": 0.265,
+      "energyMax": 100
+    },
+    {
+      "Id": 91,
+      "pfTotalNum": 97,
+      "scaleReduceMin": 0.0868,
+      "scaleReduceMax": 0.168,
+      "shrinkProbability": 0.2659,
+      "energyMax": 100
+    },
+    {
+      "Id": 92,
+      "pfTotalNum": 98,
+      "scaleReduceMin": 0.0871,
+      "scaleReduceMax": 0.1685,
+      "shrinkProbability": 0.2669,
+      "energyMax": 100
+    },
+    {
+      "Id": 93,
+      "pfTotalNum": 99,
+      "scaleReduceMin": 0.0874,
+      "scaleReduceMax": 0.169,
+      "shrinkProbability": 0.2678,
+      "energyMax": 100
+    },
+    {
+      "Id": 94,
+      "pfTotalNum": 100,
+      "scaleReduceMin": 0.0877,
+      "scaleReduceMax": 0.1695,
+      "shrinkProbability": 0.2687,
+      "energyMax": 100
+    },
+    {
+      "Id": 95,
+      "pfTotalNum": 101,
+      "scaleReduceMin": 0.0879,
+      "scaleReduceMax": 0.1701,
+      "shrinkProbability": 0.2696,
+      "energyMax": 100
+    },
+    {
+      "Id": 96,
+      "pfTotalNum": 102,
+      "scaleReduceMin": 0.0882,
+      "scaleReduceMax": 0.1706,
+      "shrinkProbability": 0.2706,
+      "energyMax": 100
+    },
+    {
+      "Id": 97,
+      "pfTotalNum": 103,
+      "scaleReduceMin": 0.0885,
+      "scaleReduceMax": 0.1711,
+      "shrinkProbability": 0.2715,
+      "energyMax": 100
+    },
+    {
+      "Id": 98,
+      "pfTotalNum": 104,
+      "scaleReduceMin": 0.0888,
+      "scaleReduceMax": 0.1716,
+      "shrinkProbability": 0.2724,
+      "energyMax": 100
+    },
+    {
+      "Id": 99,
+      "pfTotalNum": 105,
+      "scaleReduceMin": 0.0891,
+      "scaleReduceMax": 0.1721,
+      "shrinkProbability": 0.2733,
+      "energyMax": 100
+    },
+    {
+      "Id": 100,
+      "pfTotalNum": 106,
+      "scaleReduceMin": 0.0894,
+      "scaleReduceMax": 0.1726,
+      "shrinkProbability": 0.2743,
+      "energyMax": 100
+    },
+    {
+      "Id": 101,
+      "pfTotalNum": 107,
+      "scaleReduceMin": 0.0897,
+      "scaleReduceMax": 0.1732,
+      "shrinkProbability": 0.2752,
+      "energyMax": 100
+    },
+    {
+      "Id": 102,
+      "pfTotalNum": 108,
+      "scaleReduceMin": 0.09,
+      "scaleReduceMax": 0.1737,
+      "shrinkProbability": 0.2761,
+      "energyMax": 100
+    },
+    {
+      "Id": 103,
+      "pfTotalNum": 109,
+      "scaleReduceMin": 0.0902,
+      "scaleReduceMax": 0.1742,
+      "shrinkProbability": 0.277,
+      "energyMax": 100
+    },
+    {
+      "Id": 104,
+      "pfTotalNum": 110,
+      "scaleReduceMin": 0.0905,
+      "scaleReduceMax": 0.1747,
+      "shrinkProbability": 0.2779,
+      "energyMax": 100
+    },
+    {
+      "Id": 105,
+      "pfTotalNum": 111,
+      "scaleReduceMin": 0.0908,
+      "scaleReduceMax": 0.1752,
+      "shrinkProbability": 0.2789,
+      "energyMax": 100
+    },
+    {
+      "Id": 106,
+      "pfTotalNum": 112,
+      "scaleReduceMin": 0.0911,
+      "scaleReduceMax": 0.1757,
+      "shrinkProbability": 0.2798,
+      "energyMax": 100
+    },
+    {
+      "Id": 107,
+      "pfTotalNum": 113,
+      "scaleReduceMin": 0.0914,
+      "scaleReduceMax": 0.1762,
+      "shrinkProbability": 0.2807,
+      "energyMax": 100
+    },
+    {
+      "Id": 108,
+      "pfTotalNum": 114,
+      "scaleReduceMin": 0.0917,
+      "scaleReduceMax": 0.1768,
+      "shrinkProbability": 0.2816,
+      "energyMax": 100
+    },
+    {
+      "Id": 109,
+      "pfTotalNum": 115,
+      "scaleReduceMin": 0.092,
+      "scaleReduceMax": 0.1773,
+      "shrinkProbability": 0.2825,
+      "energyMax": 100
+    },
+    {
+      "Id": 110,
+      "pfTotalNum": 116,
+      "scaleReduceMin": 0.0923,
+      "scaleReduceMax": 0.1778,
+      "shrinkProbability": 0.2835,
+      "energyMax": 100
+    },
+    {
+      "Id": 111,
+      "pfTotalNum": 117,
+      "scaleReduceMin": 0.0925,
+      "scaleReduceMax": 0.1783,
+      "shrinkProbability": 0.2844,
+      "energyMax": 100
+    },
+    {
+      "Id": 112,
+      "pfTotalNum": 118,
+      "scaleReduceMin": 0.0928,
+      "scaleReduceMax": 0.1788,
+      "shrinkProbability": 0.2853,
+      "energyMax": 100
+    },
+    {
+      "Id": 113,
+      "pfTotalNum": 119,
+      "scaleReduceMin": 0.0931,
+      "scaleReduceMax": 0.1793,
+      "shrinkProbability": 0.2862,
+      "energyMax": 100
+    },
+    {
+      "Id": 114,
+      "pfTotalNum": 120,
+      "scaleReduceMin": 0.0934,
+      "scaleReduceMax": 0.1798,
+      "shrinkProbability": 0.2871,
+      "energyMax": 100
+    },
+    {
+      "Id": 115,
+      "pfTotalNum": 121,
+      "scaleReduceMin": 0.0937,
+      "scaleReduceMax": 0.1803,
+      "shrinkProbability": 0.2881,
+      "energyMax": 100
+    },
+    {
+      "Id": 116,
+      "pfTotalNum": 122,
+      "scaleReduceMin": 0.094,
+      "scaleReduceMax": 0.1809,
+      "shrinkProbability": 0.289,
+      "energyMax": 100
+    },
+    {
+      "Id": 117,
+      "pfTotalNum": 123,
+      "scaleReduceMin": 0.0943,
+      "scaleReduceMax": 0.1814,
+      "shrinkProbability": 0.2899,
+      "energyMax": 100
+    },
+    {
+      "Id": 118,
+      "pfTotalNum": 124,
+      "scaleReduceMin": 0.0945,
+      "scaleReduceMax": 0.1819,
+      "shrinkProbability": 0.2908,
+      "energyMax": 100
+    },
+    {
+      "Id": 119,
+      "pfTotalNum": 125,
+      "scaleReduceMin": 0.0948,
+      "scaleReduceMax": 0.1824,
+      "shrinkProbability": 0.2917,
+      "energyMax": 100
+    },
+    {
+      "Id": 120,
+      "pfTotalNum": 126,
+      "scaleReduceMin": 0.0951,
+      "scaleReduceMax": 0.1829,
+      "shrinkProbability": 0.2926,
+      "energyMax": 100
+    },
+    {
+      "Id": 121,
+      "pfTotalNum": 127,
+      "scaleReduceMin": 0.0954,
+      "scaleReduceMax": 0.1834,
+      "shrinkProbability": 0.2935,
+      "energyMax": 100
+    },
+    {
+      "Id": 122,
+      "pfTotalNum": 128,
+      "scaleReduceMin": 0.0957,
+      "scaleReduceMax": 0.1839,
+      "shrinkProbability": 0.2945,
+      "energyMax": 100
+    },
+    {
+      "Id": 123,
+      "pfTotalNum": 129,
+      "scaleReduceMin": 0.096,
+      "scaleReduceMax": 0.1844,
+      "shrinkProbability": 0.2954,
+      "energyMax": 100
+    },
+    {
+      "Id": 124,
+      "pfTotalNum": 130,
+      "scaleReduceMin": 0.0962,
+      "scaleReduceMax": 0.1849,
+      "shrinkProbability": 0.2963,
+      "energyMax": 100
+    },
+    {
+      "Id": 125,
+      "pfTotalNum": 131,
+      "scaleReduceMin": 0.0965,
+      "scaleReduceMax": 0.1855,
+      "shrinkProbability": 0.2972,
+      "energyMax": 100
+    },
+    {
+      "Id": 126,
+      "pfTotalNum": 132,
+      "scaleReduceMin": 0.0968,
+      "scaleReduceMax": 0.186,
+      "shrinkProbability": 0.2981,
+      "energyMax": 100
+    },
+    {
+      "Id": 127,
+      "pfTotalNum": 133,
+      "scaleReduceMin": 0.0971,
+      "scaleReduceMax": 0.1865,
+      "shrinkProbability": 0.299,
+      "energyMax": 100
+    },
+    {
+      "Id": 128,
+      "pfTotalNum": 134,
+      "scaleReduceMin": 0.0974,
+      "scaleReduceMax": 0.187,
+      "shrinkProbability": 0.2999,
+      "energyMax": 100
+    },
+    {
+      "Id": 129,
+      "pfTotalNum": 135,
+      "scaleReduceMin": 0.0977,
+      "scaleReduceMax": 0.1875,
+      "shrinkProbability": 0.3008,
+      "energyMax": 100
+    },
+    {
+      "Id": 130,
+      "pfTotalNum": 136,
+      "scaleReduceMin": 0.098,
+      "scaleReduceMax": 0.188,
+      "shrinkProbability": 0.3018,
+      "energyMax": 100
+    },
+    {
+      "Id": 131,
+      "pfTotalNum": 137,
+      "scaleReduceMin": 0.0982,
+      "scaleReduceMax": 0.1885,
+      "shrinkProbability": 0.3027,
+      "energyMax": 100
+    },
+    {
+      "Id": 132,
+      "pfTotalNum": 138,
+      "scaleReduceMin": 0.0985,
+      "scaleReduceMax": 0.189,
+      "shrinkProbability": 0.3036,
+      "energyMax": 100
+    },
+    {
+      "Id": 133,
+      "pfTotalNum": 139,
+      "scaleReduceMin": 0.0988,
+      "scaleReduceMax": 0.1895,
+      "shrinkProbability": 0.3045,
+      "energyMax": 100
+    },
+    {
+      "Id": 134,
+      "pfTotalNum": 140,
+      "scaleReduceMin": 0.0991,
+      "scaleReduceMax": 0.19,
+      "shrinkProbability": 0.3054,
+      "energyMax": 100
+    },
+    {
+      "Id": 135,
+      "pfTotalNum": 141,
+      "scaleReduceMin": 0.0994,
+      "scaleReduceMax": 0.1905,
+      "shrinkProbability": 0.3063,
+      "energyMax": 100
+    },
+    {
+      "Id": 136,
+      "pfTotalNum": 142,
+      "scaleReduceMin": 0.0997,
+      "scaleReduceMax": 0.191,
+      "shrinkProbability": 0.3072,
+      "energyMax": 100
+    },
+    {
+      "Id": 137,
+      "pfTotalNum": 143,
+      "scaleReduceMin": 0.0999,
+      "scaleReduceMax": 0.1916,
+      "shrinkProbability": 0.3081,
+      "energyMax": 100
+    },
+    {
+      "Id": 138,
+      "pfTotalNum": 144,
+      "scaleReduceMin": 0.1002,
+      "scaleReduceMax": 0.1921,
+      "shrinkProbability": 0.309,
+      "energyMax": 100
+    },
+    {
+      "Id": 139,
+      "pfTotalNum": 145,
+      "scaleReduceMin": 0.1005,
+      "scaleReduceMax": 0.1926,
+      "shrinkProbability": 0.3099,
+      "energyMax": 100
+    },
+    {
+      "Id": 140,
+      "pfTotalNum": 146,
+      "scaleReduceMin": 0.1008,
+      "scaleReduceMax": 0.1931,
+      "shrinkProbability": 0.3109,
+      "energyMax": 100
+    },
+    {
+      "Id": 141,
+      "pfTotalNum": 147,
+      "scaleReduceMin": 0.1011,
+      "scaleReduceMax": 0.1936,
+      "shrinkProbability": 0.3118,
+      "energyMax": 100
+    },
+    {
+      "Id": 142,
+      "pfTotalNum": 148,
+      "scaleReduceMin": 0.1014,
+      "scaleReduceMax": 0.1941,
+      "shrinkProbability": 0.3127,
+      "energyMax": 100
+    },
+    {
+      "Id": 143,
+      "pfTotalNum": 149,
+      "scaleReduceMin": 0.1016,
+      "scaleReduceMax": 0.1946,
+      "shrinkProbability": 0.3136,
+      "energyMax": 100
+    },
+    {
+      "Id": 144,
+      "pfTotalNum": 150,
+      "scaleReduceMin": 0.1019,
+      "scaleReduceMax": 0.1951,
+      "shrinkProbability": 0.3145,
+      "energyMax": 100
+    },
+    {
+      "Id": 145,
+      "pfTotalNum": 151,
+      "scaleReduceMin": 0.1022,
+      "scaleReduceMax": 0.1956,
+      "shrinkProbability": 0.3154,
+      "energyMax": 100
+    },
+    {
+      "Id": 146,
+      "pfTotalNum": 152,
+      "scaleReduceMin": 0.1025,
+      "scaleReduceMax": 0.1961,
+      "shrinkProbability": 0.3163,
+      "energyMax": 100
+    },
+    {
+      "Id": 147,
+      "pfTotalNum": 153,
+      "scaleReduceMin": 0.1028,
+      "scaleReduceMax": 0.1966,
+      "shrinkProbability": 0.3172,
+      "energyMax": 100
+    },
+    {
+      "Id": 148,
+      "pfTotalNum": 154,
+      "scaleReduceMin": 0.103,
+      "scaleReduceMax": 0.1971,
+      "shrinkProbability": 0.3181,
+      "energyMax": 100
+    },
+    {
+      "Id": 149,
+      "pfTotalNum": 155,
+      "scaleReduceMin": 0.1033,
+      "scaleReduceMax": 0.1976,
+      "shrinkProbability": 0.319,
+      "energyMax": 100
+    },
+    {
+      "Id": 150,
+      "pfTotalNum": 156,
+      "scaleReduceMin": 0.1036,
+      "scaleReduceMax": 0.1981,
+      "shrinkProbability": 0.3199,
+      "energyMax": 100
+    },
+    {
+      "Id": 151,
+      "pfTotalNum": 157,
+      "scaleReduceMin": 0.1039,
+      "scaleReduceMax": 0.1986,
+      "shrinkProbability": 0.3208,
+      "energyMax": 100
+    },
+    {
+      "Id": 152,
+      "pfTotalNum": 158,
+      "scaleReduceMin": 0.1042,
+      "scaleReduceMax": 0.1991,
+      "shrinkProbability": 0.3217,
+      "energyMax": 100
+    },
+    {
+      "Id": 153,
+      "pfTotalNum": 159,
+      "scaleReduceMin": 0.1045,
+      "scaleReduceMax": 0.1996,
+      "shrinkProbability": 0.3226,
+      "energyMax": 100
+    },
+    {
+      "Id": 154,
+      "pfTotalNum": 160,
+      "scaleReduceMin": 0.1047,
+      "scaleReduceMax": 0.2001,
+      "shrinkProbability": 0.3235,
+      "energyMax": 100
+    },
+    {
+      "Id": 155,
+      "pfTotalNum": 161,
+      "scaleReduceMin": 0.105,
+      "scaleReduceMax": 0.2007,
+      "shrinkProbability": 0.3244,
+      "energyMax": 100
+    },
+    {
+      "Id": 156,
+      "pfTotalNum": 162,
+      "scaleReduceMin": 0.1053,
+      "scaleReduceMax": 0.2012,
+      "shrinkProbability": 0.3253,
+      "energyMax": 100
+    },
+    {
+      "Id": 157,
+      "pfTotalNum": 163,
+      "scaleReduceMin": 0.1056,
+      "scaleReduceMax": 0.2017,
+      "shrinkProbability": 0.3262,
+      "energyMax": 100
+    },
+    {
+      "Id": 158,
+      "pfTotalNum": 164,
+      "scaleReduceMin": 0.1059,
+      "scaleReduceMax": 0.2022,
+      "shrinkProbability": 0.3271,
+      "energyMax": 100
+    },
+    {
+      "Id": 159,
+      "pfTotalNum": 165,
+      "scaleReduceMin": 0.1061,
+      "scaleReduceMax": 0.2027,
+      "shrinkProbability": 0.328,
+      "energyMax": 100
+    },
+    {
+      "Id": 160,
+      "pfTotalNum": 166,
+      "scaleReduceMin": 0.1064,
+      "scaleReduceMax": 0.2032,
+      "shrinkProbability": 0.3289,
+      "energyMax": 100
+    },
+    {
+      "Id": 161,
+      "pfTotalNum": 167,
+      "scaleReduceMin": 0.1067,
+      "scaleReduceMax": 0.2037,
+      "shrinkProbability": 0.3298,
+      "energyMax": 100
+    },
+    {
+      "Id": 162,
+      "pfTotalNum": 168,
+      "scaleReduceMin": 0.107,
+      "scaleReduceMax": 0.2042,
+      "shrinkProbability": 0.3307,
+      "energyMax": 100
+    },
+    {
+      "Id": 163,
+      "pfTotalNum": 169,
+      "scaleReduceMin": 0.1073,
+      "scaleReduceMax": 0.2047,
+      "shrinkProbability": 0.3316,
+      "energyMax": 100
+    },
+    {
+      "Id": 164,
+      "pfTotalNum": 170,
+      "scaleReduceMin": 0.1075,
+      "scaleReduceMax": 0.2052,
+      "shrinkProbability": 0.3325,
+      "energyMax": 100
+    },
+    {
+      "Id": 165,
+      "pfTotalNum": 171,
+      "scaleReduceMin": 0.1078,
+      "scaleReduceMax": 0.2057,
+      "shrinkProbability": 0.3334,
+      "energyMax": 100
+    },
+    {
+      "Id": 166,
+      "pfTotalNum": 172,
+      "scaleReduceMin": 0.1081,
+      "scaleReduceMax": 0.2062,
+      "shrinkProbability": 0.3343,
+      "energyMax": 100
+    },
+    {
+      "Id": 167,
+      "pfTotalNum": 173,
+      "scaleReduceMin": 0.1084,
+      "scaleReduceMax": 0.2067,
+      "shrinkProbability": 0.3352,
+      "energyMax": 100
+    },
+    {
+      "Id": 168,
+      "pfTotalNum": 174,
+      "scaleReduceMin": 0.1087,
+      "scaleReduceMax": 0.2072,
+      "shrinkProbability": 0.3361,
+      "energyMax": 100
+    },
+    {
+      "Id": 169,
+      "pfTotalNum": 175,
+      "scaleReduceMin": 0.1089,
+      "scaleReduceMax": 0.2077,
+      "shrinkProbability": 0.337,
+      "energyMax": 100
+    },
+    {
+      "Id": 170,
+      "pfTotalNum": 176,
+      "scaleReduceMin": 0.1092,
+      "scaleReduceMax": 0.2082,
+      "shrinkProbability": 0.3379,
+      "energyMax": 100
+    },
+    {
+      "Id": 171,
+      "pfTotalNum": 177,
+      "scaleReduceMin": 0.1095,
+      "scaleReduceMax": 0.2087,
+      "shrinkProbability": 0.3388,
+      "energyMax": 100
+    },
+    {
+      "Id": 172,
+      "pfTotalNum": 178,
+      "scaleReduceMin": 0.1098,
+      "scaleReduceMax": 0.2092,
+      "shrinkProbability": 0.3397,
+      "energyMax": 100
+    },
+    {
+      "Id": 173,
+      "pfTotalNum": 179,
+      "scaleReduceMin": 0.1101,
+      "scaleReduceMax": 0.2097,
+      "shrinkProbability": 0.3406,
+      "energyMax": 100
+    },
+    {
+      "Id": 174,
+      "pfTotalNum": 180,
+      "scaleReduceMin": 0.1103,
+      "scaleReduceMax": 0.2102,
+      "shrinkProbability": 0.3415,
+      "energyMax": 100
+    },
+    {
+      "Id": 175,
+      "pfTotalNum": 181,
+      "scaleReduceMin": 0.1106,
+      "scaleReduceMax": 0.2107,
+      "shrinkProbability": 0.3424,
+      "energyMax": 100
+    },
+    {
+      "Id": 176,
+      "pfTotalNum": 182,
+      "scaleReduceMin": 0.1109,
+      "scaleReduceMax": 0.2112,
+      "shrinkProbability": 0.3433,
+      "energyMax": 100
+    },
+    {
+      "Id": 177,
+      "pfTotalNum": 183,
+      "scaleReduceMin": 0.1112,
+      "scaleReduceMax": 0.2117,
+      "shrinkProbability": 0.3442,
+      "energyMax": 100
+    },
+    {
+      "Id": 178,
+      "pfTotalNum": 184,
+      "scaleReduceMin": 0.1115,
+      "scaleReduceMax": 0.2122,
+      "shrinkProbability": 0.3451,
+      "energyMax": 100
+    },
+    {
+      "Id": 179,
+      "pfTotalNum": 185,
+      "scaleReduceMin": 0.1117,
+      "scaleReduceMax": 0.2127,
+      "shrinkProbability": 0.346,
+      "energyMax": 100
+    },
+    {
+      "Id": 180,
+      "pfTotalNum": 186,
+      "scaleReduceMin": 0.112,
+      "scaleReduceMax": 0.2132,
+      "shrinkProbability": 0.3469,
+      "energyMax": 100
+    },
+    {
+      "Id": 181,
+      "pfTotalNum": 187,
+      "scaleReduceMin": 0.1123,
+      "scaleReduceMax": 0.2137,
+      "shrinkProbability": 0.3478,
+      "energyMax": 100
+    },
+    {
+      "Id": 182,
+      "pfTotalNum": 188,
+      "scaleReduceMin": 0.1126,
+      "scaleReduceMax": 0.2142,
+      "shrinkProbability": 0.3487,
+      "energyMax": 100
+    },
+    {
+      "Id": 183,
+      "pfTotalNum": 189,
+      "scaleReduceMin": 0.1129,
+      "scaleReduceMax": 0.2147,
+      "shrinkProbability": 0.3496,
+      "energyMax": 100
+    },
+    {
+      "Id": 184,
+      "pfTotalNum": 190,
+      "scaleReduceMin": 0.1131,
+      "scaleReduceMax": 0.2152,
+      "shrinkProbability": 0.3505,
+      "energyMax": 100
+    },
+    {
+      "Id": 185,
+      "pfTotalNum": 191,
+      "scaleReduceMin": 0.1134,
+      "scaleReduceMax": 0.2157,
+      "shrinkProbability": 0.3514,
+      "energyMax": 100
+    },
+    {
+      "Id": 186,
+      "pfTotalNum": 192,
+      "scaleReduceMin": 0.1137,
+      "scaleReduceMax": 0.2162,
+      "shrinkProbability": 0.3523,
+      "energyMax": 100
+    },
+    {
+      "Id": 187,
+      "pfTotalNum": 193,
+      "scaleReduceMin": 0.114,
+      "scaleReduceMax": 0.2167,
+      "shrinkProbability": 0.3532,
+      "energyMax": 100
+    },
+    {
+      "Id": 188,
+      "pfTotalNum": 194,
+      "scaleReduceMin": 0.1143,
+      "scaleReduceMax": 0.2172,
+      "shrinkProbability": 0.3541,
+      "energyMax": 100
+    },
+    {
+      "Id": 189,
+      "pfTotalNum": 195,
+      "scaleReduceMin": 0.1145,
+      "scaleReduceMax": 0.2177,
+      "shrinkProbability": 0.355,
+      "energyMax": 100
+    },
+    {
+      "Id": 190,
+      "pfTotalNum": 196,
+      "scaleReduceMin": 0.1148,
+      "scaleReduceMax": 0.2182,
+      "shrinkProbability": 0.3559,
+      "energyMax": 100
+    },
+    {
+      "Id": 191,
+      "pfTotalNum": 197,
+      "scaleReduceMin": 0.1151,
+      "scaleReduceMax": 0.2187,
+      "shrinkProbability": 0.3567,
+      "energyMax": 100
+    },
+    {
+      "Id": 192,
+      "pfTotalNum": 198,
+      "scaleReduceMin": 0.1154,
+      "scaleReduceMax": 0.2192,
+      "shrinkProbability": 0.3576,
+      "energyMax": 100
+    },
+    {
+      "Id": 193,
+      "pfTotalNum": 199,
+      "scaleReduceMin": 0.1156,
+      "scaleReduceMax": 0.2197,
+      "shrinkProbability": 0.3585,
+      "energyMax": 100
+    },
+    {
+      "Id": 194,
+      "pfTotalNum": 200,
+      "scaleReduceMin": 0.1159,
+      "scaleReduceMax": 0.2202,
+      "shrinkProbability": 0.3594,
+      "energyMax": 100
+    },
+    {
+      "Id": 195,
+      "pfTotalNum": 201,
+      "scaleReduceMin": 0.1162,
+      "scaleReduceMax": 0.2207,
+      "shrinkProbability": 0.3603,
+      "energyMax": 100
+    },
+    {
+      "Id": 196,
+      "pfTotalNum": 202,
+      "scaleReduceMin": 0.1165,
+      "scaleReduceMax": 0.2212,
+      "shrinkProbability": 0.3612,
+      "energyMax": 100
+    },
+    {
+      "Id": 197,
+      "pfTotalNum": 203,
+      "scaleReduceMin": 0.1168,
+      "scaleReduceMax": 0.2217,
+      "shrinkProbability": 0.3621,
+      "energyMax": 100
+    },
+    {
+      "Id": 198,
+      "pfTotalNum": 204,
+      "scaleReduceMin": 0.117,
+      "scaleReduceMax": 0.2222,
+      "shrinkProbability": 0.363,
+      "energyMax": 100
+    },
+    {
+      "Id": 199,
+      "pfTotalNum": 205,
+      "scaleReduceMin": 0.1173,
+      "scaleReduceMax": 0.2227,
+      "shrinkProbability": 0.3639,
+      "energyMax": 100
+    },
+    {
+      "Id": 200,
+      "pfTotalNum": 206,
+      "scaleReduceMin": 0.1176,
+      "scaleReduceMax": 0.2232,
+      "shrinkProbability": 0.3648,
+      "energyMax": 100
+    },
+    {
+      "Id": 201,
+      "pfTotalNum": 207,
+      "scaleReduceMin": 0.1179,
+      "scaleReduceMax": 0.2237,
+      "shrinkProbability": 0.3657,
+      "energyMax": 100
+    },
+    {
+      "Id": 202,
+      "pfTotalNum": 208,
+      "scaleReduceMin": 0.1181,
+      "scaleReduceMax": 0.2242,
+      "shrinkProbability": 0.3666,
+      "energyMax": 100
+    },
+    {
+      "Id": 203,
+      "pfTotalNum": 209,
+      "scaleReduceMin": 0.1184,
+      "scaleReduceMax": 0.2247,
+      "shrinkProbability": 0.3674,
+      "energyMax": 100
+    },
+    {
+      "Id": 204,
+      "pfTotalNum": 210,
+      "scaleReduceMin": 0.1187,
+      "scaleReduceMax": 0.2252,
+      "shrinkProbability": 0.3683,
+      "energyMax": 100
+    },
+    {
+      "Id": 205,
+      "pfTotalNum": 211,
+      "scaleReduceMin": 0.119,
+      "scaleReduceMax": 0.2257,
+      "shrinkProbability": 0.3692,
+      "energyMax": 100
+    },
+    {
+      "Id": 206,
+      "pfTotalNum": 212,
+      "scaleReduceMin": 0.1193,
+      "scaleReduceMax": 0.2262,
+      "shrinkProbability": 0.3701,
+      "energyMax": 100
+    },
+    {
+      "Id": 207,
+      "pfTotalNum": 213,
+      "scaleReduceMin": 0.1195,
+      "scaleReduceMax": 0.2267,
+      "shrinkProbability": 0.371,
+      "energyMax": 100
+    },
+    {
+      "Id": 208,
+      "pfTotalNum": 214,
+      "scaleReduceMin": 0.1198,
+      "scaleReduceMax": 0.2272,
+      "shrinkProbability": 0.3719,
+      "energyMax": 100
+    },
+    {
+      "Id": 209,
+      "pfTotalNum": 215,
+      "scaleReduceMin": 0.1201,
+      "scaleReduceMax": 0.2277,
+      "shrinkProbability": 0.3728,
+      "energyMax": 100
+    },
+    {
+      "Id": 210,
+      "pfTotalNum": 216,
+      "scaleReduceMin": 0.1204,
+      "scaleReduceMax": 0.2282,
+      "shrinkProbability": 0.3737,
+      "energyMax": 100
+    },
+    {
+      "Id": 211,
+      "pfTotalNum": 217,
+      "scaleReduceMin": 0.1206,
+      "scaleReduceMax": 0.2287,
+      "shrinkProbability": 0.3746,
+      "energyMax": 100
+    },
+    {
+      "Id": 212,
+      "pfTotalNum": 218,
+      "scaleReduceMin": 0.1209,
+      "scaleReduceMax": 0.2291,
+      "shrinkProbability": 0.3754,
+      "energyMax": 100
+    },
+    {
+      "Id": 213,
+      "pfTotalNum": 219,
+      "scaleReduceMin": 0.1212,
+      "scaleReduceMax": 0.2296,
+      "shrinkProbability": 0.3763,
+      "energyMax": 100
+    },
+    {
+      "Id": 214,
+      "pfTotalNum": 220,
+      "scaleReduceMin": 0.1215,
+      "scaleReduceMax": 0.2301,
+      "shrinkProbability": 0.3772,
+      "energyMax": 100
+    },
+    {
+      "Id": 215,
+      "pfTotalNum": 221,
+      "scaleReduceMin": 0.1217,
+      "scaleReduceMax": 0.2306,
+      "shrinkProbability": 0.3781,
+      "energyMax": 100
+    },
+    {
+      "Id": 216,
+      "pfTotalNum": 222,
+      "scaleReduceMin": 0.122,
+      "scaleReduceMax": 0.2311,
+      "shrinkProbability": 0.379,
+      "energyMax": 100
+    },
+    {
+      "Id": 217,
+      "pfTotalNum": 223,
+      "scaleReduceMin": 0.1223,
+      "scaleReduceMax": 0.2316,
+      "shrinkProbability": 0.3799,
+      "energyMax": 100
+    },
+    {
+      "Id": 218,
+      "pfTotalNum": 224,
+      "scaleReduceMin": 0.1226,
+      "scaleReduceMax": 0.2321,
+      "shrinkProbability": 0.3808,
+      "energyMax": 100
+    },
+    {
+      "Id": 219,
+      "pfTotalNum": 225,
+      "scaleReduceMin": 0.1229,
+      "scaleReduceMax": 0.2326,
+      "shrinkProbability": 0.3817,
+      "energyMax": 100
+    },
+    {
+      "Id": 220,
+      "pfTotalNum": 226,
+      "scaleReduceMin": 0.1231,
+      "scaleReduceMax": 0.2331,
+      "shrinkProbability": 0.3825,
+      "energyMax": 100
+    },
+    {
+      "Id": 221,
+      "pfTotalNum": 227,
+      "scaleReduceMin": 0.1234,
+      "scaleReduceMax": 0.2336,
+      "shrinkProbability": 0.3834,
+      "energyMax": 100
+    },
+    {
+      "Id": 222,
+      "pfTotalNum": 228,
+      "scaleReduceMin": 0.1237,
+      "scaleReduceMax": 0.2341,
+      "shrinkProbability": 0.3843,
+      "energyMax": 100
+    },
+    {
+      "Id": 223,
+      "pfTotalNum": 229,
+      "scaleReduceMin": 0.124,
+      "scaleReduceMax": 0.2346,
+      "shrinkProbability": 0.3852,
+      "energyMax": 100
+    },
+    {
+      "Id": 224,
+      "pfTotalNum": 230,
+      "scaleReduceMin": 0.1242,
+      "scaleReduceMax": 0.2351,
+      "shrinkProbability": 0.3861,
+      "energyMax": 100
+    },
+    {
+      "Id": 225,
+      "pfTotalNum": 231,
+      "scaleReduceMin": 0.1245,
+      "scaleReduceMax": 0.2356,
+      "shrinkProbability": 0.387,
+      "energyMax": 100
+    },
+    {
+      "Id": 226,
+      "pfTotalNum": 232,
+      "scaleReduceMin": 0.1248,
+      "scaleReduceMax": 0.2361,
+      "shrinkProbability": 0.3879,
+      "energyMax": 100
+    },
+    {
+      "Id": 227,
+      "pfTotalNum": 233,
+      "scaleReduceMin": 0.1251,
+      "scaleReduceMax": 0.2366,
+      "shrinkProbability": 0.3888,
+      "energyMax": 100
+    },
+    {
+      "Id": 228,
+      "pfTotalNum": 234,
+      "scaleReduceMin": 0.1253,
+      "scaleReduceMax": 0.2371,
+      "shrinkProbability": 0.3896,
+      "energyMax": 100
+    },
+    {
+      "Id": 229,
+      "pfTotalNum": 235,
+      "scaleReduceMin": 0.1256,
+      "scaleReduceMax": 0.2376,
+      "shrinkProbability": 0.3905,
+      "energyMax": 100
+    },
+    {
+      "Id": 230,
+      "pfTotalNum": 236,
+      "scaleReduceMin": 0.1259,
+      "scaleReduceMax": 0.2381,
+      "shrinkProbability": 0.3914,
+      "energyMax": 100
+    },
+    {
+      "Id": 231,
+      "pfTotalNum": 237,
+      "scaleReduceMin": 0.1262,
+      "scaleReduceMax": 0.2386,
+      "shrinkProbability": 0.3923,
+      "energyMax": 100
+    },
+    {
+      "Id": 232,
+      "pfTotalNum": 238,
+      "scaleReduceMin": 0.1264,
+      "scaleReduceMax": 0.239,
+      "shrinkProbability": 0.3932,
+      "energyMax": 100
+    },
+    {
+      "Id": 233,
+      "pfTotalNum": 239,
+      "scaleReduceMin": 0.1267,
+      "scaleReduceMax": 0.2395,
+      "shrinkProbability": 0.3941,
+      "energyMax": 100
+    },
+    {
+      "Id": 234,
+      "pfTotalNum": 240,
+      "scaleReduceMin": 0.127,
+      "scaleReduceMax": 0.24,
+      "shrinkProbability": 0.3949,
+      "energyMax": 100
+    },
+    {
+      "Id": 235,
+      "pfTotalNum": 241,
+      "scaleReduceMin": 0.1273,
+      "scaleReduceMax": 0.2405,
+      "shrinkProbability": 0.3958,
+      "energyMax": 100
+    },
+    {
+      "Id": 236,
+      "pfTotalNum": 242,
+      "scaleReduceMin": 0.1275,
+      "scaleReduceMax": 0.241,
+      "shrinkProbability": 0.3967,
+      "energyMax": 100
+    },
+    {
+      "Id": 237,
+      "pfTotalNum": 243,
+      "scaleReduceMin": 0.1278,
+      "scaleReduceMax": 0.2415,
+      "shrinkProbability": 0.3976,
+      "energyMax": 100
+    },
+    {
+      "Id": 238,
+      "pfTotalNum": 244,
+      "scaleReduceMin": 0.1281,
+      "scaleReduceMax": 0.242,
+      "shrinkProbability": 0.3985,
+      "energyMax": 100
+    },
+    {
+      "Id": 239,
+      "pfTotalNum": 245,
+      "scaleReduceMin": 0.1284,
+      "scaleReduceMax": 0.2425,
+      "shrinkProbability": 0.3994,
+      "energyMax": 100
+    },
+    {
+      "Id": 240,
+      "pfTotalNum": 246,
+      "scaleReduceMin": 0.1286,
+      "scaleReduceMax": 0.243,
+      "shrinkProbability": 0.4002,
+      "energyMax": 100
+    },
+    {
+      "Id": 241,
+      "pfTotalNum": 247,
+      "scaleReduceMin": 0.1289,
+      "scaleReduceMax": 0.2435,
+      "shrinkProbability": 0.4011,
+      "energyMax": 100
+    },
+    {
+      "Id": 242,
+      "pfTotalNum": 248,
+      "scaleReduceMin": 0.1292,
+      "scaleReduceMax": 0.244,
+      "shrinkProbability": 0.402,
+      "energyMax": 100
+    },
+    {
+      "Id": 243,
+      "pfTotalNum": 249,
+      "scaleReduceMin": 0.1295,
+      "scaleReduceMax": 0.2445,
+      "shrinkProbability": 0.4029,
+      "energyMax": 100
+    },
+    {
+      "Id": 244,
+      "pfTotalNum": 250,
+      "scaleReduceMin": 0.1297,
+      "scaleReduceMax": 0.245,
+      "shrinkProbability": 0.4038,
+      "energyMax": 100
+    },
+    {
+      "Id": 245,
+      "pfTotalNum": 251,
+      "scaleReduceMin": 0.13,
+      "scaleReduceMax": 0.2455,
+      "shrinkProbability": 0.4047,
+      "energyMax": 100
+    },
+    {
+      "Id": 246,
+      "pfTotalNum": 252,
+      "scaleReduceMin": 0.1303,
+      "scaleReduceMax": 0.246,
+      "shrinkProbability": 0.4055,
+      "energyMax": 100
+    },
+    {
+      "Id": 247,
+      "pfTotalNum": 253,
+      "scaleReduceMin": 0.1306,
+      "scaleReduceMax": 0.2464,
+      "shrinkProbability": 0.4064,
+      "energyMax": 100
+    },
+    {
+      "Id": 248,
+      "pfTotalNum": 254,
+      "scaleReduceMin": 0.1308,
+      "scaleReduceMax": 0.2469,
+      "shrinkProbability": 0.4073,
+      "energyMax": 100
+    },
+    {
+      "Id": 249,
+      "pfTotalNum": 255,
+      "scaleReduceMin": 0.1311,
+      "scaleReduceMax": 0.2474,
+      "shrinkProbability": 0.4082,
+      "energyMax": 100
+    },
+    {
+      "Id": 250,
+      "pfTotalNum": 256,
+      "scaleReduceMin": 0.1314,
+      "scaleReduceMax": 0.2479,
+      "shrinkProbability": 0.4091,
+      "energyMax": 100
+    },
+    {
+      "Id": 251,
+      "pfTotalNum": 257,
+      "scaleReduceMin": 0.1317,
+      "scaleReduceMax": 0.2484,
+      "shrinkProbability": 0.4099,
+      "energyMax": 100
+    },
+    {
+      "Id": 252,
+      "pfTotalNum": 258,
+      "scaleReduceMin": 0.1319,
+      "scaleReduceMax": 0.2489,
+      "shrinkProbability": 0.4108,
+      "energyMax": 100
+    },
+    {
+      "Id": 253,
+      "pfTotalNum": 259,
+      "scaleReduceMin": 0.1322,
+      "scaleReduceMax": 0.2494,
+      "shrinkProbability": 0.4117,
+      "energyMax": 100
+    },
+    {
+      "Id": 254,
+      "pfTotalNum": 260,
+      "scaleReduceMin": 0.1325,
+      "scaleReduceMax": 0.2499,
+      "shrinkProbability": 0.4126,
+      "energyMax": 100
+    },
+    {
+      "Id": 255,
+      "pfTotalNum": 261,
+      "scaleReduceMin": 0.1328,
+      "scaleReduceMax": 0.2504,
+      "shrinkProbability": 0.4135,
+      "energyMax": 100
+    },
+    {
+      "Id": 256,
+      "pfTotalNum": 262,
+      "scaleReduceMin": 0.133,
+      "scaleReduceMax": 0.2509,
+      "shrinkProbability": 0.4143,
+      "energyMax": 100
+    },
+    {
+      "Id": 257,
+      "pfTotalNum": 263,
+      "scaleReduceMin": 0.1333,
+      "scaleReduceMax": 0.2514,
+      "shrinkProbability": 0.4152,
+      "energyMax": 100
+    },
+    {
+      "Id": 258,
+      "pfTotalNum": 264,
+      "scaleReduceMin": 0.1336,
+      "scaleReduceMax": 0.2519,
+      "shrinkProbability": 0.4161,
+      "energyMax": 100
+    },
+    {
+      "Id": 259,
+      "pfTotalNum": 265,
+      "scaleReduceMin": 0.1339,
+      "scaleReduceMax": 0.2523,
+      "shrinkProbability": 0.417,
+      "energyMax": 100
+    },
+    {
+      "Id": 260,
+      "pfTotalNum": 266,
+      "scaleReduceMin": 0.1341,
+      "scaleReduceMax": 0.2528,
+      "shrinkProbability": 0.4179,
+      "energyMax": 100
+    },
+    {
+      "Id": 261,
+      "pfTotalNum": 267,
+      "scaleReduceMin": 0.1344,
+      "scaleReduceMax": 0.2533,
+      "shrinkProbability": 0.4187,
+      "energyMax": 100
+    },
+    {
+      "Id": 262,
+      "pfTotalNum": 268,
+      "scaleReduceMin": 0.1347,
+      "scaleReduceMax": 0.2538,
+      "shrinkProbability": 0.4196,
+      "energyMax": 100
+    },
+    {
+      "Id": 263,
+      "pfTotalNum": 269,
+      "scaleReduceMin": 0.135,
+      "scaleReduceMax": 0.2543,
+      "shrinkProbability": 0.4205,
+      "energyMax": 100
+    },
+    {
+      "Id": 264,
+      "pfTotalNum": 270,
+      "scaleReduceMin": 0.1352,
+      "scaleReduceMax": 0.2548,
+      "shrinkProbability": 0.4214,
+      "energyMax": 100
+    },
+    {
+      "Id": 265,
+      "pfTotalNum": 271,
+      "scaleReduceMin": 0.1355,
+      "scaleReduceMax": 0.2553,
+      "shrinkProbability": 0.4223,
+      "energyMax": 100
+    },
+    {
+      "Id": 266,
+      "pfTotalNum": 272,
+      "scaleReduceMin": 0.1358,
+      "scaleReduceMax": 0.2558,
+      "shrinkProbability": 0.4231,
+      "energyMax": 100
+    },
+    {
+      "Id": 267,
+      "pfTotalNum": 273,
+      "scaleReduceMin": 0.1361,
+      "scaleReduceMax": 0.2563,
+      "shrinkProbability": 0.424,
+      "energyMax": 100
+    },
+    {
+      "Id": 268,
+      "pfTotalNum": 274,
+      "scaleReduceMin": 0.1363,
+      "scaleReduceMax": 0.2568,
+      "shrinkProbability": 0.4249,
+      "energyMax": 100
+    },
+    {
+      "Id": 269,
+      "pfTotalNum": 275,
+      "scaleReduceMin": 0.1366,
+      "scaleReduceMax": 0.2572,
+      "shrinkProbability": 0.4258,
+      "energyMax": 100
+    },
+    {
+      "Id": 270,
+      "pfTotalNum": 276,
+      "scaleReduceMin": 0.1369,
+      "scaleReduceMax": 0.2577,
+      "shrinkProbability": 0.4266,
+      "energyMax": 100
+    },
+    {
+      "Id": 271,
+      "pfTotalNum": 277,
+      "scaleReduceMin": 0.1372,
+      "scaleReduceMax": 0.2582,
+      "shrinkProbability": 0.4275,
+      "energyMax": 100
+    },
+    {
+      "Id": 272,
+      "pfTotalNum": 278,
+      "scaleReduceMin": 0.1374,
+      "scaleReduceMax": 0.2587,
+      "shrinkProbability": 0.4284,
+      "energyMax": 100
+    },
+    {
+      "Id": 273,
+      "pfTotalNum": 279,
+      "scaleReduceMin": 0.1377,
+      "scaleReduceMax": 0.2592,
+      "shrinkProbability": 0.4293,
+      "energyMax": 100
+    },
+    {
+      "Id": 274,
+      "pfTotalNum": 280,
+      "scaleReduceMin": 0.138,
+      "scaleReduceMax": 0.2597,
+      "shrinkProbability": 0.4302,
+      "energyMax": 100
+    },
+    {
+      "Id": 275,
+      "pfTotalNum": 281,
+      "scaleReduceMin": 0.1382,
+      "scaleReduceMax": 0.2602,
+      "shrinkProbability": 0.431,
+      "energyMax": 100
+    },
+    {
+      "Id": 276,
+      "pfTotalNum": 282,
+      "scaleReduceMin": 0.1385,
+      "scaleReduceMax": 0.2607,
+      "shrinkProbability": 0.4319,
+      "energyMax": 100
+    },
+    {
+      "Id": 277,
+      "pfTotalNum": 283,
+      "scaleReduceMin": 0.1388,
+      "scaleReduceMax": 0.2612,
+      "shrinkProbability": 0.4328,
+      "energyMax": 100
+    },
+    {
+      "Id": 278,
+      "pfTotalNum": 284,
+      "scaleReduceMin": 0.1391,
+      "scaleReduceMax": 0.2617,
+      "shrinkProbability": 0.4337,
+      "energyMax": 100
+    },
+    {
+      "Id": 279,
+      "pfTotalNum": 285,
+      "scaleReduceMin": 0.1393,
+      "scaleReduceMax": 0.2621,
+      "shrinkProbability": 0.4345,
+      "energyMax": 100
+    },
+    {
+      "Id": 280,
+      "pfTotalNum": 286,
+      "scaleReduceMin": 0.1396,
+      "scaleReduceMax": 0.2626,
+      "shrinkProbability": 0.4354,
+      "energyMax": 100
+    },
+    {
+      "Id": 281,
+      "pfTotalNum": 287,
+      "scaleReduceMin": 0.1399,
+      "scaleReduceMax": 0.2631,
+      "shrinkProbability": 0.4363,
+      "energyMax": 100
+    },
+    {
+      "Id": 282,
+      "pfTotalNum": 288,
+      "scaleReduceMin": 0.1402,
+      "scaleReduceMax": 0.2636,
+      "shrinkProbability": 0.4372,
+      "energyMax": 100
+    },
+    {
+      "Id": 283,
+      "pfTotalNum": 289,
+      "scaleReduceMin": 0.1404,
+      "scaleReduceMax": 0.2641,
+      "shrinkProbability": 0.438,
+      "energyMax": 100
+    },
+    {
+      "Id": 284,
+      "pfTotalNum": 290,
+      "scaleReduceMin": 0.1407,
+      "scaleReduceMax": 0.2646,
+      "shrinkProbability": 0.4389,
+      "energyMax": 100
+    },
+    {
+      "Id": 285,
+      "pfTotalNum": 291,
+      "scaleReduceMin": 0.141,
+      "scaleReduceMax": 0.2651,
+      "shrinkProbability": 0.4398,
+      "energyMax": 100
+    },
+    {
+      "Id": 286,
+      "pfTotalNum": 292,
+      "scaleReduceMin": 0.1412,
+      "scaleReduceMax": 0.2656,
+      "shrinkProbability": 0.4407,
+      "energyMax": 100
+    },
+    {
+      "Id": 287,
+      "pfTotalNum": 293,
+      "scaleReduceMin": 0.1415,
+      "scaleReduceMax": 0.2661,
+      "shrinkProbability": 0.4415,
+      "energyMax": 100
+    },
+    {
+      "Id": 288,
+      "pfTotalNum": 294,
+      "scaleReduceMin": 0.1418,
+      "scaleReduceMax": 0.2665,
+      "shrinkProbability": 0.4424,
+      "energyMax": 100
+    },
+    {
+      "Id": 289,
+      "pfTotalNum": 295,
+      "scaleReduceMin": 0.1421,
+      "scaleReduceMax": 0.267,
+      "shrinkProbability": 0.4433,
+      "energyMax": 100
+    },
+    {
+      "Id": 290,
+      "pfTotalNum": 296,
+      "scaleReduceMin": 0.1423,
+      "scaleReduceMax": 0.2675,
+      "shrinkProbability": 0.4442,
+      "energyMax": 100
+    },
+    {
+      "Id": 291,
+      "pfTotalNum": 297,
+      "scaleReduceMin": 0.1426,
+      "scaleReduceMax": 0.268,
+      "shrinkProbability": 0.445,
+      "energyMax": 100
+    },
+    {
+      "Id": 292,
+      "pfTotalNum": 298,
+      "scaleReduceMin": 0.1429,
+      "scaleReduceMax": 0.2685,
+      "shrinkProbability": 0.4459,
+      "energyMax": 100
+    },
+    {
+      "Id": 293,
+      "pfTotalNum": 299,
+      "scaleReduceMin": 0.1432,
+      "scaleReduceMax": 0.269,
+      "shrinkProbability": 0.4468,
+      "energyMax": 100
+    },
+    {
+      "Id": 294,
+      "pfTotalNum": 300,
+      "scaleReduceMin": 0.1434,
+      "scaleReduceMax": 0.2695,
+      "shrinkProbability": 0.4477,
+      "energyMax": 100
+    },
+    {
+      "Id": 295,
+      "pfTotalNum": 301,
+      "scaleReduceMin": 0.1437,
+      "scaleReduceMax": 0.27,
+      "shrinkProbability": 0.4485,
+      "energyMax": 100
+    },
+    {
+      "Id": 296,
+      "pfTotalNum": 302,
+      "scaleReduceMin": 0.144,
+      "scaleReduceMax": 0.2705,
+      "shrinkProbability": 0.4494,
+      "energyMax": 100
+    },
+    {
+      "Id": 297,
+      "pfTotalNum": 303,
+      "scaleReduceMin": 0.1442,
+      "scaleReduceMax": 0.2709,
+      "shrinkProbability": 0.4503,
+      "energyMax": 100
+    },
+    {
+      "Id": 298,
+      "pfTotalNum": 304,
+      "scaleReduceMin": 0.1445,
+      "scaleReduceMax": 0.2714,
+      "shrinkProbability": 0.4512,
+      "energyMax": 100
+    },
+    {
+      "Id": 299,
+      "pfTotalNum": 305,
+      "scaleReduceMin": 0.1448,
+      "scaleReduceMax": 0.2719,
+      "shrinkProbability": 0.452,
+      "energyMax": 100
+    },
+    {
+      "Id": 300,
+      "pfTotalNum": 306,
+      "scaleReduceMin": 0.1451,
+      "scaleReduceMax": 0.2724,
+      "shrinkProbability": 0.4529,
+      "energyMax": 100
+    },
+    {
+      "Id": 301,
+      "pfTotalNum": 307,
+      "scaleReduceMin": 0.1453,
+      "scaleReduceMax": 0.2729,
+      "shrinkProbability": 0.4538,
+      "energyMax": 100
+    },
+    {
+      "Id": 302,
+      "pfTotalNum": 308,
+      "scaleReduceMin": 0.1456,
+      "scaleReduceMax": 0.2734,
+      "shrinkProbability": 0.4547,
+      "energyMax": 100
+    },
+    {
+      "Id": 303,
+      "pfTotalNum": 309,
+      "scaleReduceMin": 0.1459,
+      "scaleReduceMax": 0.2739,
+      "shrinkProbability": 0.4555,
+      "energyMax": 100
+    },
+    {
+      "Id": 304,
+      "pfTotalNum": 310,
+      "scaleReduceMin": 0.1461,
+      "scaleReduceMax": 0.2744,
+      "shrinkProbability": 0.4564,
+      "energyMax": 100
+    },
+    {
+      "Id": 305,
+      "pfTotalNum": 311,
+      "scaleReduceMin": 0.1464,
+      "scaleReduceMax": 0.2748,
+      "shrinkProbability": 0.4573,
+      "energyMax": 100
+    },
+    {
+      "Id": 306,
+      "pfTotalNum": 312,
+      "scaleReduceMin": 0.1467,
+      "scaleReduceMax": 0.2753,
+      "shrinkProbability": 0.4581,
+      "energyMax": 100
+    },
+    {
+      "Id": 307,
+      "pfTotalNum": 313,
+      "scaleReduceMin": 0.147,
+      "scaleReduceMax": 0.2758,
+      "shrinkProbability": 0.459,
+      "energyMax": 100
+    },
+    {
+      "Id": 308,
+      "pfTotalNum": 314,
+      "scaleReduceMin": 0.1472,
+      "scaleReduceMax": 0.2763,
+      "shrinkProbability": 0.4599,
+      "energyMax": 100
+    },
+    {
+      "Id": 309,
+      "pfTotalNum": 315,
+      "scaleReduceMin": 0.1475,
+      "scaleReduceMax": 0.2768,
+      "shrinkProbability": 0.4608,
+      "energyMax": 100
+    },
+    {
+      "Id": 310,
+      "pfTotalNum": 316,
+      "scaleReduceMin": 0.1478,
+      "scaleReduceMax": 0.2773,
+      "shrinkProbability": 0.4616,
+      "energyMax": 100
+    },
+    {
+      "Id": 311,
+      "pfTotalNum": 317,
+      "scaleReduceMin": 0.1481,
+      "scaleReduceMax": 0.2778,
+      "shrinkProbability": 0.4625,
+      "energyMax": 100
+    },
+    {
+      "Id": 312,
+      "pfTotalNum": 318,
+      "scaleReduceMin": 0.1483,
+      "scaleReduceMax": 0.2782,
+      "shrinkProbability": 0.4634,
+      "energyMax": 100
+    },
+    {
+      "Id": 313,
+      "pfTotalNum": 319,
+      "scaleReduceMin": 0.1486,
+      "scaleReduceMax": 0.2787,
+      "shrinkProbability": 0.4642,
+      "energyMax": 100
+    },
+    {
+      "Id": 314,
+      "pfTotalNum": 320,
+      "scaleReduceMin": 0.1489,
+      "scaleReduceMax": 0.2792,
+      "shrinkProbability": 0.4651,
+      "energyMax": 100
+    },
+    {
+      "Id": 315,
+      "pfTotalNum": 321,
+      "scaleReduceMin": 0.1491,
+      "scaleReduceMax": 0.2797,
+      "shrinkProbability": 0.466,
+      "energyMax": 100
+    },
+    {
+      "Id": 316,
+      "pfTotalNum": 322,
+      "scaleReduceMin": 0.1494,
+      "scaleReduceMax": 0.2802,
+      "shrinkProbability": 0.4669,
+      "energyMax": 100
+    },
+    {
+      "Id": 317,
+      "pfTotalNum": 323,
+      "scaleReduceMin": 0.1497,
+      "scaleReduceMax": 0.2807,
+      "shrinkProbability": 0.4677,
+      "energyMax": 100
+    },
+    {
+      "Id": 318,
+      "pfTotalNum": 324,
+      "scaleReduceMin": 0.15,
+      "scaleReduceMax": 0.2812,
+      "shrinkProbability": 0.4686,
+      "energyMax": 100
+    },
+    {
+      "Id": 319,
+      "pfTotalNum": 325,
+      "scaleReduceMin": 0.1502,
+      "scaleReduceMax": 0.2816,
+      "shrinkProbability": 0.4695,
+      "energyMax": 100
+    },
+    {
+      "Id": 320,
+      "pfTotalNum": 326,
+      "scaleReduceMin": 0.1505,
+      "scaleReduceMax": 0.2821,
+      "shrinkProbability": 0.4703,
+      "energyMax": 100
+    },
+    {
+      "Id": 321,
+      "pfTotalNum": 327,
+      "scaleReduceMin": 0.1508,
+      "scaleReduceMax": 0.2826,
+      "shrinkProbability": 0.4712,
+      "energyMax": 100
+    },
+    {
+      "Id": 322,
+      "pfTotalNum": 328,
+      "scaleReduceMin": 0.151,
+      "scaleReduceMax": 0.2831,
+      "shrinkProbability": 0.4721,
+      "energyMax": 100
+    },
+    {
+      "Id": 323,
+      "pfTotalNum": 329,
+      "scaleReduceMin": 0.1513,
+      "scaleReduceMax": 0.2836,
+      "shrinkProbability": 0.4729,
+      "energyMax": 100
+    },
+    {
+      "Id": 324,
+      "pfTotalNum": 330,
+      "scaleReduceMin": 0.1516,
+      "scaleReduceMax": 0.2841,
+      "shrinkProbability": 0.4738,
+      "energyMax": 100
+    },
+    {
+      "Id": 325,
+      "pfTotalNum": 331,
+      "scaleReduceMin": 0.1518,
+      "scaleReduceMax": 0.2846,
+      "shrinkProbability": 0.4747,
+      "energyMax": 100
+    },
+    {
+      "Id": 326,
+      "pfTotalNum": 332,
+      "scaleReduceMin": 0.1521,
+      "scaleReduceMax": 0.285,
+      "shrinkProbability": 0.4756,
+      "energyMax": 100
+    },
+    {
+      "Id": 327,
+      "pfTotalNum": 333,
+      "scaleReduceMin": 0.1524,
+      "scaleReduceMax": 0.2855,
+      "shrinkProbability": 0.4764,
+      "energyMax": 100
+    },
+    {
+      "Id": 328,
+      "pfTotalNum": 334,
+      "scaleReduceMin": 0.1527,
+      "scaleReduceMax": 0.286,
+      "shrinkProbability": 0.4773,
+      "energyMax": 100
+    },
+    {
+      "Id": 329,
+      "pfTotalNum": 335,
+      "scaleReduceMin": 0.1529,
+      "scaleReduceMax": 0.2865,
+      "shrinkProbability": 0.4782,
+      "energyMax": 100
+    },
+    {
+      "Id": 330,
+      "pfTotalNum": 336,
+      "scaleReduceMin": 0.1532,
+      "scaleReduceMax": 0.287,
+      "shrinkProbability": 0.479,
+      "energyMax": 100
+    },
+    {
+      "Id": 331,
+      "pfTotalNum": 337,
+      "scaleReduceMin": 0.1535,
+      "scaleReduceMax": 0.2875,
+      "shrinkProbability": 0.4799,
+      "energyMax": 100
+    },
+    {
+      "Id": 332,
+      "pfTotalNum": 338,
+      "scaleReduceMin": 0.1537,
+      "scaleReduceMax": 0.288,
+      "shrinkProbability": 0.4808,
+      "energyMax": 100
+    },
+    {
+      "Id": 333,
+      "pfTotalNum": 339,
+      "scaleReduceMin": 0.154,
+      "scaleReduceMax": 0.2884,
+      "shrinkProbability": 0.4816,
+      "energyMax": 100
+    },
+    {
+      "Id": 334,
+      "pfTotalNum": 340,
+      "scaleReduceMin": 0.1543,
+      "scaleReduceMax": 0.2889,
+      "shrinkProbability": 0.4825,
+      "energyMax": 100
+    },
+    {
+      "Id": 335,
+      "pfTotalNum": 341,
+      "scaleReduceMin": 0.1546,
+      "scaleReduceMax": 0.2894,
+      "shrinkProbability": 0.4834,
+      "energyMax": 100
+    },
+    {
+      "Id": 336,
+      "pfTotalNum": 342,
+      "scaleReduceMin": 0.1548,
+      "scaleReduceMax": 0.2899,
+      "shrinkProbability": 0.4842,
+      "energyMax": 100
+    },
+    {
+      "Id": 337,
+      "pfTotalNum": 343,
+      "scaleReduceMin": 0.1551,
+      "scaleReduceMax": 0.2904,
+      "shrinkProbability": 0.4851,
+      "energyMax": 100
+    },
+    {
+      "Id": 338,
+      "pfTotalNum": 344,
+      "scaleReduceMin": 0.1554,
+      "scaleReduceMax": 0.2909,
+      "shrinkProbability": 0.486,
+      "energyMax": 100
+    },
+    {
+      "Id": 339,
+      "pfTotalNum": 345,
+      "scaleReduceMin": 0.1556,
+      "scaleReduceMax": 0.2914,
+      "shrinkProbability": 0.4868,
+      "energyMax": 100
+    },
+    {
+      "Id": 340,
+      "pfTotalNum": 346,
+      "scaleReduceMin": 0.1559,
+      "scaleReduceMax": 0.2918,
+      "shrinkProbability": 0.4877,
+      "energyMax": 100
+    },
+    {
+      "Id": 341,
+      "pfTotalNum": 347,
+      "scaleReduceMin": 0.1562,
+      "scaleReduceMax": 0.2923,
+      "shrinkProbability": 0.4886,
+      "energyMax": 100
+    },
+    {
+      "Id": 342,
+      "pfTotalNum": 348,
+      "scaleReduceMin": 0.1565,
+      "scaleReduceMax": 0.2928,
+      "shrinkProbability": 0.4894,
+      "energyMax": 100
+    },
+    {
+      "Id": 343,
+      "pfTotalNum": 349,
+      "scaleReduceMin": 0.1567,
+      "scaleReduceMax": 0.2933,
+      "shrinkProbability": 0.4903,
+      "energyMax": 100
+    },
+    {
+      "Id": 344,
+      "pfTotalNum": 350,
+      "scaleReduceMin": 0.157,
+      "scaleReduceMax": 0.2938,
+      "shrinkProbability": 0.4912,
+      "energyMax": 100
+    },
+    {
+      "Id": 345,
+      "pfTotalNum": 351,
+      "scaleReduceMin": 0.1573,
+      "scaleReduceMax": 0.2943,
+      "shrinkProbability": 0.492,
+      "energyMax": 100
+    },
+    {
+      "Id": 346,
+      "pfTotalNum": 352,
+      "scaleReduceMin": 0.1575,
+      "scaleReduceMax": 0.2947,
+      "shrinkProbability": 0.4929,
+      "energyMax": 100
+    },
+    {
+      "Id": 347,
+      "pfTotalNum": 353,
+      "scaleReduceMin": 0.1578,
+      "scaleReduceMax": 0.2952,
+      "shrinkProbability": 0.4938,
+      "energyMax": 100
+    },
+    {
+      "Id": 348,
+      "pfTotalNum": 354,
+      "scaleReduceMin": 0.1581,
+      "scaleReduceMax": 0.2957,
+      "shrinkProbability": 0.4946,
+      "energyMax": 100
+    },
+    {
+      "Id": 349,
+      "pfTotalNum": 355,
+      "scaleReduceMin": 0.1583,
+      "scaleReduceMax": 0.2962,
+      "shrinkProbability": 0.4955,
+      "energyMax": 100
+    },
+    {
+      "Id": 350,
+      "pfTotalNum": 356,
+      "scaleReduceMin": 0.1586,
+      "scaleReduceMax": 0.2967,
+      "shrinkProbability": 0.4964,
+      "energyMax": 100
+    },
+    {
+      "Id": 351,
+      "pfTotalNum": 357,
+      "scaleReduceMin": 0.1589,
+      "scaleReduceMax": 0.2972,
+      "shrinkProbability": 0.4972,
+      "energyMax": 100
+    },
+    {
+      "Id": 352,
+      "pfTotalNum": 358,
+      "scaleReduceMin": 0.1592,
+      "scaleReduceMax": 0.2976,
+      "shrinkProbability": 0.4981,
+      "energyMax": 100
+    },
+    {
+      "Id": 353,
+      "pfTotalNum": 359,
+      "scaleReduceMin": 0.1594,
+      "scaleReduceMax": 0.2981,
+      "shrinkProbability": 0.499,
+      "energyMax": 100
+    },
+    {
+      "Id": 354,
+      "pfTotalNum": 360,
+      "scaleReduceMin": 0.1597,
+      "scaleReduceMax": 0.2986,
+      "shrinkProbability": 0.4998,
+      "energyMax": 100
+    },
+    {
+      "Id": 355,
+      "pfTotalNum": 361,
+      "scaleReduceMin": 0.16,
+      "scaleReduceMax": 0.2991,
+      "shrinkProbability": 0.5007,
+      "energyMax": 100
+    },
+    {
+      "Id": 356,
+      "pfTotalNum": 362,
+      "scaleReduceMin": 0.1602,
+      "scaleReduceMax": 0.2996,
+      "shrinkProbability": 0.5016,
+      "energyMax": 100
+    },
+    {
+      "Id": 357,
+      "pfTotalNum": 363,
+      "scaleReduceMin": 0.1605,
+      "scaleReduceMax": 0.3001,
+      "shrinkProbability": 0.5024,
+      "energyMax": 100
+    },
+    {
+      "Id": 358,
+      "pfTotalNum": 364,
+      "scaleReduceMin": 0.1608,
+      "scaleReduceMax": 0.3005,
+      "shrinkProbability": 0.5033,
+      "energyMax": 100
+    },
+    {
+      "Id": 359,
+      "pfTotalNum": 365,
+      "scaleReduceMin": 0.161,
+      "scaleReduceMax": 0.301,
+      "shrinkProbability": 0.5042,
+      "energyMax": 100
+    },
+    {
+      "Id": 360,
+      "pfTotalNum": 366,
+      "scaleReduceMin": 0.1613,
+      "scaleReduceMax": 0.3015,
+      "shrinkProbability": 0.505,
+      "energyMax": 100
+    },
+    {
+      "Id": 361,
+      "pfTotalNum": 367,
+      "scaleReduceMin": 0.1616,
+      "scaleReduceMax": 0.302,
+      "shrinkProbability": 0.5059,
+      "energyMax": 100
+    },
+    {
+      "Id": 362,
+      "pfTotalNum": 368,
+      "scaleReduceMin": 0.1618,
+      "scaleReduceMax": 0.3025,
+      "shrinkProbability": 0.5068,
+      "energyMax": 100
+    },
+    {
+      "Id": 363,
+      "pfTotalNum": 369,
+      "scaleReduceMin": 0.1621,
+      "scaleReduceMax": 0.303,
+      "shrinkProbability": 0.5076,
+      "energyMax": 100
+    },
+    {
+      "Id": 364,
+      "pfTotalNum": 370,
+      "scaleReduceMin": 0.1624,
+      "scaleReduceMax": 0.3034,
+      "shrinkProbability": 0.5085,
+      "energyMax": 100
+    },
+    {
+      "Id": 365,
+      "pfTotalNum": 371,
+      "scaleReduceMin": 0.1627,
+      "scaleReduceMax": 0.3039,
+      "shrinkProbability": 0.5094,
+      "energyMax": 100
+    },
+    {
+      "Id": 366,
+      "pfTotalNum": 372,
+      "scaleReduceMin": 0.1629,
+      "scaleReduceMax": 0.3044,
+      "shrinkProbability": 0.5102,
+      "energyMax": 100
+    },
+    {
+      "Id": 367,
+      "pfTotalNum": 373,
+      "scaleReduceMin": 0.1632,
+      "scaleReduceMax": 0.3049,
+      "shrinkProbability": 0.5111,
+      "energyMax": 100
+    },
+    {
+      "Id": 368,
+      "pfTotalNum": 374,
+      "scaleReduceMin": 0.1635,
+      "scaleReduceMax": 0.3054,
+      "shrinkProbability": 0.512,
+      "energyMax": 100
+    },
+    {
+      "Id": 369,
+      "pfTotalNum": 375,
+      "scaleReduceMin": 0.1637,
+      "scaleReduceMax": 0.3059,
+      "shrinkProbability": 0.5128,
+      "energyMax": 100
+    },
+    {
+      "Id": 370,
+      "pfTotalNum": 376,
+      "scaleReduceMin": 0.164,
+      "scaleReduceMax": 0.3063,
+      "shrinkProbability": 0.5137,
+      "energyMax": 100
+    },
+    {
+      "Id": 371,
+      "pfTotalNum": 377,
+      "scaleReduceMin": 0.1643,
+      "scaleReduceMax": 0.3068,
+      "shrinkProbability": 0.5145,
+      "energyMax": 100
+    },
+    {
+      "Id": 372,
+      "pfTotalNum": 378,
+      "scaleReduceMin": 0.1645,
+      "scaleReduceMax": 0.3073,
+      "shrinkProbability": 0.5154,
+      "energyMax": 100
+    },
+    {
+      "Id": 373,
+      "pfTotalNum": 379,
+      "scaleReduceMin": 0.1648,
+      "scaleReduceMax": 0.3078,
+      "shrinkProbability": 0.5163,
+      "energyMax": 100
+    },
+    {
+      "Id": 374,
+      "pfTotalNum": 380,
+      "scaleReduceMin": 0.1651,
+      "scaleReduceMax": 0.3083,
+      "shrinkProbability": 0.5171,
+      "energyMax": 100
+    },
+    {
+      "Id": 375,
+      "pfTotalNum": 381,
+      "scaleReduceMin": 0.1653,
+      "scaleReduceMax": 0.3088,
+      "shrinkProbability": 0.518,
+      "energyMax": 100
+    },
+    {
+      "Id": 376,
+      "pfTotalNum": 382,
+      "scaleReduceMin": 0.1656,
+      "scaleReduceMax": 0.3092,
+      "shrinkProbability": 0.5189,
+      "energyMax": 100
+    },
+    {
+      "Id": 377,
+      "pfTotalNum": 383,
+      "scaleReduceMin": 0.1659,
+      "scaleReduceMax": 0.3097,
+      "shrinkProbability": 0.5197,
+      "energyMax": 100
+    },
+    {
+      "Id": 378,
+      "pfTotalNum": 384,
+      "scaleReduceMin": 0.1662,
+      "scaleReduceMax": 0.3102,
+      "shrinkProbability": 0.5206,
+      "energyMax": 100
+    },
+    {
+      "Id": 379,
+      "pfTotalNum": 385,
+      "scaleReduceMin": 0.1664,
+      "scaleReduceMax": 0.3107,
+      "shrinkProbability": 0.5214,
+      "energyMax": 100
+    },
+    {
+      "Id": 380,
+      "pfTotalNum": 386,
+      "scaleReduceMin": 0.1667,
+      "scaleReduceMax": 0.3112,
+      "shrinkProbability": 0.5223,
+      "energyMax": 100
+    },
+    {
+      "Id": 381,
+      "pfTotalNum": 387,
+      "scaleReduceMin": 0.167,
+      "scaleReduceMax": 0.3116,
+      "shrinkProbability": 0.5232,
+      "energyMax": 100
+    },
+    {
+      "Id": 382,
+      "pfTotalNum": 388,
+      "scaleReduceMin": 0.1672,
+      "scaleReduceMax": 0.3121,
+      "shrinkProbability": 0.524,
+      "energyMax": 100
+    },
+    {
+      "Id": 383,
+      "pfTotalNum": 389,
+      "scaleReduceMin": 0.1675,
+      "scaleReduceMax": 0.3126,
+      "shrinkProbability": 0.5249,
+      "energyMax": 100
+    },
+    {
+      "Id": 384,
+      "pfTotalNum": 390,
+      "scaleReduceMin": 0.1678,
+      "scaleReduceMax": 0.3131,
+      "shrinkProbability": 0.5258,
+      "energyMax": 100
+    },
+    {
+      "Id": 385,
+      "pfTotalNum": 391,
+      "scaleReduceMin": 0.168,
+      "scaleReduceMax": 0.3136,
+      "shrinkProbability": 0.5266,
+      "energyMax": 100
+    },
+    {
+      "Id": 386,
+      "pfTotalNum": 392,
+      "scaleReduceMin": 0.1683,
+      "scaleReduceMax": 0.314,
+      "shrinkProbability": 0.5275,
+      "energyMax": 100
+    },
+    {
+      "Id": 387,
+      "pfTotalNum": 393,
+      "scaleReduceMin": 0.1686,
+      "scaleReduceMax": 0.3145,
+      "shrinkProbability": 0.5283,
+      "energyMax": 100
+    },
+    {
+      "Id": 388,
+      "pfTotalNum": 394,
+      "scaleReduceMin": 0.1688,
+      "scaleReduceMax": 0.315,
+      "shrinkProbability": 0.5292,
+      "energyMax": 100
+    },
+    {
+      "Id": 389,
+      "pfTotalNum": 395,
+      "scaleReduceMin": 0.1691,
+      "scaleReduceMax": 0.3155,
+      "shrinkProbability": 0.5301,
+      "energyMax": 100
+    },
+    {
+      "Id": 390,
+      "pfTotalNum": 396,
+      "scaleReduceMin": 0.1694,
+      "scaleReduceMax": 0.316,
+      "shrinkProbability": 0.5309,
+      "energyMax": 100
+    },
+    {
+      "Id": 391,
+      "pfTotalNum": 397,
+      "scaleReduceMin": 0.1696,
+      "scaleReduceMax": 0.3165,
+      "shrinkProbability": 0.5318,
+      "energyMax": 100
+    },
+    {
+      "Id": 392,
+      "pfTotalNum": 398,
+      "scaleReduceMin": 0.1699,
+      "scaleReduceMax": 0.3169,
+      "shrinkProbability": 0.5327,
+      "energyMax": 100
+    },
+    {
+      "Id": 393,
+      "pfTotalNum": 399,
+      "scaleReduceMin": 0.1702,
+      "scaleReduceMax": 0.3174,
+      "shrinkProbability": 0.5335,
+      "energyMax": 100
+    },
+    {
+      "Id": 394,
+      "pfTotalNum": 400,
+      "scaleReduceMin": 0.1705,
+      "scaleReduceMax": 0.3179,
+      "shrinkProbability": 0.5344,
+      "energyMax": 100
+    },
+    {
+      "Id": 395,
+      "pfTotalNum": 401,
+      "scaleReduceMin": 0.1707,
+      "scaleReduceMax": 0.3184,
+      "shrinkProbability": 0.5352,
+      "energyMax": 100
+    },
+    {
+      "Id": 396,
+      "pfTotalNum": 402,
+      "scaleReduceMin": 0.171,
+      "scaleReduceMax": 0.3189,
+      "shrinkProbability": 0.5361,
+      "energyMax": 100
+    },
+    {
+      "Id": 397,
+      "pfTotalNum": 403,
+      "scaleReduceMin": 0.1713,
+      "scaleReduceMax": 0.3193,
+      "shrinkProbability": 0.537,
+      "energyMax": 100
+    },
+    {
+      "Id": 398,
+      "pfTotalNum": 404,
+      "scaleReduceMin": 0.1715,
+      "scaleReduceMax": 0.3198,
+      "shrinkProbability": 0.5378,
+      "energyMax": 100
+    },
+    {
+      "Id": 399,
+      "pfTotalNum": 405,
+      "scaleReduceMin": 0.1718,
+      "scaleReduceMax": 0.3203,
+      "shrinkProbability": 0.5387,
+      "energyMax": 100
+    },
+    {
+      "Id": 400,
+      "pfTotalNum": 406,
+      "scaleReduceMin": 0.1721,
+      "scaleReduceMax": 0.3208,
+      "shrinkProbability": 0.5395,
+      "energyMax": 100
+    },
+    {
+      "Id": 401,
+      "pfTotalNum": 407,
+      "scaleReduceMin": 0.1723,
+      "scaleReduceMax": 0.3213,
+      "shrinkProbability": 0.5404,
+      "energyMax": 100
+    },
+    {
+      "Id": 402,
+      "pfTotalNum": 408,
+      "scaleReduceMin": 0.1726,
+      "scaleReduceMax": 0.3217,
+      "shrinkProbability": 0.5413,
+      "energyMax": 100
+    },
+    {
+      "Id": 403,
+      "pfTotalNum": 409,
+      "scaleReduceMin": 0.1729,
+      "scaleReduceMax": 0.3222,
+      "shrinkProbability": 0.5421,
+      "energyMax": 100
+    },
+    {
+      "Id": 404,
+      "pfTotalNum": 410,
+      "scaleReduceMin": 0.1731,
+      "scaleReduceMax": 0.3227,
+      "shrinkProbability": 0.543,
+      "energyMax": 100
+    },
+    {
+      "Id": 405,
+      "pfTotalNum": 411,
+      "scaleReduceMin": 0.1734,
+      "scaleReduceMax": 0.3232,
+      "shrinkProbability": 0.5438,
+      "energyMax": 100
+    },
+    {
+      "Id": 406,
+      "pfTotalNum": 412,
+      "scaleReduceMin": 0.1737,
+      "scaleReduceMax": 0.3237,
+      "shrinkProbability": 0.5447,
+      "energyMax": 100
+    },
+    {
+      "Id": 407,
+      "pfTotalNum": 413,
+      "scaleReduceMin": 0.1739,
+      "scaleReduceMax": 0.3241,
+      "shrinkProbability": 0.5456,
+      "energyMax": 100
+    },
+    {
+      "Id": 408,
+      "pfTotalNum": 414,
+      "scaleReduceMin": 0.1742,
+      "scaleReduceMax": 0.3246,
+      "shrinkProbability": 0.5464,
+      "energyMax": 100
+    },
+    {
+      "Id": 409,
+      "pfTotalNum": 415,
+      "scaleReduceMin": 0.1745,
+      "scaleReduceMax": 0.3251,
+      "shrinkProbability": 0.5473,
+      "energyMax": 100
+    },
+    {
+      "Id": 410,
+      "pfTotalNum": 416,
+      "scaleReduceMin": 0.1747,
+      "scaleReduceMax": 0.3256,
+      "shrinkProbability": 0.5481,
+      "energyMax": 100
+    },
+    {
+      "Id": 411,
+      "pfTotalNum": 417,
+      "scaleReduceMin": 0.175,
+      "scaleReduceMax": 0.3261,
+      "shrinkProbability": 0.549,
+      "energyMax": 100
+    },
+    {
+      "Id": 412,
+      "pfTotalNum": 418,
+      "scaleReduceMin": 0.1753,
+      "scaleReduceMax": 0.3265,
+      "shrinkProbability": 0.5499,
+      "energyMax": 100
+    },
+    {
+      "Id": 413,
+      "pfTotalNum": 419,
+      "scaleReduceMin": 0.1755,
+      "scaleReduceMax": 0.327,
+      "shrinkProbability": 0.5507,
+      "energyMax": 100
+    },
+    {
+      "Id": 414,
+      "pfTotalNum": 420,
+      "scaleReduceMin": 0.1758,
+      "scaleReduceMax": 0.3275,
+      "shrinkProbability": 0.5516,
+      "energyMax": 100
+    },
+    {
+      "Id": 415,
+      "pfTotalNum": 421,
+      "scaleReduceMin": 0.1761,
+      "scaleReduceMax": 0.328,
+      "shrinkProbability": 0.5524,
+      "energyMax": 100
+    },
+    {
+      "Id": 416,
+      "pfTotalNum": 422,
+      "scaleReduceMin": 0.1764,
+      "scaleReduceMax": 0.3285,
+      "shrinkProbability": 0.5533,
+      "energyMax": 100
+    },
+    {
+      "Id": 417,
+      "pfTotalNum": 423,
+      "scaleReduceMin": 0.1766,
+      "scaleReduceMax": 0.3289,
+      "shrinkProbability": 0.5541,
+      "energyMax": 100
+    },
+    {
+      "Id": 418,
+      "pfTotalNum": 424,
+      "scaleReduceMin": 0.1769,
+      "scaleReduceMax": 0.3294,
+      "shrinkProbability": 0.555,
+      "energyMax": 100
+    },
+    {
+      "Id": 419,
+      "pfTotalNum": 425,
+      "scaleReduceMin": 0.1772,
+      "scaleReduceMax": 0.3299,
+      "shrinkProbability": 0.5559,
+      "energyMax": 100
+    },
+    {
+      "Id": 420,
+      "pfTotalNum": 426,
+      "scaleReduceMin": 0.1774,
+      "scaleReduceMax": 0.3304,
+      "shrinkProbability": 0.5567,
+      "energyMax": 100
+    },
+    {
+      "Id": 421,
+      "pfTotalNum": 427,
+      "scaleReduceMin": 0.1777,
+      "scaleReduceMax": 0.3309,
+      "shrinkProbability": 0.5576,
+      "energyMax": 100
+    },
+    {
+      "Id": 422,
+      "pfTotalNum": 428,
+      "scaleReduceMin": 0.178,
+      "scaleReduceMax": 0.3313,
+      "shrinkProbability": 0.5584,
+      "energyMax": 100
+    },
+    {
+      "Id": 423,
+      "pfTotalNum": 429,
+      "scaleReduceMin": 0.1782,
+      "scaleReduceMax": 0.3318,
+      "shrinkProbability": 0.5593,
+      "energyMax": 100
+    },
+    {
+      "Id": 424,
+      "pfTotalNum": 430,
+      "scaleReduceMin": 0.1785,
+      "scaleReduceMax": 0.3323,
+      "shrinkProbability": 0.5602,
+      "energyMax": 100
+    },
+    {
+      "Id": 425,
+      "pfTotalNum": 431,
+      "scaleReduceMin": 0.1788,
+      "scaleReduceMax": 0.3328,
+      "shrinkProbability": 0.561,
+      "energyMax": 100
+    },
+    {
+      "Id": 426,
+      "pfTotalNum": 432,
+      "scaleReduceMin": 0.179,
+      "scaleReduceMax": 0.3333,
+      "shrinkProbability": 0.5619,
+      "energyMax": 100
+    },
+    {
+      "Id": 427,
+      "pfTotalNum": 433,
+      "scaleReduceMin": 0.1793,
+      "scaleReduceMax": 0.3337,
+      "shrinkProbability": 0.5627,
+      "energyMax": 100
+    },
+    {
+      "Id": 428,
+      "pfTotalNum": 434,
+      "scaleReduceMin": 0.1796,
+      "scaleReduceMax": 0.3342,
+      "shrinkProbability": 0.5636,
+      "energyMax": 100
+    },
+    {
+      "Id": 429,
+      "pfTotalNum": 435,
+      "scaleReduceMin": 0.1798,
+      "scaleReduceMax": 0.3347,
+      "shrinkProbability": 0.5644,
+      "energyMax": 100
+    },
+    {
+      "Id": 430,
+      "pfTotalNum": 436,
+      "scaleReduceMin": 0.1801,
+      "scaleReduceMax": 0.3352,
+      "shrinkProbability": 0.5653,
+      "energyMax": 100
+    },
+    {
+      "Id": 431,
+      "pfTotalNum": 437,
+      "scaleReduceMin": 0.1804,
+      "scaleReduceMax": 0.3356,
+      "shrinkProbability": 0.5662,
+      "energyMax": 100
+    },
+    {
+      "Id": 432,
+      "pfTotalNum": 438,
+      "scaleReduceMin": 0.1806,
+      "scaleReduceMax": 0.3361,
+      "shrinkProbability": 0.567,
+      "energyMax": 100
+    },
+    {
+      "Id": 433,
+      "pfTotalNum": 439,
+      "scaleReduceMin": 0.1809,
+      "scaleReduceMax": 0.3366,
+      "shrinkProbability": 0.5679,
+      "energyMax": 100
+    },
+    {
+      "Id": 434,
+      "pfTotalNum": 440,
+      "scaleReduceMin": 0.1812,
+      "scaleReduceMax": 0.3371,
+      "shrinkProbability": 0.5687,
+      "energyMax": 100
+    },
+    {
+      "Id": 435,
+      "pfTotalNum": 441,
+      "scaleReduceMin": 0.1814,
+      "scaleReduceMax": 0.3376,
+      "shrinkProbability": 0.5696,
+      "energyMax": 100
+    },
+    {
+      "Id": 436,
+      "pfTotalNum": 442,
+      "scaleReduceMin": 0.1817,
+      "scaleReduceMax": 0.338,
+      "shrinkProbability": 0.5704,
+      "energyMax": 100
+    },
+    {
+      "Id": 437,
+      "pfTotalNum": 443,
+      "scaleReduceMin": 0.182,
+      "scaleReduceMax": 0.3385,
+      "shrinkProbability": 0.5713,
+      "energyMax": 100
+    },
+    {
+      "Id": 438,
+      "pfTotalNum": 444,
+      "scaleReduceMin": 0.1822,
+      "scaleReduceMax": 0.339,
+      "shrinkProbability": 0.5722,
+      "energyMax": 100
+    },
+    {
+      "Id": 439,
+      "pfTotalNum": 445,
+      "scaleReduceMin": 0.1825,
+      "scaleReduceMax": 0.3395,
+      "shrinkProbability": 0.573,
+      "energyMax": 100
+    },
+    {
+      "Id": 440,
+      "pfTotalNum": 446,
+      "scaleReduceMin": 0.1828,
+      "scaleReduceMax": 0.34,
+      "shrinkProbability": 0.5739,
+      "energyMax": 100
+    },
+    {
+      "Id": 441,
+      "pfTotalNum": 447,
+      "scaleReduceMin": 0.183,
+      "scaleReduceMax": 0.3404,
+      "shrinkProbability": 0.5747,
+      "energyMax": 100
+    },
+    {
+      "Id": 442,
+      "pfTotalNum": 448,
+      "scaleReduceMin": 0.1833,
+      "scaleReduceMax": 0.3409,
+      "shrinkProbability": 0.5756,
+      "energyMax": 100
+    },
+    {
+      "Id": 443,
+      "pfTotalNum": 449,
+      "scaleReduceMin": 0.1836,
+      "scaleReduceMax": 0.3414,
+      "shrinkProbability": 0.5764,
+      "energyMax": 100
+    },
+    {
+      "Id": 444,
+      "pfTotalNum": 450,
+      "scaleReduceMin": 0.1838,
+      "scaleReduceMax": 0.3419,
+      "shrinkProbability": 0.5773,
+      "energyMax": 100
+    },
+    {
+      "Id": 445,
+      "pfTotalNum": 451,
+      "scaleReduceMin": 0.1841,
+      "scaleReduceMax": 0.3423,
+      "shrinkProbability": 0.5781,
+      "energyMax": 100
+    },
+    {
+      "Id": 446,
+      "pfTotalNum": 452,
+      "scaleReduceMin": 0.1844,
+      "scaleReduceMax": 0.3428,
+      "shrinkProbability": 0.579,
+      "energyMax": 100
+    },
+    {
+      "Id": 447,
+      "pfTotalNum": 453,
+      "scaleReduceMin": 0.1846,
+      "scaleReduceMax": 0.3433,
+      "shrinkProbability": 0.5799,
+      "energyMax": 100
+    },
+    {
+      "Id": 448,
+      "pfTotalNum": 454,
+      "scaleReduceMin": 0.1849,
+      "scaleReduceMax": 0.3438,
+      "shrinkProbability": 0.5807,
+      "energyMax": 100
+    },
+    {
+      "Id": 449,
+      "pfTotalNum": 455,
+      "scaleReduceMin": 0.1852,
+      "scaleReduceMax": 0.3443,
+      "shrinkProbability": 0.5816,
+      "energyMax": 100
+    },
+    {
+      "Id": 450,
+      "pfTotalNum": 456,
+      "scaleReduceMin": 0.1854,
+      "scaleReduceMax": 0.3447,
+      "shrinkProbability": 0.5824,
+      "energyMax": 100
+    },
+    {
+      "Id": 451,
+      "pfTotalNum": 457,
+      "scaleReduceMin": 0.1857,
+      "scaleReduceMax": 0.3452,
+      "shrinkProbability": 0.5833,
+      "energyMax": 100
+    },
+    {
+      "Id": 452,
+      "pfTotalNum": 458,
+      "scaleReduceMin": 0.186,
+      "scaleReduceMax": 0.3457,
+      "shrinkProbability": 0.5841,
+      "energyMax": 100
+    },
+    {
+      "Id": 453,
+      "pfTotalNum": 459,
+      "scaleReduceMin": 0.1862,
+      "scaleReduceMax": 0.3462,
+      "shrinkProbability": 0.585,
+      "energyMax": 100
+    },
+    {
+      "Id": 454,
+      "pfTotalNum": 460,
+      "scaleReduceMin": 0.1865,
+      "scaleReduceMax": 0.3466,
+      "shrinkProbability": 0.5858,
+      "energyMax": 100
+    },
+    {
+      "Id": 455,
+      "pfTotalNum": 461,
+      "scaleReduceMin": 0.1868,
+      "scaleReduceMax": 0.3471,
+      "shrinkProbability": 0.5867,
+      "energyMax": 100
+    },
+    {
+      "Id": 456,
+      "pfTotalNum": 462,
+      "scaleReduceMin": 0.187,
+      "scaleReduceMax": 0.3476,
+      "shrinkProbability": 0.5876,
+      "energyMax": 100
+    },
+    {
+      "Id": 457,
+      "pfTotalNum": 463,
+      "scaleReduceMin": 0.1873,
+      "scaleReduceMax": 0.3481,
+      "shrinkProbability": 0.5884,
+      "energyMax": 100
+    },
+    {
+      "Id": 458,
+      "pfTotalNum": 464,
+      "scaleReduceMin": 0.1876,
+      "scaleReduceMax": 0.3486,
+      "shrinkProbability": 0.5893,
+      "energyMax": 100
+    },
+    {
+      "Id": 459,
+      "pfTotalNum": 465,
+      "scaleReduceMin": 0.1878,
+      "scaleReduceMax": 0.349,
+      "shrinkProbability": 0.5901,
+      "energyMax": 100
+    },
+    {
+      "Id": 460,
+      "pfTotalNum": 466,
+      "scaleReduceMin": 0.1881,
+      "scaleReduceMax": 0.3495,
+      "shrinkProbability": 0.591,
+      "energyMax": 100
+    },
+    {
+      "Id": 461,
+      "pfTotalNum": 467,
+      "scaleReduceMin": 0.1884,
+      "scaleReduceMax": 0.35,
+      "shrinkProbability": 0.5918,
+      "energyMax": 100
+    },
+    {
+      "Id": 462,
+      "pfTotalNum": 468,
+      "scaleReduceMin": 0.1886,
+      "scaleReduceMax": 0.3505,
+      "shrinkProbability": 0.5927,
+      "energyMax": 100
+    },
+    {
+      "Id": 463,
+      "pfTotalNum": 469,
+      "scaleReduceMin": 0.1889,
+      "scaleReduceMax": 0.3509,
+      "shrinkProbability": 0.5935,
+      "energyMax": 100
+    },
+    {
+      "Id": 464,
+      "pfTotalNum": 470,
+      "scaleReduceMin": 0.1892,
+      "scaleReduceMax": 0.3514,
+      "shrinkProbability": 0.5944,
+      "energyMax": 100
+    },
+    {
+      "Id": 465,
+      "pfTotalNum": 471,
+      "scaleReduceMin": 0.1894,
+      "scaleReduceMax": 0.3519,
+      "shrinkProbability": 0.5952,
+      "energyMax": 100
+    },
+    {
+      "Id": 466,
+      "pfTotalNum": 472,
+      "scaleReduceMin": 0.1897,
+      "scaleReduceMax": 0.3524,
+      "shrinkProbability": 0.5961,
+      "energyMax": 100
+    },
+    {
+      "Id": 467,
+      "pfTotalNum": 473,
+      "scaleReduceMin": 0.19,
+      "scaleReduceMax": 0.3528,
+      "shrinkProbability": 0.597,
+      "energyMax": 100
+    },
+    {
+      "Id": 468,
+      "pfTotalNum": 474,
+      "scaleReduceMin": 0.1902,
+      "scaleReduceMax": 0.3533,
+      "shrinkProbability": 0.5978,
+      "energyMax": 100
+    },
+    {
+      "Id": 469,
+      "pfTotalNum": 475,
+      "scaleReduceMin": 0.1905,
+      "scaleReduceMax": 0.3538,
+      "shrinkProbability": 0.5987,
+      "energyMax": 100
+    },
+    {
+      "Id": 470,
+      "pfTotalNum": 476,
+      "scaleReduceMin": 0.1908,
+      "scaleReduceMax": 0.3543,
+      "shrinkProbability": 0.5995,
+      "energyMax": 100
+    },
+    {
+      "Id": 471,
+      "pfTotalNum": 477,
+      "scaleReduceMin": 0.191,
+      "scaleReduceMax": 0.3548,
+      "shrinkProbability": 0.6004,
+      "energyMax": 100
+    },
+    {
+      "Id": 472,
+      "pfTotalNum": 478,
+      "scaleReduceMin": 0.1913,
+      "scaleReduceMax": 0.3552,
+      "shrinkProbability": 0.6012,
+      "energyMax": 100
+    },
+    {
+      "Id": 473,
+      "pfTotalNum": 479,
+      "scaleReduceMin": 0.1916,
+      "scaleReduceMax": 0.3557,
+      "shrinkProbability": 0.6021,
+      "energyMax": 100
+    },
+    {
+      "Id": 474,
+      "pfTotalNum": 480,
+      "scaleReduceMin": 0.1918,
+      "scaleReduceMax": 0.3562,
+      "shrinkProbability": 0.6029,
+      "energyMax": 100
+    },
+    {
+      "Id": 475,
+      "pfTotalNum": 481,
+      "scaleReduceMin": 0.1921,
+      "scaleReduceMax": 0.3567,
+      "shrinkProbability": 0.6038,
+      "energyMax": 100
+    },
+    {
+      "Id": 476,
+      "pfTotalNum": 482,
+      "scaleReduceMin": 0.1924,
+      "scaleReduceMax": 0.3571,
+      "shrinkProbability": 0.6046,
+      "energyMax": 100
+    },
+    {
+      "Id": 477,
+      "pfTotalNum": 483,
+      "scaleReduceMin": 0.1926,
+      "scaleReduceMax": 0.3576,
+      "shrinkProbability": 0.6055,
+      "energyMax": 100
+    },
+    {
+      "Id": 478,
+      "pfTotalNum": 484,
+      "scaleReduceMin": 0.1929,
+      "scaleReduceMax": 0.3581,
+      "shrinkProbability": 0.6063,
+      "energyMax": 100
+    },
+    {
+      "Id": 479,
+      "pfTotalNum": 485,
+      "scaleReduceMin": 0.1932,
+      "scaleReduceMax": 0.3586,
+      "shrinkProbability": 0.6072,
+      "energyMax": 100
+    },
+    {
+      "Id": 480,
+      "pfTotalNum": 486,
+      "scaleReduceMin": 0.1934,
+      "scaleReduceMax": 0.359,
+      "shrinkProbability": 0.608,
+      "energyMax": 100
+    },
+    {
+      "Id": 481,
+      "pfTotalNum": 487,
+      "scaleReduceMin": 0.1937,
+      "scaleReduceMax": 0.3595,
+      "shrinkProbability": 0.6089,
+      "energyMax": 100
+    },
+    {
+      "Id": 482,
+      "pfTotalNum": 488,
+      "scaleReduceMin": 0.1939,
+      "scaleReduceMax": 0.36,
+      "shrinkProbability": 0.6097,
+      "energyMax": 100
+    },
+    {
+      "Id": 483,
+      "pfTotalNum": 489,
+      "scaleReduceMin": 0.1942,
+      "scaleReduceMax": 0.3605,
+      "shrinkProbability": 0.6106,
+      "energyMax": 100
+    },
+    {
+      "Id": 484,
+      "pfTotalNum": 490,
+      "scaleReduceMin": 0.1945,
+      "scaleReduceMax": 0.3609,
+      "shrinkProbability": 0.6115,
+      "energyMax": 100
+    },
+    {
+      "Id": 485,
+      "pfTotalNum": 491,
+      "scaleReduceMin": 0.1947,
+      "scaleReduceMax": 0.3614,
+      "shrinkProbability": 0.6123,
+      "energyMax": 100
+    },
+    {
+      "Id": 486,
+      "pfTotalNum": 492,
+      "scaleReduceMin": 0.195,
+      "scaleReduceMax": 0.3619,
+      "shrinkProbability": 0.6132,
+      "energyMax": 100
+    },
+    {
+      "Id": 487,
+      "pfTotalNum": 493,
+      "scaleReduceMin": 0.1953,
+      "scaleReduceMax": 0.3624,
+      "shrinkProbability": 0.614,
+      "energyMax": 100
+    },
+    {
+      "Id": 488,
+      "pfTotalNum": 494,
+      "scaleReduceMin": 0.1955,
+      "scaleReduceMax": 0.3628,
+      "shrinkProbability": 0.6149,
+      "energyMax": 100
+    },
+    {
+      "Id": 489,
+      "pfTotalNum": 495,
+      "scaleReduceMin": 0.1958,
+      "scaleReduceMax": 0.3633,
+      "shrinkProbability": 0.6157,
+      "energyMax": 100
+    },
+    {
+      "Id": 490,
+      "pfTotalNum": 496,
+      "scaleReduceMin": 0.1961,
+      "scaleReduceMax": 0.3638,
+      "shrinkProbability": 0.6166,
+      "energyMax": 100
+    },
+    {
+      "Id": 491,
+      "pfTotalNum": 497,
+      "scaleReduceMin": 0.1963,
+      "scaleReduceMax": 0.3643,
+      "shrinkProbability": 0.6174,
+      "energyMax": 100
+    },
+    {
+      "Id": 492,
+      "pfTotalNum": 498,
+      "scaleReduceMin": 0.1966,
+      "scaleReduceMax": 0.3647,
+      "shrinkProbability": 0.6183,
+      "energyMax": 100
+    },
+    {
+      "Id": 493,
+      "pfTotalNum": 499,
+      "scaleReduceMin": 0.1969,
+      "scaleReduceMax": 0.3652,
+      "shrinkProbability": 0.6191,
+      "energyMax": 100
+    },
+    {
+      "Id": 494,
+      "pfTotalNum": 500,
+      "scaleReduceMin": 0.1971,
+      "scaleReduceMax": 0.3657,
+      "shrinkProbability": 0.62,
+      "energyMax": 100
+    },
+    {
+      "Id": 495,
+      "pfTotalNum": 501,
+      "scaleReduceMin": 0.1974,
+      "scaleReduceMax": 0.3662,
+      "shrinkProbability": 0.6208,
+      "energyMax": 100
+    },
+    {
+      "Id": 496,
+      "pfTotalNum": 502,
+      "scaleReduceMin": 0.1977,
+      "scaleReduceMax": 0.3666,
+      "shrinkProbability": 0.6217,
+      "energyMax": 100
+    },
+    {
+      "Id": 497,
+      "pfTotalNum": 503,
+      "scaleReduceMin": 0.1979,
+      "scaleReduceMax": 0.3671,
+      "shrinkProbability": 0.6225,
+      "energyMax": 100
+    },
+    {
+      "Id": 498,
+      "pfTotalNum": 504,
+      "scaleReduceMin": 0.1982,
+      "scaleReduceMax": 0.3676,
+      "shrinkProbability": 0.6234,
+      "energyMax": 100
+    },
+    {
+      "Id": 499,
+      "pfTotalNum": 505,
+      "scaleReduceMin": 0.1985,
+      "scaleReduceMax": 0.3681,
+      "shrinkProbability": 0.6242,
+      "energyMax": 100
+    },
+    {
+      "Id": 500,
+      "pfTotalNum": 506,
+      "scaleReduceMin": 0.1987,
+      "scaleReduceMax": 0.3685,
+      "shrinkProbability": 0.6251,
+      "energyMax": 100
+    },
+    {
+      "Id": 501,
+      "pfTotalNum": 507,
+      "scaleReduceMin": 0.199,
+      "scaleReduceMax": 0.369,
+      "shrinkProbability": 0.6259,
+      "energyMax": 100
+    },
+    {
+      "Id": 502,
+      "pfTotalNum": 508,
+      "scaleReduceMin": 0.1993,
+      "scaleReduceMax": 0.3695,
+      "shrinkProbability": 0.6268,
+      "energyMax": 100
+    },
+    {
+      "Id": 503,
+      "pfTotalNum": 509,
+      "scaleReduceMin": 0.1995,
+      "scaleReduceMax": 0.37,
+      "shrinkProbability": 0.6276,
+      "energyMax": 100
+    },
+    {
+      "Id": 504,
+      "pfTotalNum": 510,
+      "scaleReduceMin": 0.1998,
+      "scaleReduceMax": 0.3704,
+      "shrinkProbability": 0.6285,
+      "energyMax": 100
+    },
+    {
+      "Id": 505,
+      "pfTotalNum": 511,
+      "scaleReduceMin": 0.2001,
+      "scaleReduceMax": 0.3709,
+      "shrinkProbability": 0.6293,
+      "energyMax": 100
+    },
+    {
+      "Id": 506,
+      "pfTotalNum": 512,
+      "scaleReduceMin": 0.2003,
+      "scaleReduceMax": 0.3714,
+      "shrinkProbability": 0.6302,
+      "energyMax": 100
+    },
+    {
+      "Id": 507,
+      "pfTotalNum": 513,
+      "scaleReduceMin": 0.2006,
+      "scaleReduceMax": 0.3719,
+      "shrinkProbability": 0.631,
+      "energyMax": 100
+    },
+    {
+      "Id": 508,
+      "pfTotalNum": 514,
+      "scaleReduceMin": 0.2008,
+      "scaleReduceMax": 0.3723,
+      "shrinkProbability": 0.6319,
+      "energyMax": 100
+    },
+    {
+      "Id": 509,
+      "pfTotalNum": 515,
+      "scaleReduceMin": 0.2011,
+      "scaleReduceMax": 0.3728,
+      "shrinkProbability": 0.6327,
+      "energyMax": 100
+    },
+    {
+      "Id": 510,
+      "pfTotalNum": 516,
+      "scaleReduceMin": 0.2014,
+      "scaleReduceMax": 0.3733,
+      "shrinkProbability": 0.6336,
+      "energyMax": 100
+    },
+    {
+      "Id": 511,
+      "pfTotalNum": 517,
+      "scaleReduceMin": 0.2016,
+      "scaleReduceMax": 0.3738,
+      "shrinkProbability": 0.6344,
+      "energyMax": 100
+    },
+    {
+      "Id": 512,
+      "pfTotalNum": 518,
+      "scaleReduceMin": 0.2019,
+      "scaleReduceMax": 0.3742,
+      "shrinkProbability": 0.6353,
+      "energyMax": 100
+    },
+    {
+      "Id": 513,
+      "pfTotalNum": 519,
+      "scaleReduceMin": 0.2022,
+      "scaleReduceMax": 0.3747,
+      "shrinkProbability": 0.6361,
+      "energyMax": 100
+    },
+    {
+      "Id": 514,
+      "pfTotalNum": 520,
+      "scaleReduceMin": 0.2024,
+      "scaleReduceMax": 0.3752,
+      "shrinkProbability": 0.637,
+      "energyMax": 100
+    },
+    {
+      "Id": 515,
+      "pfTotalNum": 521,
+      "scaleReduceMin": 0.2027,
+      "scaleReduceMax": 0.3757,
+      "shrinkProbability": 0.6378,
+      "energyMax": 100
+    },
+    {
+      "Id": 516,
+      "pfTotalNum": 522,
+      "scaleReduceMin": 0.203,
+      "scaleReduceMax": 0.3761,
+      "shrinkProbability": 0.6387,
+      "energyMax": 100
+    },
+    {
+      "Id": 517,
+      "pfTotalNum": 523,
+      "scaleReduceMin": 0.2032,
+      "scaleReduceMax": 0.3766,
+      "shrinkProbability": 0.6395,
+      "energyMax": 100
+    },
+    {
+      "Id": 518,
+      "pfTotalNum": 524,
+      "scaleReduceMin": 0.2035,
+      "scaleReduceMax": 0.3771,
+      "shrinkProbability": 0.6404,
+      "energyMax": 100
+    },
+    {
+      "Id": 519,
+      "pfTotalNum": 525,
+      "scaleReduceMin": 0.2038,
+      "scaleReduceMax": 0.3776,
+      "shrinkProbability": 0.6412,
+      "energyMax": 100
+    },
+    {
+      "Id": 520,
+      "pfTotalNum": 526,
+      "scaleReduceMin": 0.204,
+      "scaleReduceMax": 0.378,
+      "shrinkProbability": 0.6421,
+      "energyMax": 100
+    },
+    {
+      "Id": 521,
+      "pfTotalNum": 527,
+      "scaleReduceMin": 0.2043,
+      "scaleReduceMax": 0.3785,
+      "shrinkProbability": 0.6429,
+      "energyMax": 100
+    },
+    {
+      "Id": 522,
+      "pfTotalNum": 528,
+      "scaleReduceMin": 0.2046,
+      "scaleReduceMax": 0.379,
+      "shrinkProbability": 0.6438,
+      "energyMax": 100
+    },
+    {
+      "Id": 523,
+      "pfTotalNum": 529,
+      "scaleReduceMin": 0.2048,
+      "scaleReduceMax": 0.3795,
+      "shrinkProbability": 0.6446,
+      "energyMax": 100
+    },
+    {
+      "Id": 524,
+      "pfTotalNum": 530,
+      "scaleReduceMin": 0.2051,
+      "scaleReduceMax": 0.3799,
+      "shrinkProbability": 0.6455,
+      "energyMax": 100
+    },
+    {
+      "Id": 525,
+      "pfTotalNum": 531,
+      "scaleReduceMin": 0.2053,
+      "scaleReduceMax": 0.3804,
+      "shrinkProbability": 0.6463,
+      "energyMax": 100
+    },
+    {
+      "Id": 526,
+      "pfTotalNum": 532,
+      "scaleReduceMin": 0.2056,
+      "scaleReduceMax": 0.3809,
+      "shrinkProbability": 0.6472,
+      "energyMax": 100
+    },
+    {
+      "Id": 527,
+      "pfTotalNum": 533,
+      "scaleReduceMin": 0.2059,
+      "scaleReduceMax": 0.3814,
+      "shrinkProbability": 0.648,
+      "energyMax": 100
+    },
+    {
+      "Id": 528,
+      "pfTotalNum": 534,
+      "scaleReduceMin": 0.2061,
+      "scaleReduceMax": 0.3818,
+      "shrinkProbability": 0.6489,
+      "energyMax": 100
+    },
+    {
+      "Id": 529,
+      "pfTotalNum": 535,
+      "scaleReduceMin": 0.2064,
+      "scaleReduceMax": 0.3823,
+      "shrinkProbability": 0.6497,
+      "energyMax": 100
+    },
+    {
+      "Id": 530,
+      "pfTotalNum": 536,
+      "scaleReduceMin": 0.2067,
+      "scaleReduceMax": 0.3828,
+      "shrinkProbability": 0.6506,
+      "energyMax": 100
+    },
+    {
+      "Id": 531,
+      "pfTotalNum": 537,
+      "scaleReduceMin": 0.2069,
+      "scaleReduceMax": 0.3833,
+      "shrinkProbability": 0.6514,
+      "energyMax": 100
+    },
+    {
+      "Id": 532,
+      "pfTotalNum": 538,
+      "scaleReduceMin": 0.2072,
+      "scaleReduceMax": 0.3837,
+      "shrinkProbability": 0.6523,
+      "energyMax": 100
+    },
+    {
+      "Id": 533,
+      "pfTotalNum": 539,
+      "scaleReduceMin": 0.2075,
+      "scaleReduceMax": 0.3842,
+      "shrinkProbability": 0.6531,
+      "energyMax": 100
+    },
+    {
+      "Id": 534,
+      "pfTotalNum": 540,
+      "scaleReduceMin": 0.2077,
+      "scaleReduceMax": 0.3847,
+      "shrinkProbability": 0.654,
+      "energyMax": 100
+    },
+    {
+      "Id": 535,
+      "pfTotalNum": 541,
+      "scaleReduceMin": 0.208,
+      "scaleReduceMax": 0.3851,
+      "shrinkProbability": 0.6548,
+      "energyMax": 100
+    },
+    {
+      "Id": 536,
+      "pfTotalNum": 542,
+      "scaleReduceMin": 0.2083,
+      "scaleReduceMax": 0.3856,
+      "shrinkProbability": 0.6556,
+      "energyMax": 100
+    },
+    {
+      "Id": 537,
+      "pfTotalNum": 543,
+      "scaleReduceMin": 0.2085,
+      "scaleReduceMax": 0.3861,
+      "shrinkProbability": 0.6565,
+      "energyMax": 100
+    },
+    {
+      "Id": 538,
+      "pfTotalNum": 544,
+      "scaleReduceMin": 0.2088,
+      "scaleReduceMax": 0.3866,
+      "shrinkProbability": 0.6573,
+      "energyMax": 100
+    },
+    {
+      "Id": 539,
+      "pfTotalNum": 545,
+      "scaleReduceMin": 0.209,
+      "scaleReduceMax": 0.387,
+      "shrinkProbability": 0.6582,
+      "energyMax": 100
+    },
+    {
+      "Id": 540,
+      "pfTotalNum": 546,
+      "scaleReduceMin": 0.2093,
+      "scaleReduceMax": 0.3875,
+      "shrinkProbability": 0.659,
+      "energyMax": 100
+    },
+    {
+      "Id": 541,
+      "pfTotalNum": 547,
+      "scaleReduceMin": 0.2096,
+      "scaleReduceMax": 0.388,
+      "shrinkProbability": 0.6599,
+      "energyMax": 100
+    },
+    {
+      "Id": 542,
+      "pfTotalNum": 548,
+      "scaleReduceMin": 0.2098,
+      "scaleReduceMax": 0.3885,
+      "shrinkProbability": 0.6607,
+      "energyMax": 100
+    },
+    {
+      "Id": 543,
+      "pfTotalNum": 549,
+      "scaleReduceMin": 0.2101,
+      "scaleReduceMax": 0.3889,
+      "shrinkProbability": 0.6616,
+      "energyMax": 100
+    },
+    {
+      "Id": 544,
+      "pfTotalNum": 550,
+      "scaleReduceMin": 0.2104,
+      "scaleReduceMax": 0.3894,
+      "shrinkProbability": 0.6624,
+      "energyMax": 100
+    },
+    {
+      "Id": 545,
+      "pfTotalNum": 551,
+      "scaleReduceMin": 0.2106,
+      "scaleReduceMax": 0.3899,
+      "shrinkProbability": 0.6633,
+      "energyMax": 100
+    },
+    {
+      "Id": 546,
+      "pfTotalNum": 552,
+      "scaleReduceMin": 0.2109,
+      "scaleReduceMax": 0.3904,
+      "shrinkProbability": 0.6641,
+      "energyMax": 100
+    },
+    {
+      "Id": 547,
+      "pfTotalNum": 553,
+      "scaleReduceMin": 0.2112,
+      "scaleReduceMax": 0.3908,
+      "shrinkProbability": 0.665,
+      "energyMax": 100
+    },
+    {
+      "Id": 548,
+      "pfTotalNum": 554,
+      "scaleReduceMin": 0.2114,
+      "scaleReduceMax": 0.3913,
+      "shrinkProbability": 0.6658,
+      "energyMax": 100
+    },
+    {
+      "Id": 549,
+      "pfTotalNum": 555,
+      "scaleReduceMin": 0.2117,
+      "scaleReduceMax": 0.3918,
+      "shrinkProbability": 0.6667,
+      "energyMax": 100
+    },
+    {
+      "Id": 550,
+      "pfTotalNum": 556,
+      "scaleReduceMin": 0.212,
+      "scaleReduceMax": 0.3922,
+      "shrinkProbability": 0.6675,
+      "energyMax": 100
+    },
+    {
+      "Id": 551,
+      "pfTotalNum": 557,
+      "scaleReduceMin": 0.2122,
+      "scaleReduceMax": 0.3927,
+      "shrinkProbability": 0.6684,
+      "energyMax": 100
+    },
+    {
+      "Id": 552,
+      "pfTotalNum": 558,
+      "scaleReduceMin": 0.2125,
+      "scaleReduceMax": 0.3932,
+      "shrinkProbability": 0.6692,
+      "energyMax": 100
+    },
+    {
+      "Id": 553,
+      "pfTotalNum": 559,
+      "scaleReduceMin": 0.2127,
+      "scaleReduceMax": 0.3937,
+      "shrinkProbability": 0.67,
+      "energyMax": 100
+    },
+    {
+      "Id": 554,
+      "pfTotalNum": 560,
+      "scaleReduceMin": 0.213,
+      "scaleReduceMax": 0.3941,
+      "shrinkProbability": 0.6709,
+      "energyMax": 100
+    },
+    {
+      "Id": 555,
+      "pfTotalNum": 561,
+      "scaleReduceMin": 0.2133,
+      "scaleReduceMax": 0.3946,
+      "shrinkProbability": 0.6717,
+      "energyMax": 100
+    },
+    {
+      "Id": 556,
+      "pfTotalNum": 562,
+      "scaleReduceMin": 0.2135,
+      "scaleReduceMax": 0.3951,
+      "shrinkProbability": 0.6726,
+      "energyMax": 100
+    },
+    {
+      "Id": 557,
+      "pfTotalNum": 563,
+      "scaleReduceMin": 0.2138,
+      "scaleReduceMax": 0.3956,
+      "shrinkProbability": 0.6734,
+      "energyMax": 100
+    },
+    {
+      "Id": 558,
+      "pfTotalNum": 564,
+      "scaleReduceMin": 0.2141,
+      "scaleReduceMax": 0.396,
+      "shrinkProbability": 0.6743,
+      "energyMax": 100
+    },
+    {
+      "Id": 559,
+      "pfTotalNum": 565,
+      "scaleReduceMin": 0.2143,
+      "scaleReduceMax": 0.3965,
+      "shrinkProbability": 0.6751,
+      "energyMax": 100
+    },
+    {
+      "Id": 560,
+      "pfTotalNum": 566,
+      "scaleReduceMin": 0.2146,
+      "scaleReduceMax": 0.397,
+      "shrinkProbability": 0.676,
+      "energyMax": 100
+    },
+    {
+      "Id": 561,
+      "pfTotalNum": 567,
+      "scaleReduceMin": 0.2149,
+      "scaleReduceMax": 0.3974,
+      "shrinkProbability": 0.6768,
+      "energyMax": 100
+    },
+    {
+      "Id": 562,
+      "pfTotalNum": 568,
+      "scaleReduceMin": 0.2151,
+      "scaleReduceMax": 0.3979,
+      "shrinkProbability": 0.6777,
+      "energyMax": 100
+    },
+    {
+      "Id": 563,
+      "pfTotalNum": 569,
+      "scaleReduceMin": 0.2154,
+      "scaleReduceMax": 0.3984,
+      "shrinkProbability": 0.6785,
+      "energyMax": 100
+    },
+    {
+      "Id": 564,
+      "pfTotalNum": 570,
+      "scaleReduceMin": 0.2156,
+      "scaleReduceMax": 0.3989,
+      "shrinkProbability": 0.6794,
+      "energyMax": 100
+    },
+    {
+      "Id": 565,
+      "pfTotalNum": 571,
+      "scaleReduceMin": 0.2159,
+      "scaleReduceMax": 0.3993,
+      "shrinkProbability": 0.6802,
+      "energyMax": 100
+    },
+    {
+      "Id": 566,
+      "pfTotalNum": 572,
+      "scaleReduceMin": 0.2162,
+      "scaleReduceMax": 0.3998,
+      "shrinkProbability": 0.681,
+      "energyMax": 100
+    },
+    {
+      "Id": 567,
+      "pfTotalNum": 573,
+      "scaleReduceMin": 0.2164,
+      "scaleReduceMax": 0.4003,
+      "shrinkProbability": 0.6819,
+      "energyMax": 100
+    },
+    {
+      "Id": 568,
+      "pfTotalNum": 574,
+      "scaleReduceMin": 0.2167,
+      "scaleReduceMax": 0.4007,
+      "shrinkProbability": 0.6827,
+      "energyMax": 100
+    },
+    {
+      "Id": 569,
+      "pfTotalNum": 575,
+      "scaleReduceMin": 0.217,
+      "scaleReduceMax": 0.4012,
+      "shrinkProbability": 0.6836,
+      "energyMax": 100
+    },
+    {
+      "Id": 570,
+      "pfTotalNum": 576,
+      "scaleReduceMin": 0.2172,
+      "scaleReduceMax": 0.4017,
+      "shrinkProbability": 0.6844,
+      "energyMax": 100
+    },
+    {
+      "Id": 571,
+      "pfTotalNum": 577,
+      "scaleReduceMin": 0.2175,
+      "scaleReduceMax": 0.4022,
+      "shrinkProbability": 0.6853,
+      "energyMax": 100
+    },
+    {
+      "Id": 572,
+      "pfTotalNum": 578,
+      "scaleReduceMin": 0.2178,
+      "scaleReduceMax": 0.4026,
+      "shrinkProbability": 0.6861,
+      "energyMax": 100
+    },
+    {
+      "Id": 573,
+      "pfTotalNum": 579,
+      "scaleReduceMin": 0.218,
+      "scaleReduceMax": 0.4031,
+      "shrinkProbability": 0.687,
+      "energyMax": 100
+    },
+    {
+      "Id": 574,
+      "pfTotalNum": 580,
+      "scaleReduceMin": 0.2183,
+      "scaleReduceMax": 0.4036,
+      "shrinkProbability": 0.6878,
+      "energyMax": 100
+    },
+    {
+      "Id": 575,
+      "pfTotalNum": 581,
+      "scaleReduceMin": 0.2185,
+      "scaleReduceMax": 0.4041,
+      "shrinkProbability": 0.6887,
+      "energyMax": 100
+    },
+    {
+      "Id": 576,
+      "pfTotalNum": 582,
+      "scaleReduceMin": 0.2188,
+      "scaleReduceMax": 0.4045,
+      "shrinkProbability": 0.6895,
+      "energyMax": 100
+    },
+    {
+      "Id": 577,
+      "pfTotalNum": 583,
+      "scaleReduceMin": 0.2191,
+      "scaleReduceMax": 0.405,
+      "shrinkProbability": 0.6903,
+      "energyMax": 100
+    },
+    {
+      "Id": 578,
+      "pfTotalNum": 584,
+      "scaleReduceMin": 0.2193,
+      "scaleReduceMax": 0.4055,
+      "shrinkProbability": 0.6912,
+      "energyMax": 100
+    },
+    {
+      "Id": 579,
+      "pfTotalNum": 585,
+      "scaleReduceMin": 0.2196,
+      "scaleReduceMax": 0.4059,
+      "shrinkProbability": 0.692,
+      "energyMax": 100
+    },
+    {
+      "Id": 580,
+      "pfTotalNum": 586,
+      "scaleReduceMin": 0.2199,
+      "scaleReduceMax": 0.4064,
+      "shrinkProbability": 0.6929,
+      "energyMax": 100
+    },
+    {
+      "Id": 581,
+      "pfTotalNum": 587,
+      "scaleReduceMin": 0.2201,
+      "scaleReduceMax": 0.4069,
+      "shrinkProbability": 0.6937,
+      "energyMax": 100
+    },
+    {
+      "Id": 582,
+      "pfTotalNum": 588,
+      "scaleReduceMin": 0.2204,
+      "scaleReduceMax": 0.4074,
+      "shrinkProbability": 0.6946,
+      "energyMax": 100
+    },
+    {
+      "Id": 583,
+      "pfTotalNum": 589,
+      "scaleReduceMin": 0.2206,
+      "scaleReduceMax": 0.4078,
+      "shrinkProbability": 0.6954,
+      "energyMax": 100
+    },
+    {
+      "Id": 584,
+      "pfTotalNum": 590,
+      "scaleReduceMin": 0.2209,
+      "scaleReduceMax": 0.4083,
+      "shrinkProbability": 0.6963,
+      "energyMax": 100
+    },
+    {
+      "Id": 585,
+      "pfTotalNum": 591,
+      "scaleReduceMin": 0.2212,
+      "scaleReduceMax": 0.4088,
+      "shrinkProbability": 0.6971,
+      "energyMax": 100
+    },
+    {
+      "Id": 586,
+      "pfTotalNum": 592,
+      "scaleReduceMin": 0.2214,
+      "scaleReduceMax": 0.4092,
+      "shrinkProbability": 0.6979,
+      "energyMax": 100
+    },
+    {
+      "Id": 587,
+      "pfTotalNum": 593,
+      "scaleReduceMin": 0.2217,
+      "scaleReduceMax": 0.4097,
+      "shrinkProbability": 0.6988,
+      "energyMax": 100
+    },
+    {
+      "Id": 588,
+      "pfTotalNum": 594,
+      "scaleReduceMin": 0.222,
+      "scaleReduceMax": 0.4102,
+      "shrinkProbability": 0.6996,
+      "energyMax": 100
+    },
+    {
+      "Id": 589,
+      "pfTotalNum": 595,
+      "scaleReduceMin": 0.2222,
+      "scaleReduceMax": 0.4107,
+      "shrinkProbability": 0.7005,
+      "energyMax": 100
+    },
+    {
+      "Id": 590,
+      "pfTotalNum": 596,
+      "scaleReduceMin": 0.2225,
+      "scaleReduceMax": 0.4111,
+      "shrinkProbability": 0.7013,
+      "energyMax": 100
+    },
+    {
+      "Id": 591,
+      "pfTotalNum": 597,
+      "scaleReduceMin": 0.2228,
+      "scaleReduceMax": 0.4116,
+      "shrinkProbability": 0.7022,
+      "energyMax": 100
+    },
+    {
+      "Id": 592,
+      "pfTotalNum": 598,
+      "scaleReduceMin": 0.223,
+      "scaleReduceMax": 0.4121,
+      "shrinkProbability": 0.703,
+      "energyMax": 100
+    },
+    {
+      "Id": 593,
+      "pfTotalNum": 599,
+      "scaleReduceMin": 0.2233,
+      "scaleReduceMax": 0.4125,
+      "shrinkProbability": 0.7038,
+      "energyMax": 100
+    },
+    {
+      "Id": 594,
+      "pfTotalNum": 600,
+      "scaleReduceMin": 0.2235,
+      "scaleReduceMax": 0.413,
+      "shrinkProbability": 0.7047,
+      "energyMax": 100
+    },
+    {
+      "Id": 595,
+      "pfTotalNum": 601,
+      "scaleReduceMin": 0.2238,
+      "scaleReduceMax": 0.4135,
+      "shrinkProbability": 0.7055,
+      "energyMax": 100
+    },
+    {
+      "Id": 596,
+      "pfTotalNum": 602,
+      "scaleReduceMin": 0.2241,
+      "scaleReduceMax": 0.414,
+      "shrinkProbability": 0.7064,
+      "energyMax": 100
+    },
+    {
+      "Id": 597,
+      "pfTotalNum": 603,
+      "scaleReduceMin": 0.2243,
+      "scaleReduceMax": 0.4144,
+      "shrinkProbability": 0.7072,
+      "energyMax": 100
+    },
+    {
+      "Id": 598,
+      "pfTotalNum": 604,
+      "scaleReduceMin": 0.2246,
+      "scaleReduceMax": 0.4149,
+      "shrinkProbability": 0.7081,
+      "energyMax": 100
+    },
+    {
+      "Id": 599,
+      "pfTotalNum": 605,
+      "scaleReduceMin": 0.2249,
+      "scaleReduceMax": 0.4154,
+      "shrinkProbability": 0.7089,
+      "energyMax": 100
+    },
+    {
+      "Id": 600,
+      "pfTotalNum": 606,
+      "scaleReduceMin": 0.2251,
+      "scaleReduceMax": 0.4158,
+      "shrinkProbability": 0.7097,
+      "energyMax": 100
+    },
+    {
+      "Id": 601,
+      "pfTotalNum": 607,
+      "scaleReduceMin": 0.2254,
+      "scaleReduceMax": 0.4163,
+      "shrinkProbability": 0.7106,
+      "energyMax": 100
+    },
+    {
+      "Id": 602,
+      "pfTotalNum": 608,
+      "scaleReduceMin": 0.2256,
+      "scaleReduceMax": 0.4168,
+      "shrinkProbability": 0.7114,
+      "energyMax": 100
+    },
+    {
+      "Id": 603,
+      "pfTotalNum": 609,
+      "scaleReduceMin": 0.2259,
+      "scaleReduceMax": 0.4172,
+      "shrinkProbability": 0.7123,
+      "energyMax": 100
+    },
+    {
+      "Id": 604,
+      "pfTotalNum": 610,
+      "scaleReduceMin": 0.2262,
+      "scaleReduceMax": 0.4177,
+      "shrinkProbability": 0.7131,
+      "energyMax": 100
+    },
+    {
+      "Id": 605,
+      "pfTotalNum": 611,
+      "scaleReduceMin": 0.2264,
+      "scaleReduceMax": 0.4182,
+      "shrinkProbability": 0.714,
+      "energyMax": 100
+    },
+    {
+      "Id": 606,
+      "pfTotalNum": 612,
+      "scaleReduceMin": 0.2267,
+      "scaleReduceMax": 0.4187,
+      "shrinkProbability": 0.7148,
+      "energyMax": 100
+    },
+    {
+      "Id": 607,
+      "pfTotalNum": 613,
+      "scaleReduceMin": 0.227,
+      "scaleReduceMax": 0.4191,
+      "shrinkProbability": 0.7156,
+      "energyMax": 100
+    },
+    {
+      "Id": 608,
+      "pfTotalNum": 614,
+      "scaleReduceMin": 0.2272,
+      "scaleReduceMax": 0.4196,
+      "shrinkProbability": 0.7165,
+      "energyMax": 100
+    },
+    {
+      "Id": 609,
+      "pfTotalNum": 615,
+      "scaleReduceMin": 0.2275,
+      "scaleReduceMax": 0.4201,
+      "shrinkProbability": 0.7173,
+      "energyMax": 100
+    },
+    {
+      "Id": 610,
+      "pfTotalNum": 616,
+      "scaleReduceMin": 0.2277,
+      "scaleReduceMax": 0.4205,
+      "shrinkProbability": 0.7182,
+      "energyMax": 100
+    },
+    {
+      "Id": 611,
+      "pfTotalNum": 617,
+      "scaleReduceMin": 0.228,
+      "scaleReduceMax": 0.421,
+      "shrinkProbability": 0.719,
+      "energyMax": 100
+    },
+    {
+      "Id": 612,
+      "pfTotalNum": 618,
+      "scaleReduceMin": 0.2283,
+      "scaleReduceMax": 0.4215,
+      "shrinkProbability": 0.7199,
+      "energyMax": 100
+    },
+    {
+      "Id": 613,
+      "pfTotalNum": 619,
+      "scaleReduceMin": 0.2285,
+      "scaleReduceMax": 0.422,
+      "shrinkProbability": 0.7207,
+      "energyMax": 100
+    },
+    {
+      "Id": 614,
+      "pfTotalNum": 620,
+      "scaleReduceMin": 0.2288,
+      "scaleReduceMax": 0.4224,
+      "shrinkProbability": 0.7215,
+      "energyMax": 100
+    },
+    {
+      "Id": 615,
+      "pfTotalNum": 621,
+      "scaleReduceMin": 0.2291,
+      "scaleReduceMax": 0.4229,
+      "shrinkProbability": 0.7224,
+      "energyMax": 100
+    },
+    {
+      "Id": 616,
+      "pfTotalNum": 622,
+      "scaleReduceMin": 0.2293,
+      "scaleReduceMax": 0.4234,
+      "shrinkProbability": 0.7232,
+      "energyMax": 100
+    },
+    {
+      "Id": 617,
+      "pfTotalNum": 623,
+      "scaleReduceMin": 0.2296,
+      "scaleReduceMax": 0.4238,
+      "shrinkProbability": 0.7241,
+      "energyMax": 100
+    },
+    {
+      "Id": 618,
+      "pfTotalNum": 624,
+      "scaleReduceMin": 0.2298,
+      "scaleReduceMax": 0.4243,
+      "shrinkProbability": 0.7249,
+      "energyMax": 100
+    },
+    {
+      "Id": 619,
+      "pfTotalNum": 625,
+      "scaleReduceMin": 0.2301,
+      "scaleReduceMax": 0.4248,
+      "shrinkProbability": 0.7258,
+      "energyMax": 100
+    },
+    {
+      "Id": 620,
+      "pfTotalNum": 626,
+      "scaleReduceMin": 0.2304,
+      "scaleReduceMax": 0.4252,
+      "shrinkProbability": 0.7266,
+      "energyMax": 100
+    },
+    {
+      "Id": 621,
+      "pfTotalNum": 627,
+      "scaleReduceMin": 0.2306,
+      "scaleReduceMax": 0.4257,
+      "shrinkProbability": 0.7274,
+      "energyMax": 100
+    },
+    {
+      "Id": 622,
+      "pfTotalNum": 628,
+      "scaleReduceMin": 0.2309,
+      "scaleReduceMax": 0.4262,
+      "shrinkProbability": 0.7283,
+      "energyMax": 100
+    },
+    {
+      "Id": 623,
+      "pfTotalNum": 629,
+      "scaleReduceMin": 0.2312,
+      "scaleReduceMax": 0.4267,
+      "shrinkProbability": 0.7291,
+      "energyMax": 100
+    },
+    {
+      "Id": 624,
+      "pfTotalNum": 630,
+      "scaleReduceMin": 0.2314,
+      "scaleReduceMax": 0.4271,
+      "shrinkProbability": 0.73,
+      "energyMax": 100
+    },
+    {
+      "Id": 625,
+      "pfTotalNum": 631,
+      "scaleReduceMin": 0.2317,
+      "scaleReduceMax": 0.4276,
+      "shrinkProbability": 0.7308,
+      "energyMax": 100
+    },
+    {
+      "Id": 626,
+      "pfTotalNum": 632,
+      "scaleReduceMin": 0.2319,
+      "scaleReduceMax": 0.4281,
+      "shrinkProbability": 0.7316,
+      "energyMax": 100
+    },
+    {
+      "Id": 627,
+      "pfTotalNum": 633,
+      "scaleReduceMin": 0.2322,
+      "scaleReduceMax": 0.4285,
+      "shrinkProbability": 0.7325,
+      "energyMax": 100
+    },
+    {
+      "Id": 628,
+      "pfTotalNum": 634,
+      "scaleReduceMin": 0.2325,
+      "scaleReduceMax": 0.429,
+      "shrinkProbability": 0.7333,
+      "energyMax": 100
+    },
+    {
+      "Id": 629,
+      "pfTotalNum": 635,
+      "scaleReduceMin": 0.2327,
+      "scaleReduceMax": 0.4295,
+      "shrinkProbability": 0.7342,
+      "energyMax": 100
+    },
+    {
+      "Id": 630,
+      "pfTotalNum": 636,
+      "scaleReduceMin": 0.233,
+      "scaleReduceMax": 0.4299,
+      "shrinkProbability": 0.735,
+      "energyMax": 100
+    },
+    {
+      "Id": 631,
+      "pfTotalNum": 637,
+      "scaleReduceMin": 0.2333,
+      "scaleReduceMax": 0.4304,
+      "shrinkProbability": 0.7358,
+      "energyMax": 100
+    },
+    {
+      "Id": 632,
+      "pfTotalNum": 638,
+      "scaleReduceMin": 0.2335,
+      "scaleReduceMax": 0.4309,
+      "shrinkProbability": 0.7367,
+      "energyMax": 100
+    },
+    {
+      "Id": 633,
+      "pfTotalNum": 639,
+      "scaleReduceMin": 0.2338,
+      "scaleReduceMax": 0.4313,
+      "shrinkProbability": 0.7375,
+      "energyMax": 100
+    },
+    {
+      "Id": 634,
+      "pfTotalNum": 640,
+      "scaleReduceMin": 0.234,
+      "scaleReduceMax": 0.4318,
+      "shrinkProbability": 0.7384,
+      "energyMax": 100
+    },
+    {
+      "Id": 635,
+      "pfTotalNum": 641,
+      "scaleReduceMin": 0.2343,
+      "scaleReduceMax": 0.4323,
+      "shrinkProbability": 0.7392,
+      "energyMax": 100
+    },
+    {
+      "Id": 636,
+      "pfTotalNum": 642,
+      "scaleReduceMin": 0.2346,
+      "scaleReduceMax": 0.4328,
+      "shrinkProbability": 0.7401,
+      "energyMax": 100
+    },
+    {
+      "Id": 637,
+      "pfTotalNum": 643,
+      "scaleReduceMin": 0.2348,
+      "scaleReduceMax": 0.4332,
+      "shrinkProbability": 0.7409,
+      "energyMax": 100
+    },
+    {
+      "Id": 638,
+      "pfTotalNum": 644,
+      "scaleReduceMin": 0.2351,
+      "scaleReduceMax": 0.4337,
+      "shrinkProbability": 0.7417,
+      "energyMax": 100
+    },
+    {
+      "Id": 639,
+      "pfTotalNum": 645,
+      "scaleReduceMin": 0.2353,
+      "scaleReduceMax": 0.4342,
+      "shrinkProbability": 0.7426,
+      "energyMax": 100
+    },
+    {
+      "Id": 640,
+      "pfTotalNum": 646,
+      "scaleReduceMin": 0.2356,
+      "scaleReduceMax": 0.4346,
+      "shrinkProbability": 0.7434,
+      "energyMax": 100
+    },
+    {
+      "Id": 641,
+      "pfTotalNum": 647,
+      "scaleReduceMin": 0.2359,
+      "scaleReduceMax": 0.4351,
+      "shrinkProbability": 0.7443,
+      "energyMax": 100
+    },
+    {
+      "Id": 642,
+      "pfTotalNum": 648,
+      "scaleReduceMin": 0.2361,
+      "scaleReduceMax": 0.4356,
+      "shrinkProbability": 0.7451,
+      "energyMax": 100
+    },
+    {
+      "Id": 643,
+      "pfTotalNum": 649,
+      "scaleReduceMin": 0.2364,
+      "scaleReduceMax": 0.436,
+      "shrinkProbability": 0.7459,
+      "energyMax": 100
+    },
+    {
+      "Id": 644,
+      "pfTotalNum": 650,
+      "scaleReduceMin": 0.2367,
+      "scaleReduceMax": 0.4365,
+      "shrinkProbability": 0.7468,
+      "energyMax": 100
+    },
+    {
+      "Id": 645,
+      "pfTotalNum": 651,
+      "scaleReduceMin": 0.2369,
+      "scaleReduceMax": 0.437,
+      "shrinkProbability": 0.7476,
+      "energyMax": 100
+    },
+    {
+      "Id": 646,
+      "pfTotalNum": 652,
+      "scaleReduceMin": 0.2372,
+      "scaleReduceMax": 0.4374,
+      "shrinkProbability": 0.7485,
+      "energyMax": 100
+    },
+    {
+      "Id": 647,
+      "pfTotalNum": 653,
+      "scaleReduceMin": 0.2374,
+      "scaleReduceMax": 0.4379,
+      "shrinkProbability": 0.7493,
+      "energyMax": 100
+    },
+    {
+      "Id": 648,
+      "pfTotalNum": 654,
+      "scaleReduceMin": 0.2377,
+      "scaleReduceMax": 0.4384,
+      "shrinkProbability": 0.7501,
+      "energyMax": 100
+    },
+    {
+      "Id": 649,
+      "pfTotalNum": 655,
+      "scaleReduceMin": 0.238,
+      "scaleReduceMax": 0.4389,
+      "shrinkProbability": 0.751,
+      "energyMax": 100
+    },
+    {
+      "Id": 650,
+      "pfTotalNum": 656,
+      "scaleReduceMin": 0.2382,
+      "scaleReduceMax": 0.4393,
+      "shrinkProbability": 0.7518,
+      "energyMax": 100
+    },
+    {
+      "Id": 651,
+      "pfTotalNum": 657,
+      "scaleReduceMin": 0.2385,
+      "scaleReduceMax": 0.4398,
+      "shrinkProbability": 0.7527,
+      "energyMax": 100
+    },
+    {
+      "Id": 652,
+      "pfTotalNum": 658,
+      "scaleReduceMin": 0.2388,
+      "scaleReduceMax": 0.4403,
+      "shrinkProbability": 0.7535,
+      "energyMax": 100
+    },
+    {
+      "Id": 653,
+      "pfTotalNum": 659,
+      "scaleReduceMin": 0.239,
+      "scaleReduceMax": 0.4407,
+      "shrinkProbability": 0.7543,
+      "energyMax": 100
+    },
+    {
+      "Id": 654,
+      "pfTotalNum": 660,
+      "scaleReduceMin": 0.2393,
+      "scaleReduceMax": 0.4412,
+      "shrinkProbability": 0.7552,
+      "energyMax": 100
+    },
+    {
+      "Id": 655,
+      "pfTotalNum": 661,
+      "scaleReduceMin": 0.2395,
+      "scaleReduceMax": 0.4417,
+      "shrinkProbability": 0.756,
+      "energyMax": 100
+    },
+    {
+      "Id": 656,
+      "pfTotalNum": 662,
+      "scaleReduceMin": 0.2398,
+      "scaleReduceMax": 0.4421,
+      "shrinkProbability": 0.7568,
+      "energyMax": 100
+    },
+    {
+      "Id": 657,
+      "pfTotalNum": 663,
+      "scaleReduceMin": 0.2401,
+      "scaleReduceMax": 0.4426,
+      "shrinkProbability": 0.7577,
+      "energyMax": 100
+    },
+    {
+      "Id": 658,
+      "pfTotalNum": 664,
+      "scaleReduceMin": 0.2403,
+      "scaleReduceMax": 0.4431,
+      "shrinkProbability": 0.7585,
+      "energyMax": 100
+    },
+    {
+      "Id": 659,
+      "pfTotalNum": 665,
+      "scaleReduceMin": 0.2406,
+      "scaleReduceMax": 0.4435,
+      "shrinkProbability": 0.7594,
+      "energyMax": 100
+    },
+    {
+      "Id": 660,
+      "pfTotalNum": 666,
+      "scaleReduceMin": 0.2408,
+      "scaleReduceMax": 0.444,
+      "shrinkProbability": 0.7602,
+      "energyMax": 100
+    },
+    {
+      "Id": 661,
+      "pfTotalNum": 667,
+      "scaleReduceMin": 0.2411,
+      "scaleReduceMax": 0.4445,
+      "shrinkProbability": 0.761,
+      "energyMax": 100
+    },
+    {
+      "Id": 662,
+      "pfTotalNum": 668,
+      "scaleReduceMin": 0.2414,
+      "scaleReduceMax": 0.4449,
+      "shrinkProbability": 0.7619,
+      "energyMax": 100
+    },
+    {
+      "Id": 663,
+      "pfTotalNum": 669,
+      "scaleReduceMin": 0.2416,
+      "scaleReduceMax": 0.4454,
+      "shrinkProbability": 0.7627,
+      "energyMax": 100
+    },
+    {
+      "Id": 664,
+      "pfTotalNum": 670,
+      "scaleReduceMin": 0.2419,
+      "scaleReduceMax": 0.4459,
+      "shrinkProbability": 0.7636,
+      "energyMax": 100
+    },
+    {
+      "Id": 665,
+      "pfTotalNum": 671,
+      "scaleReduceMin": 0.2422,
+      "scaleReduceMax": 0.4464,
+      "shrinkProbability": 0.7644,
+      "energyMax": 100
+    },
+    {
+      "Id": 666,
+      "pfTotalNum": 672,
+      "scaleReduceMin": 0.2424,
+      "scaleReduceMax": 0.4468,
+      "shrinkProbability": 0.7652,
+      "energyMax": 100
+    },
+    {
+      "Id": 667,
+      "pfTotalNum": 673,
+      "scaleReduceMin": 0.2427,
+      "scaleReduceMax": 0.4473,
+      "shrinkProbability": 0.7661,
+      "energyMax": 100
+    },
+    {
+      "Id": 668,
+      "pfTotalNum": 674,
+      "scaleReduceMin": 0.2429,
+      "scaleReduceMax": 0.4478,
+      "shrinkProbability": 0.7669,
+      "energyMax": 100
+    },
+    {
+      "Id": 669,
+      "pfTotalNum": 675,
+      "scaleReduceMin": 0.2432,
+      "scaleReduceMax": 0.4482,
+      "shrinkProbability": 0.7678,
+      "energyMax": 100
+    },
+    {
+      "Id": 670,
+      "pfTotalNum": 676,
+      "scaleReduceMin": 0.2435,
+      "scaleReduceMax": 0.4487,
+      "shrinkProbability": 0.7686,
+      "energyMax": 100
+    },
+    {
+      "Id": 671,
+      "pfTotalNum": 677,
+      "scaleReduceMin": 0.2437,
+      "scaleReduceMax": 0.4492,
+      "shrinkProbability": 0.7694,
+      "energyMax": 100
+    },
+    {
+      "Id": 672,
+      "pfTotalNum": 678,
+      "scaleReduceMin": 0.244,
+      "scaleReduceMax": 0.4496,
+      "shrinkProbability": 0.7703,
+      "energyMax": 100
+    },
+    {
+      "Id": 673,
+      "pfTotalNum": 679,
+      "scaleReduceMin": 0.2442,
+      "scaleReduceMax": 0.4501,
+      "shrinkProbability": 0.7711,
+      "energyMax": 100
+    },
+    {
+      "Id": 674,
+      "pfTotalNum": 680,
+      "scaleReduceMin": 0.2445,
+      "scaleReduceMax": 0.4506,
+      "shrinkProbability": 0.7719,
+      "energyMax": 100
+    },
+    {
+      "Id": 675,
+      "pfTotalNum": 681,
+      "scaleReduceMin": 0.2448,
+      "scaleReduceMax": 0.451,
+      "shrinkProbability": 0.7728,
+      "energyMax": 100
+    },
+    {
+      "Id": 676,
+      "pfTotalNum": 682,
+      "scaleReduceMin": 0.245,
+      "scaleReduceMax": 0.4515,
+      "shrinkProbability": 0.7736,
+      "energyMax": 100
+    },
+    {
+      "Id": 677,
+      "pfTotalNum": 683,
+      "scaleReduceMin": 0.2453,
+      "scaleReduceMax": 0.452,
+      "shrinkProbability": 0.7745,
+      "energyMax": 100
+    },
+    {
+      "Id": 678,
+      "pfTotalNum": 684,
+      "scaleReduceMin": 0.2455,
+      "scaleReduceMax": 0.4524,
+      "shrinkProbability": 0.7753,
+      "energyMax": 100
+    },
+    {
+      "Id": 679,
+      "pfTotalNum": 685,
+      "scaleReduceMin": 0.2458,
+      "scaleReduceMax": 0.4529,
+      "shrinkProbability": 0.7761,
+      "energyMax": 100
+    },
+    {
+      "Id": 680,
+      "pfTotalNum": 686,
+      "scaleReduceMin": 0.2461,
+      "scaleReduceMax": 0.4534,
+      "shrinkProbability": 0.777,
+      "energyMax": 100
+    },
+    {
+      "Id": 681,
+      "pfTotalNum": 687,
+      "scaleReduceMin": 0.2463,
+      "scaleReduceMax": 0.4538,
+      "shrinkProbability": 0.7778,
+      "energyMax": 100
+    },
+    {
+      "Id": 682,
+      "pfTotalNum": 688,
+      "scaleReduceMin": 0.2466,
+      "scaleReduceMax": 0.4543,
+      "shrinkProbability": 0.7786,
+      "energyMax": 100
+    },
+    {
+      "Id": 683,
+      "pfTotalNum": 689,
+      "scaleReduceMin": 0.2469,
+      "scaleReduceMax": 0.4548,
+      "shrinkProbability": 0.7795,
+      "energyMax": 100
+    },
+    {
+      "Id": 684,
+      "pfTotalNum": 690,
+      "scaleReduceMin": 0.2471,
+      "scaleReduceMax": 0.4552,
+      "shrinkProbability": 0.7803,
+      "energyMax": 100
+    },
+    {
+      "Id": 685,
+      "pfTotalNum": 691,
+      "scaleReduceMin": 0.2474,
+      "scaleReduceMax": 0.4557,
+      "shrinkProbability": 0.7812,
+      "energyMax": 100
+    },
+    {
+      "Id": 686,
+      "pfTotalNum": 692,
+      "scaleReduceMin": 0.2476,
+      "scaleReduceMax": 0.4562,
+      "shrinkProbability": 0.782,
+      "energyMax": 100
+    },
+    {
+      "Id": 687,
+      "pfTotalNum": 693,
+      "scaleReduceMin": 0.2479,
+      "scaleReduceMax": 0.4566,
+      "shrinkProbability": 0.7828,
+      "energyMax": 100
+    },
+    {
+      "Id": 688,
+      "pfTotalNum": 694,
+      "scaleReduceMin": 0.2482,
+      "scaleReduceMax": 0.4571,
+      "shrinkProbability": 0.7837,
+      "energyMax": 100
+    },
+    {
+      "Id": 689,
+      "pfTotalNum": 695,
+      "scaleReduceMin": 0.2484,
+      "scaleReduceMax": 0.4576,
+      "shrinkProbability": 0.7845,
+      "energyMax": 100
+    },
+    {
+      "Id": 690,
+      "pfTotalNum": 696,
+      "scaleReduceMin": 0.2487,
+      "scaleReduceMax": 0.4581,
+      "shrinkProbability": 0.7853,
+      "energyMax": 100
+    },
+    {
+      "Id": 691,
+      "pfTotalNum": 697,
+      "scaleReduceMin": 0.2489,
+      "scaleReduceMax": 0.4585,
+      "shrinkProbability": 0.7862,
+      "energyMax": 100
+    },
+    {
+      "Id": 692,
+      "pfTotalNum": 698,
+      "scaleReduceMin": 0.2492,
+      "scaleReduceMax": 0.459,
+      "shrinkProbability": 0.787,
+      "energyMax": 100
+    },
+    {
+      "Id": 693,
+      "pfTotalNum": 699,
+      "scaleReduceMin": 0.2495,
+      "scaleReduceMax": 0.4595,
+      "shrinkProbability": 0.7879,
+      "energyMax": 100
+    },
+    {
+      "Id": 694,
+      "pfTotalNum": 700,
+      "scaleReduceMin": 0.2497,
+      "scaleReduceMax": 0.4599,
+      "shrinkProbability": 0.7887,
+      "energyMax": 100
+    },
+    {
+      "Id": 695,
+      "pfTotalNum": 701,
+      "scaleReduceMin": 0.25,
+      "scaleReduceMax": 0.4604,
+      "shrinkProbability": 0.7895,
+      "energyMax": 100
+    },
+    {
+      "Id": 696,
+      "pfTotalNum": 702,
+      "scaleReduceMin": 0.2502,
+      "scaleReduceMax": 0.4609,
+      "shrinkProbability": 0.7904,
+      "energyMax": 100
+    },
+    {
+      "Id": 697,
+      "pfTotalNum": 703,
+      "scaleReduceMin": 0.2505,
+      "scaleReduceMax": 0.4613,
+      "shrinkProbability": 0.7912,
+      "energyMax": 100
+    },
+    {
+      "Id": 698,
+      "pfTotalNum": 704,
+      "scaleReduceMin": 0.2508,
+      "scaleReduceMax": 0.4618,
+      "shrinkProbability": 0.792,
+      "energyMax": 100
+    },
+    {
+      "Id": 699,
+      "pfTotalNum": 705,
+      "scaleReduceMin": 0.251,
+      "scaleReduceMax": 0.4623,
+      "shrinkProbability": 0.7929,
+      "energyMax": 100
+    },
+    {
+      "Id": 700,
+      "pfTotalNum": 706,
+      "scaleReduceMin": 0.2513,
+      "scaleReduceMax": 0.4627,
+      "shrinkProbability": 0.7937,
+      "energyMax": 100
+    },
+    {
+      "Id": 701,
+      "pfTotalNum": 707,
+      "scaleReduceMin": 0.2515,
+      "scaleReduceMax": 0.4632,
+      "shrinkProbability": 0.7946,
+      "energyMax": 100
+    },
+    {
+      "Id": 702,
+      "pfTotalNum": 708,
+      "scaleReduceMin": 0.2518,
+      "scaleReduceMax": 0.4637,
+      "shrinkProbability": 0.7954,
+      "energyMax": 100
+    },
+    {
+      "Id": 703,
+      "pfTotalNum": 709,
+      "scaleReduceMin": 0.2521,
+      "scaleReduceMax": 0.4641,
+      "shrinkProbability": 0.7962,
+      "energyMax": 100
+    },
+    {
+      "Id": 704,
+      "pfTotalNum": 710,
+      "scaleReduceMin": 0.2523,
+      "scaleReduceMax": 0.4646,
+      "shrinkProbability": 0.7971,
+      "energyMax": 100
+    },
+    {
+      "Id": 705,
+      "pfTotalNum": 711,
+      "scaleReduceMin": 0.2526,
+      "scaleReduceMax": 0.4651,
+      "shrinkProbability": 0.7979,
+      "energyMax": 100
+    },
+    {
+      "Id": 706,
+      "pfTotalNum": 712,
+      "scaleReduceMin": 0.2529,
+      "scaleReduceMax": 0.4655,
+      "shrinkProbability": 0.7987,
+      "energyMax": 100
+    },
+    {
+      "Id": 707,
+      "pfTotalNum": 713,
+      "scaleReduceMin": 0.2531,
+      "scaleReduceMax": 0.466,
+      "shrinkProbability": 0.7996,
+      "energyMax": 100
+    },
+    {
+      "Id": 708,
+      "pfTotalNum": 714,
+      "scaleReduceMin": 0.2534,
+      "scaleReduceMax": 0.4665,
+      "shrinkProbability": 0.8004,
+      "energyMax": 100
+    },
+    {
+      "Id": 709,
+      "pfTotalNum": 715,
+      "scaleReduceMin": 0.2536,
+      "scaleReduceMax": 0.4669,
+      "shrinkProbability": 0.8012,
+      "energyMax": 100
+    },
+    {
+      "Id": 710,
+      "pfTotalNum": 716,
+      "scaleReduceMin": 0.2539,
+      "scaleReduceMax": 0.4674,
+      "shrinkProbability": 0.8021,
+      "energyMax": 100
+    },
+    {
+      "Id": 711,
+      "pfTotalNum": 717,
+      "scaleReduceMin": 0.2542,
+      "scaleReduceMax": 0.4679,
+      "shrinkProbability": 0.8029,
+      "energyMax": 100
+    },
+    {
+      "Id": 712,
+      "pfTotalNum": 718,
+      "scaleReduceMin": 0.2544,
+      "scaleReduceMax": 0.4683,
+      "shrinkProbability": 0.8037,
+      "energyMax": 100
+    },
+    {
+      "Id": 713,
+      "pfTotalNum": 719,
+      "scaleReduceMin": 0.2547,
+      "scaleReduceMax": 0.4688,
+      "shrinkProbability": 0.8046,
+      "energyMax": 100
+    },
+    {
+      "Id": 714,
+      "pfTotalNum": 720,
+      "scaleReduceMin": 0.2549,
+      "scaleReduceMax": 0.4693,
+      "shrinkProbability": 0.8054,
+      "energyMax": 100
+    },
+    {
+      "Id": 715,
+      "pfTotalNum": 721,
+      "scaleReduceMin": 0.2552,
+      "scaleReduceMax": 0.4697,
+      "shrinkProbability": 0.8063,
+      "energyMax": 100
+    },
+    {
+      "Id": 716,
+      "pfTotalNum": 722,
+      "scaleReduceMin": 0.2555,
+      "scaleReduceMax": 0.4702,
+      "shrinkProbability": 0.8071,
+      "energyMax": 100
+    },
+    {
+      "Id": 717,
+      "pfTotalNum": 723,
+      "scaleReduceMin": 0.2557,
+      "scaleReduceMax": 0.4707,
+      "shrinkProbability": 0.8079,
+      "energyMax": 100
+    },
+    {
+      "Id": 718,
+      "pfTotalNum": 724,
+      "scaleReduceMin": 0.256,
+      "scaleReduceMax": 0.4711,
+      "shrinkProbability": 0.8088,
+      "energyMax": 100
+    },
+    {
+      "Id": 719,
+      "pfTotalNum": 725,
+      "scaleReduceMin": 0.2562,
+      "scaleReduceMax": 0.4716,
+      "shrinkProbability": 0.8096,
+      "energyMax": 100
+    },
+    {
+      "Id": 720,
+      "pfTotalNum": 726,
+      "scaleReduceMin": 0.2565,
+      "scaleReduceMax": 0.4721,
+      "shrinkProbability": 0.8104,
+      "energyMax": 100
+    },
+    {
+      "Id": 721,
+      "pfTotalNum": 727,
+      "scaleReduceMin": 0.2568,
+      "scaleReduceMax": 0.4725,
+      "shrinkProbability": 0.8113,
+      "energyMax": 100
+    },
+    {
+      "Id": 722,
+      "pfTotalNum": 728,
+      "scaleReduceMin": 0.257,
+      "scaleReduceMax": 0.473,
+      "shrinkProbability": 0.8121,
+      "energyMax": 100
+    },
+    {
+      "Id": 723,
+      "pfTotalNum": 729,
+      "scaleReduceMin": 0.2573,
+      "scaleReduceMax": 0.4735,
+      "shrinkProbability": 0.8129,
+      "energyMax": 100
+    },
+    {
+      "Id": 724,
+      "pfTotalNum": 730,
+      "scaleReduceMin": 0.2575,
+      "scaleReduceMax": 0.4739,
+      "shrinkProbability": 0.8138,
+      "energyMax": 100
+    },
+    {
+      "Id": 725,
+      "pfTotalNum": 731,
+      "scaleReduceMin": 0.2578,
+      "scaleReduceMax": 0.4744,
+      "shrinkProbability": 0.8146,
+      "energyMax": 100
+    },
+    {
+      "Id": 726,
+      "pfTotalNum": 732,
+      "scaleReduceMin": 0.2581,
+      "scaleReduceMax": 0.4749,
+      "shrinkProbability": 0.8154,
+      "energyMax": 100
+    },
+    {
+      "Id": 727,
+      "pfTotalNum": 733,
+      "scaleReduceMin": 0.2583,
+      "scaleReduceMax": 0.4753,
+      "shrinkProbability": 0.8163,
+      "energyMax": 100
+    },
+    {
+      "Id": 728,
+      "pfTotalNum": 734,
+      "scaleReduceMin": 0.2586,
+      "scaleReduceMax": 0.4758,
+      "shrinkProbability": 0.8171,
+      "energyMax": 100
+    },
+    {
+      "Id": 729,
+      "pfTotalNum": 735,
+      "scaleReduceMin": 0.2588,
+      "scaleReduceMax": 0.4763,
+      "shrinkProbability": 0.8179,
+      "energyMax": 100
+    },
+    {
+      "Id": 730,
+      "pfTotalNum": 736,
+      "scaleReduceMin": 0.2591,
+      "scaleReduceMax": 0.4767,
+      "shrinkProbability": 0.8188,
+      "energyMax": 100
+    },
+    {
+      "Id": 731,
+      "pfTotalNum": 737,
+      "scaleReduceMin": 0.2594,
+      "scaleReduceMax": 0.4772,
+      "shrinkProbability": 0.8196,
+      "energyMax": 100
+    },
+    {
+      "Id": 732,
+      "pfTotalNum": 738,
+      "scaleReduceMin": 0.2596,
+      "scaleReduceMax": 0.4777,
+      "shrinkProbability": 0.8205,
+      "energyMax": 100
+    },
+    {
+      "Id": 733,
+      "pfTotalNum": 739,
+      "scaleReduceMin": 0.2599,
+      "scaleReduceMax": 0.4781,
+      "shrinkProbability": 0.8213,
+      "energyMax": 100
+    },
+    {
+      "Id": 734,
+      "pfTotalNum": 740,
+      "scaleReduceMin": 0.2601,
+      "scaleReduceMax": 0.4786,
+      "shrinkProbability": 0.8221,
+      "energyMax": 100
+    },
+    {
+      "Id": 735,
+      "pfTotalNum": 741,
+      "scaleReduceMin": 0.2604,
+      "scaleReduceMax": 0.4791,
+      "shrinkProbability": 0.823,
+      "energyMax": 100
+    },
+    {
+      "Id": 736,
+      "pfTotalNum": 742,
+      "scaleReduceMin": 0.2607,
+      "scaleReduceMax": 0.4795,
+      "shrinkProbability": 0.8238,
+      "energyMax": 100
+    },
+    {
+      "Id": 737,
+      "pfTotalNum": 743,
+      "scaleReduceMin": 0.2609,
+      "scaleReduceMax": 0.48,
+      "shrinkProbability": 0.8246,
+      "energyMax": 100
+    },
+    {
+      "Id": 738,
+      "pfTotalNum": 744,
+      "scaleReduceMin": 0.2612,
+      "scaleReduceMax": 0.4805,
+      "shrinkProbability": 0.8255,
+      "energyMax": 100
+    },
+    {
+      "Id": 739,
+      "pfTotalNum": 745,
+      "scaleReduceMin": 0.2614,
+      "scaleReduceMax": 0.4809,
+      "shrinkProbability": 0.8263,
+      "energyMax": 100
+    },
+    {
+      "Id": 740,
+      "pfTotalNum": 746,
+      "scaleReduceMin": 0.2617,
+      "scaleReduceMax": 0.4814,
+      "shrinkProbability": 0.8271,
+      "energyMax": 100
+    },
+    {
+      "Id": 741,
+      "pfTotalNum": 747,
+      "scaleReduceMin": 0.262,
+      "scaleReduceMax": 0.4818,
+      "shrinkProbability": 0.828,
+      "energyMax": 100
+    },
+    {
+      "Id": 742,
+      "pfTotalNum": 748,
+      "scaleReduceMin": 0.2622,
+      "scaleReduceMax": 0.4823,
+      "shrinkProbability": 0.8288,
+      "energyMax": 100
+    },
+    {
+      "Id": 743,
+      "pfTotalNum": 749,
+      "scaleReduceMin": 0.2625,
+      "scaleReduceMax": 0.4828,
+      "shrinkProbability": 0.8296,
+      "energyMax": 100
+    },
+    {
+      "Id": 744,
+      "pfTotalNum": 750,
+      "scaleReduceMin": 0.2627,
+      "scaleReduceMax": 0.4832,
+      "shrinkProbability": 0.8305,
+      "energyMax": 100
+    },
+    {
+      "Id": 745,
+      "pfTotalNum": 751,
+      "scaleReduceMin": 0.263,
+      "scaleReduceMax": 0.4837,
+      "shrinkProbability": 0.8313,
+      "energyMax": 100
+    },
+    {
+      "Id": 746,
+      "pfTotalNum": 752,
+      "scaleReduceMin": 0.2633,
+      "scaleReduceMax": 0.4842,
+      "shrinkProbability": 0.8321,
+      "energyMax": 100
+    },
+    {
+      "Id": 747,
+      "pfTotalNum": 753,
+      "scaleReduceMin": 0.2635,
+      "scaleReduceMax": 0.4846,
+      "shrinkProbability": 0.833,
+      "energyMax": 100
+    },
+    {
+      "Id": 748,
+      "pfTotalNum": 754,
+      "scaleReduceMin": 0.2638,
+      "scaleReduceMax": 0.4851,
+      "shrinkProbability": 0.8338,
+      "energyMax": 100
+    },
+    {
+      "Id": 749,
+      "pfTotalNum": 755,
+      "scaleReduceMin": 0.264,
+      "scaleReduceMax": 0.4856,
+      "shrinkProbability": 0.8346,
+      "energyMax": 100
+    },
+    {
+      "Id": 750,
+      "pfTotalNum": 756,
+      "scaleReduceMin": 0.2643,
+      "scaleReduceMax": 0.486,
+      "shrinkProbability": 0.8355,
+      "energyMax": 100
+    },
+    {
+      "Id": 751,
+      "pfTotalNum": 757,
+      "scaleReduceMin": 0.2646,
+      "scaleReduceMax": 0.4865,
+      "shrinkProbability": 0.8363,
+      "energyMax": 100
+    },
+    {
+      "Id": 752,
+      "pfTotalNum": 758,
+      "scaleReduceMin": 0.2648,
+      "scaleReduceMax": 0.487,
+      "shrinkProbability": 0.8371,
+      "energyMax": 100
+    },
+    {
+      "Id": 753,
+      "pfTotalNum": 759,
+      "scaleReduceMin": 0.2651,
+      "scaleReduceMax": 0.4874,
+      "shrinkProbability": 0.838,
+      "energyMax": 100
+    },
+    {
+      "Id": 754,
+      "pfTotalNum": 760,
+      "scaleReduceMin": 0.2653,
+      "scaleReduceMax": 0.4879,
+      "shrinkProbability": 0.8388,
+      "energyMax": 100
+    },
+    {
+      "Id": 755,
+      "pfTotalNum": 761,
+      "scaleReduceMin": 0.2656,
+      "scaleReduceMax": 0.4884,
+      "shrinkProbability": 0.8396,
+      "energyMax": 100
+    },
+    {
+      "Id": 756,
+      "pfTotalNum": 762,
+      "scaleReduceMin": 0.2659,
+      "scaleReduceMax": 0.4888,
+      "shrinkProbability": 0.8405,
+      "energyMax": 100
+    },
+    {
+      "Id": 757,
+      "pfTotalNum": 763,
+      "scaleReduceMin": 0.2661,
+      "scaleReduceMax": 0.4893,
+      "shrinkProbability": 0.8413,
+      "energyMax": 100
+    },
+    {
+      "Id": 758,
+      "pfTotalNum": 764,
+      "scaleReduceMin": 0.2664,
+      "scaleReduceMax": 0.4898,
+      "shrinkProbability": 0.8421,
+      "energyMax": 100
+    },
+    {
+      "Id": 759,
+      "pfTotalNum": 765,
+      "scaleReduceMin": 0.2666,
+      "scaleReduceMax": 0.4902,
+      "shrinkProbability": 0.843,
+      "energyMax": 100
+    },
+    {
+      "Id": 760,
+      "pfTotalNum": 766,
+      "scaleReduceMin": 0.2669,
+      "scaleReduceMax": 0.4907,
+      "shrinkProbability": 0.8438,
+      "energyMax": 100
+    },
+    {
+      "Id": 761,
+      "pfTotalNum": 767,
+      "scaleReduceMin": 0.2672,
+      "scaleReduceMax": 0.4912,
+      "shrinkProbability": 0.8446,
+      "energyMax": 100
+    },
+    {
+      "Id": 762,
+      "pfTotalNum": 768,
+      "scaleReduceMin": 0.2674,
+      "scaleReduceMax": 0.4916,
+      "shrinkProbability": 0.8455,
+      "energyMax": 100
+    },
+    {
+      "Id": 763,
+      "pfTotalNum": 769,
+      "scaleReduceMin": 0.2677,
+      "scaleReduceMax": 0.4921,
+      "shrinkProbability": 0.8463,
+      "energyMax": 100
+    },
+    {
+      "Id": 764,
+      "pfTotalNum": 770,
+      "scaleReduceMin": 0.2679,
+      "scaleReduceMax": 0.4926,
+      "shrinkProbability": 0.8471,
+      "energyMax": 100
+    },
+    {
+      "Id": 765,
+      "pfTotalNum": 771,
+      "scaleReduceMin": 0.2682,
+      "scaleReduceMax": 0.493,
+      "shrinkProbability": 0.848,
+      "energyMax": 100
+    },
+    {
+      "Id": 766,
+      "pfTotalNum": 772,
+      "scaleReduceMin": 0.2685,
+      "scaleReduceMax": 0.4935,
+      "shrinkProbability": 0.8488,
+      "energyMax": 100
+    },
+    {
+      "Id": 767,
+      "pfTotalNum": 773,
+      "scaleReduceMin": 0.2687,
+      "scaleReduceMax": 0.4939,
+      "shrinkProbability": 0.8496,
+      "energyMax": 100
+    },
+    {
+      "Id": 768,
+      "pfTotalNum": 774,
+      "scaleReduceMin": 0.269,
+      "scaleReduceMax": 0.4944,
+      "shrinkProbability": 0.8505,
+      "energyMax": 100
+    },
+    {
+      "Id": 769,
+      "pfTotalNum": 775,
+      "scaleReduceMin": 0.2692,
+      "scaleReduceMax": 0.4949,
+      "shrinkProbability": 0.8513,
+      "energyMax": 100
+    },
+    {
+      "Id": 770,
+      "pfTotalNum": 776,
+      "scaleReduceMin": 0.2695,
+      "scaleReduceMax": 0.4953,
+      "shrinkProbability": 0.8521,
+      "energyMax": 100
+    },
+    {
+      "Id": 771,
+      "pfTotalNum": 777,
+      "scaleReduceMin": 0.2698,
+      "scaleReduceMax": 0.4958,
+      "shrinkProbability": 0.853,
+      "energyMax": 100
+    },
+    {
+      "Id": 772,
+      "pfTotalNum": 778,
+      "scaleReduceMin": 0.27,
+      "scaleReduceMax": 0.4963,
+      "shrinkProbability": 0.8538,
+      "energyMax": 100
+    },
+    {
+      "Id": 773,
+      "pfTotalNum": 779,
+      "scaleReduceMin": 0.2703,
+      "scaleReduceMax": 0.4967,
+      "shrinkProbability": 0.8546,
+      "energyMax": 100
+    },
+    {
+      "Id": 774,
+      "pfTotalNum": 780,
+      "scaleReduceMin": 0.2705,
+      "scaleReduceMax": 0.4972,
+      "shrinkProbability": 0.8555,
+      "energyMax": 100
+    },
+    {
+      "Id": 775,
+      "pfTotalNum": 781,
+      "scaleReduceMin": 0.2708,
+      "scaleReduceMax": 0.4977,
+      "shrinkProbability": 0.8563,
+      "energyMax": 100
+    },
+    {
+      "Id": 776,
+      "pfTotalNum": 782,
+      "scaleReduceMin": 0.2711,
+      "scaleReduceMax": 0.4981,
+      "shrinkProbability": 0.8571,
+      "energyMax": 100
+    },
+    {
+      "Id": 777,
+      "pfTotalNum": 783,
+      "scaleReduceMin": 0.2713,
+      "scaleReduceMax": 0.4986,
+      "shrinkProbability": 0.858,
+      "energyMax": 100
+    },
+    {
+      "Id": 778,
+      "pfTotalNum": 784,
+      "scaleReduceMin": 0.2716,
+      "scaleReduceMax": 0.4991,
+      "shrinkProbability": 0.8588,
+      "energyMax": 100
+    },
+    {
+      "Id": 779,
+      "pfTotalNum": 785,
+      "scaleReduceMin": 0.2718,
+      "scaleReduceMax": 0.4995,
+      "shrinkProbability": 0.8596,
+      "energyMax": 100
+    },
+    {
+      "Id": 780,
+      "pfTotalNum": 786,
+      "scaleReduceMin": 0.2721,
+      "scaleReduceMax": 0.5,
+      "shrinkProbability": 0.8604,
+      "energyMax": 100
+    },
+    {
+      "Id": 781,
+      "pfTotalNum": 787,
+      "scaleReduceMin": 0.2723,
+      "scaleReduceMax": 0.5005,
+      "shrinkProbability": 0.8613,
+      "energyMax": 100
+    },
+    {
+      "Id": 782,
+      "pfTotalNum": 788,
+      "scaleReduceMin": 0.2726,
+      "scaleReduceMax": 0.5009,
+      "shrinkProbability": 0.8621,
+      "energyMax": 100
+    },
+    {
+      "Id": 783,
+      "pfTotalNum": 789,
+      "scaleReduceMin": 0.2729,
+      "scaleReduceMax": 0.5014,
+      "shrinkProbability": 0.8629,
+      "energyMax": 100
+    },
+    {
+      "Id": 784,
+      "pfTotalNum": 790,
+      "scaleReduceMin": 0.2731,
+      "scaleReduceMax": 0.5018,
+      "shrinkProbability": 0.8638,
+      "energyMax": 100
+    },
+    {
+      "Id": 785,
+      "pfTotalNum": 791,
+      "scaleReduceMin": 0.2734,
+      "scaleReduceMax": 0.5023,
+      "shrinkProbability": 0.8646,
+      "energyMax": 100
+    },
+    {
+      "Id": 786,
+      "pfTotalNum": 792,
+      "scaleReduceMin": 0.2736,
+      "scaleReduceMax": 0.5028,
+      "shrinkProbability": 0.8654,
+      "energyMax": 100
+    },
+    {
+      "Id": 787,
+      "pfTotalNum": 793,
+      "scaleReduceMin": 0.2739,
+      "scaleReduceMax": 0.5032,
+      "shrinkProbability": 0.8663,
+      "energyMax": 100
+    },
+    {
+      "Id": 788,
+      "pfTotalNum": 794,
+      "scaleReduceMin": 0.2742,
+      "scaleReduceMax": 0.5037,
+      "shrinkProbability": 0.8671,
+      "energyMax": 100
+    },
+    {
+      "Id": 789,
+      "pfTotalNum": 795,
+      "scaleReduceMin": 0.2744,
+      "scaleReduceMax": 0.5042,
+      "shrinkProbability": 0.8679,
+      "energyMax": 100
+    },
+    {
+      "Id": 790,
+      "pfTotalNum": 796,
+      "scaleReduceMin": 0.2747,
+      "scaleReduceMax": 0.5046,
+      "shrinkProbability": 0.8688,
+      "energyMax": 100
+    },
+    {
+      "Id": 791,
+      "pfTotalNum": 797,
+      "scaleReduceMin": 0.2749,
+      "scaleReduceMax": 0.5051,
+      "shrinkProbability": 0.8696,
+      "energyMax": 100
+    },
+    {
+      "Id": 792,
+      "pfTotalNum": 798,
+      "scaleReduceMin": 0.2752,
+      "scaleReduceMax": 0.5056,
+      "shrinkProbability": 0.8704,
+      "energyMax": 100
+    },
+    {
+      "Id": 793,
+      "pfTotalNum": 799,
+      "scaleReduceMin": 0.2755,
+      "scaleReduceMax": 0.506,
+      "shrinkProbability": 0.8713,
+      "energyMax": 100
+    },
+    {
+      "Id": 794,
+      "pfTotalNum": 800,
+      "scaleReduceMin": 0.2757,
+      "scaleReduceMax": 0.5065,
+      "shrinkProbability": 0.8721,
+      "energyMax": 100
+    },
+    {
+      "Id": 795,
+      "pfTotalNum": 801,
+      "scaleReduceMin": 0.276,
+      "scaleReduceMax": 0.507,
+      "shrinkProbability": 0.8729,
+      "energyMax": 100
+    },
+    {
+      "Id": 796,
+      "pfTotalNum": 802,
+      "scaleReduceMin": 0.2762,
+      "scaleReduceMax": 0.5074,
+      "shrinkProbability": 0.8738,
+      "energyMax": 100
+    },
+    {
+      "Id": 797,
+      "pfTotalNum": 803,
+      "scaleReduceMin": 0.2765,
+      "scaleReduceMax": 0.5079,
+      "shrinkProbability": 0.8746,
+      "energyMax": 100
+    },
+    {
+      "Id": 798,
+      "pfTotalNum": 804,
+      "scaleReduceMin": 0.2768,
+      "scaleReduceMax": 0.5083,
+      "shrinkProbability": 0.8754,
+      "energyMax": 100
+    },
+    {
+      "Id": 799,
+      "pfTotalNum": 805,
+      "scaleReduceMin": 0.277,
+      "scaleReduceMax": 0.5088,
+      "shrinkProbability": 0.8762,
+      "energyMax": 100
+    },
+    {
+      "Id": 800,
+      "pfTotalNum": 806,
+      "scaleReduceMin": 0.2773,
+      "scaleReduceMax": 0.5093,
+      "shrinkProbability": 0.8771,
+      "energyMax": 100
+    },
+    {
+      "Id": 801,
+      "pfTotalNum": 807,
+      "scaleReduceMin": 0.2775,
+      "scaleReduceMax": 0.5097,
+      "shrinkProbability": 0.8779,
+      "energyMax": 100
+    },
+    {
+      "Id": 802,
+      "pfTotalNum": 808,
+      "scaleReduceMin": 0.2778,
+      "scaleReduceMax": 0.5102,
+      "shrinkProbability": 0.8787,
+      "energyMax": 100
+    },
+    {
+      "Id": 803,
+      "pfTotalNum": 809,
+      "scaleReduceMin": 0.278,
+      "scaleReduceMax": 0.5107,
+      "shrinkProbability": 0.8796,
+      "energyMax": 100
+    },
+    {
+      "Id": 804,
+      "pfTotalNum": 810,
+      "scaleReduceMin": 0.2783,
+      "scaleReduceMax": 0.5111,
+      "shrinkProbability": 0.8804,
+      "energyMax": 100
+    },
+    {
+      "Id": 805,
+      "pfTotalNum": 811,
+      "scaleReduceMin": 0.2786,
+      "scaleReduceMax": 0.5116,
+      "shrinkProbability": 0.8812,
+      "energyMax": 100
+    },
+    {
+      "Id": 806,
+      "pfTotalNum": 812,
+      "scaleReduceMin": 0.2788,
+      "scaleReduceMax": 0.5121,
+      "shrinkProbability": 0.8821,
+      "energyMax": 100
+    },
+    {
+      "Id": 807,
+      "pfTotalNum": 813,
+      "scaleReduceMin": 0.2791,
+      "scaleReduceMax": 0.5125,
+      "shrinkProbability": 0.8829,
+      "energyMax": 100
+    },
+    {
+      "Id": 808,
+      "pfTotalNum": 814,
+      "scaleReduceMin": 0.2793,
+      "scaleReduceMax": 0.513,
+      "shrinkProbability": 0.8837,
+      "energyMax": 100
+    },
+    {
+      "Id": 809,
+      "pfTotalNum": 815,
+      "scaleReduceMin": 0.2796,
+      "scaleReduceMax": 0.5135,
+      "shrinkProbability": 0.8846,
+      "energyMax": 100
+    },
+    {
+      "Id": 810,
+      "pfTotalNum": 816,
+      "scaleReduceMin": 0.2799,
+      "scaleReduceMax": 0.5139,
+      "shrinkProbability": 0.8854,
+      "energyMax": 100
+    },
+    {
+      "Id": 811,
+      "pfTotalNum": 817,
+      "scaleReduceMin": 0.2801,
+      "scaleReduceMax": 0.5144,
+      "shrinkProbability": 0.8862,
+      "energyMax": 100
+    },
+    {
+      "Id": 812,
+      "pfTotalNum": 818,
+      "scaleReduceMin": 0.2804,
+      "scaleReduceMax": 0.5148,
+      "shrinkProbability": 0.887,
+      "energyMax": 100
+    },
+    {
+      "Id": 813,
+      "pfTotalNum": 819,
+      "scaleReduceMin": 0.2806,
+      "scaleReduceMax": 0.5153,
+      "shrinkProbability": 0.8879,
+      "energyMax": 100
+    },
+    {
+      "Id": 814,
+      "pfTotalNum": 820,
+      "scaleReduceMin": 0.2809,
+      "scaleReduceMax": 0.5158,
+      "shrinkProbability": 0.8887,
+      "energyMax": 100
+    },
+    {
+      "Id": 815,
+      "pfTotalNum": 821,
+      "scaleReduceMin": 0.2812,
+      "scaleReduceMax": 0.5162,
+      "shrinkProbability": 0.8895,
+      "energyMax": 100
+    },
+    {
+      "Id": 816,
+      "pfTotalNum": 822,
+      "scaleReduceMin": 0.2814,
+      "scaleReduceMax": 0.5167,
+      "shrinkProbability": 0.8904,
+      "energyMax": 100
+    },
+    {
+      "Id": 817,
+      "pfTotalNum": 823,
+      "scaleReduceMin": 0.2817,
+      "scaleReduceMax": 0.5172,
+      "shrinkProbability": 0.8912,
+      "energyMax": 100
+    },
+    {
+      "Id": 818,
+      "pfTotalNum": 824,
+      "scaleReduceMin": 0.2819,
+      "scaleReduceMax": 0.5176,
+      "shrinkProbability": 0.892,
+      "energyMax": 100
+    },
+    {
+      "Id": 819,
+      "pfTotalNum": 825,
+      "scaleReduceMin": 0.2822,
+      "scaleReduceMax": 0.5181,
+      "shrinkProbability": 0.8929,
+      "energyMax": 100
+    },
+    {
+      "Id": 820,
+      "pfTotalNum": 826,
+      "scaleReduceMin": 0.2824,
+      "scaleReduceMax": 0.5186,
+      "shrinkProbability": 0.8937,
+      "energyMax": 100
+    },
+    {
+      "Id": 821,
+      "pfTotalNum": 827,
+      "scaleReduceMin": 0.2827,
+      "scaleReduceMax": 0.519,
+      "shrinkProbability": 0.8945,
+      "energyMax": 100
+    },
+    {
+      "Id": 822,
+      "pfTotalNum": 828,
+      "scaleReduceMin": 0.283,
+      "scaleReduceMax": 0.5195,
+      "shrinkProbability": 0.8953,
+      "energyMax": 100
+    },
+    {
+      "Id": 823,
+      "pfTotalNum": 829,
+      "scaleReduceMin": 0.2832,
+      "scaleReduceMax": 0.5199,
+      "shrinkProbability": 0.8962,
+      "energyMax": 100
+    },
+    {
+      "Id": 824,
+      "pfTotalNum": 830,
+      "scaleReduceMin": 0.2835,
+      "scaleReduceMax": 0.5204,
+      "shrinkProbability": 0.897,
+      "energyMax": 100
+    },
+    {
+      "Id": 825,
+      "pfTotalNum": 831,
+      "scaleReduceMin": 0.2837,
+      "scaleReduceMax": 0.5209,
+      "shrinkProbability": 0.8978,
+      "energyMax": 100
+    },
+    {
+      "Id": 826,
+      "pfTotalNum": 832,
+      "scaleReduceMin": 0.284,
+      "scaleReduceMax": 0.5213,
+      "shrinkProbability": 0.8987,
+      "energyMax": 100
+    },
+    {
+      "Id": 827,
+      "pfTotalNum": 833,
+      "scaleReduceMin": 0.2843,
+      "scaleReduceMax": 0.5218,
+      "shrinkProbability": 0.8995,
+      "energyMax": 100
+    },
+    {
+      "Id": 828,
+      "pfTotalNum": 834,
+      "scaleReduceMin": 0.2845,
+      "scaleReduceMax": 0.5223,
+      "shrinkProbability": 0.9003,
+      "energyMax": 100
+    },
+    {
+      "Id": 829,
+      "pfTotalNum": 835,
+      "scaleReduceMin": 0.2848,
+      "scaleReduceMax": 0.5227,
+      "shrinkProbability": 0.9012,
+      "energyMax": 100
+    },
+    {
+      "Id": 830,
+      "pfTotalNum": 836,
+      "scaleReduceMin": 0.285,
+      "scaleReduceMax": 0.5232,
+      "shrinkProbability": 0.902,
+      "energyMax": 100
+    },
+    {
+      "Id": 831,
+      "pfTotalNum": 837,
+      "scaleReduceMin": 0.2853,
+      "scaleReduceMax": 0.5236,
+      "shrinkProbability": 0.9028,
+      "energyMax": 100
+    },
+    {
+      "Id": 832,
+      "pfTotalNum": 838,
+      "scaleReduceMin": 0.2855,
+      "scaleReduceMax": 0.5241,
+      "shrinkProbability": 0.9036,
+      "energyMax": 100
+    },
+    {
+      "Id": 833,
+      "pfTotalNum": 839,
+      "scaleReduceMin": 0.2858,
+      "scaleReduceMax": 0.5246,
+      "shrinkProbability": 0.9045,
+      "energyMax": 100
+    },
+    {
+      "Id": 834,
+      "pfTotalNum": 840,
+      "scaleReduceMin": 0.2861,
+      "scaleReduceMax": 0.525,
+      "shrinkProbability": 0.9053,
+      "energyMax": 100
+    },
+    {
+      "Id": 835,
+      "pfTotalNum": 841,
+      "scaleReduceMin": 0.2863,
+      "scaleReduceMax": 0.5255,
+      "shrinkProbability": 0.9061,
+      "energyMax": 100
+    },
+    {
+      "Id": 836,
+      "pfTotalNum": 842,
+      "scaleReduceMin": 0.2866,
+      "scaleReduceMax": 0.526,
+      "shrinkProbability": 0.907,
+      "energyMax": 100
+    },
+    {
+      "Id": 837,
+      "pfTotalNum": 843,
+      "scaleReduceMin": 0.2868,
+      "scaleReduceMax": 0.5264,
+      "shrinkProbability": 0.9078,
+      "energyMax": 100
+    },
+    {
+      "Id": 838,
+      "pfTotalNum": 844,
+      "scaleReduceMin": 0.2871,
+      "scaleReduceMax": 0.5269,
+      "shrinkProbability": 0.9086,
+      "energyMax": 100
+    },
+    {
+      "Id": 839,
+      "pfTotalNum": 845,
+      "scaleReduceMin": 0.2874,
+      "scaleReduceMax": 0.5274,
+      "shrinkProbability": 0.9094,
+      "energyMax": 100
+    },
+    {
+      "Id": 840,
+      "pfTotalNum": 846,
+      "scaleReduceMin": 0.2876,
+      "scaleReduceMax": 0.5278,
+      "shrinkProbability": 0.9103,
+      "energyMax": 100
+    },
+    {
+      "Id": 841,
+      "pfTotalNum": 847,
+      "scaleReduceMin": 0.2879,
+      "scaleReduceMax": 0.5283,
+      "shrinkProbability": 0.9111,
+      "energyMax": 100
+    },
+    {
+      "Id": 842,
+      "pfTotalNum": 848,
+      "scaleReduceMin": 0.2881,
+      "scaleReduceMax": 0.5287,
+      "shrinkProbability": 0.9119,
+      "energyMax": 100
+    },
+    {
+      "Id": 843,
+      "pfTotalNum": 849,
+      "scaleReduceMin": 0.2884,
+      "scaleReduceMax": 0.5292,
+      "shrinkProbability": 0.9128,
+      "energyMax": 100
+    },
+    {
+      "Id": 844,
+      "pfTotalNum": 850,
+      "scaleReduceMin": 0.2887,
+      "scaleReduceMax": 0.5297,
+      "shrinkProbability": 0.9136,
+      "energyMax": 100
+    },
+    {
+      "Id": 845,
+      "pfTotalNum": 851,
+      "scaleReduceMin": 0.2889,
+      "scaleReduceMax": 0.5301,
+      "shrinkProbability": 0.9144,
+      "energyMax": 100
+    },
+    {
+      "Id": 846,
+      "pfTotalNum": 852,
+      "scaleReduceMin": 0.2892,
+      "scaleReduceMax": 0.5306,
+      "shrinkProbability": 0.9152,
+      "energyMax": 100
+    },
+    {
+      "Id": 847,
+      "pfTotalNum": 853,
+      "scaleReduceMin": 0.2894,
+      "scaleReduceMax": 0.5311,
+      "shrinkProbability": 0.9161,
+      "energyMax": 100
+    },
+    {
+      "Id": 848,
+      "pfTotalNum": 854,
+      "scaleReduceMin": 0.2897,
+      "scaleReduceMax": 0.5315,
+      "shrinkProbability": 0.9169,
+      "energyMax": 100
+    },
+    {
+      "Id": 849,
+      "pfTotalNum": 855,
+      "scaleReduceMin": 0.2899,
+      "scaleReduceMax": 0.532,
+      "shrinkProbability": 0.9177,
+      "energyMax": 100
+    },
+    {
+      "Id": 850,
+      "pfTotalNum": 856,
+      "scaleReduceMin": 0.2902,
+      "scaleReduceMax": 0.5324,
+      "shrinkProbability": 0.9186,
+      "energyMax": 100
+    },
+    {
+      "Id": 851,
+      "pfTotalNum": 857,
+      "scaleReduceMin": 0.2905,
+      "scaleReduceMax": 0.5329,
+      "shrinkProbability": 0.9194,
+      "energyMax": 100
+    },
+    {
+      "Id": 852,
+      "pfTotalNum": 858,
+      "scaleReduceMin": 0.2907,
+      "scaleReduceMax": 0.5334,
+      "shrinkProbability": 0.9202,
+      "energyMax": 100
+    },
+    {
+      "Id": 853,
+      "pfTotalNum": 859,
+      "scaleReduceMin": 0.291,
+      "scaleReduceMax": 0.5338,
+      "shrinkProbability": 0.921,
+      "energyMax": 100
+    },
+    {
+      "Id": 854,
+      "pfTotalNum": 860,
+      "scaleReduceMin": 0.2912,
+      "scaleReduceMax": 0.5343,
+      "shrinkProbability": 0.9219,
+      "energyMax": 100
+    },
+    {
+      "Id": 855,
+      "pfTotalNum": 861,
+      "scaleReduceMin": 0.2915,
+      "scaleReduceMax": 0.5348,
+      "shrinkProbability": 0.9227,
+      "energyMax": 100
+    },
+    {
+      "Id": 856,
+      "pfTotalNum": 862,
+      "scaleReduceMin": 0.2917,
+      "scaleReduceMax": 0.5352,
+      "shrinkProbability": 0.9235,
+      "energyMax": 100
+    },
+    {
+      "Id": 857,
+      "pfTotalNum": 863,
+      "scaleReduceMin": 0.292,
+      "scaleReduceMax": 0.5357,
+      "shrinkProbability": 0.9244,
+      "energyMax": 100
+    },
+    {
+      "Id": 858,
+      "pfTotalNum": 864,
+      "scaleReduceMin": 0.2923,
+      "scaleReduceMax": 0.5361,
+      "shrinkProbability": 0.9252,
+      "energyMax": 100
+    },
+    {
+      "Id": 859,
+      "pfTotalNum": 865,
+      "scaleReduceMin": 0.2925,
+      "scaleReduceMax": 0.5366,
+      "shrinkProbability": 0.926,
+      "energyMax": 100
+    },
+    {
+      "Id": 860,
+      "pfTotalNum": 866,
+      "scaleReduceMin": 0.2928,
+      "scaleReduceMax": 0.5371,
+      "shrinkProbability": 0.9268,
+      "energyMax": 100
+    },
+    {
+      "Id": 861,
+      "pfTotalNum": 867,
+      "scaleReduceMin": 0.293,
+      "scaleReduceMax": 0.5375,
+      "shrinkProbability": 0.9277,
+      "energyMax": 100
+    },
+    {
+      "Id": 862,
+      "pfTotalNum": 868,
+      "scaleReduceMin": 0.2933,
+      "scaleReduceMax": 0.538,
+      "shrinkProbability": 0.9285,
+      "energyMax": 100
+    },
+    {
+      "Id": 863,
+      "pfTotalNum": 869,
+      "scaleReduceMin": 0.2936,
+      "scaleReduceMax": 0.5385,
+      "shrinkProbability": 0.9293,
+      "energyMax": 100
+    },
+    {
+      "Id": 864,
+      "pfTotalNum": 870,
+      "scaleReduceMin": 0.2938,
+      "scaleReduceMax": 0.5389,
+      "shrinkProbability": 0.9301,
+      "energyMax": 100
+    },
+    {
+      "Id": 865,
+      "pfTotalNum": 871,
+      "scaleReduceMin": 0.2941,
+      "scaleReduceMax": 0.5394,
+      "shrinkProbability": 0.931,
+      "energyMax": 100
+    },
+    {
+      "Id": 866,
+      "pfTotalNum": 872,
+      "scaleReduceMin": 0.2943,
+      "scaleReduceMax": 0.5398,
+      "shrinkProbability": 0.9318,
+      "energyMax": 100
+    },
+    {
+      "Id": 867,
+      "pfTotalNum": 873,
+      "scaleReduceMin": 0.2946,
+      "scaleReduceMax": 0.5403,
+      "shrinkProbability": 0.9326,
+      "energyMax": 100
+    },
+    {
+      "Id": 868,
+      "pfTotalNum": 874,
+      "scaleReduceMin": 0.2948,
+      "scaleReduceMax": 0.5408,
+      "shrinkProbability": 0.9335,
+      "energyMax": 100
+    },
+    {
+      "Id": 869,
+      "pfTotalNum": 875,
+      "scaleReduceMin": 0.2951,
+      "scaleReduceMax": 0.5412,
+      "shrinkProbability": 0.9343,
+      "energyMax": 100
+    },
+    {
+      "Id": 870,
+      "pfTotalNum": 876,
+      "scaleReduceMin": 0.2954,
+      "scaleReduceMax": 0.5417,
+      "shrinkProbability": 0.9351,
+      "energyMax": 100
+    },
+    {
+      "Id": 871,
+      "pfTotalNum": 877,
+      "scaleReduceMin": 0.2956,
+      "scaleReduceMax": 0.5421,
+      "shrinkProbability": 0.9359,
+      "energyMax": 100
+    },
+    {
+      "Id": 872,
+      "pfTotalNum": 878,
+      "scaleReduceMin": 0.2959,
+      "scaleReduceMax": 0.5426,
+      "shrinkProbability": 0.9368,
+      "energyMax": 100
+    },
+    {
+      "Id": 873,
+      "pfTotalNum": 879,
+      "scaleReduceMin": 0.2961,
+      "scaleReduceMax": 0.5431,
+      "shrinkProbability": 0.9376,
+      "energyMax": 100
+    },
+    {
+      "Id": 874,
+      "pfTotalNum": 880,
+      "scaleReduceMin": 0.2964,
+      "scaleReduceMax": 0.5435,
+      "shrinkProbability": 0.9384,
+      "energyMax": 100
+    },
+    {
+      "Id": 875,
+      "pfTotalNum": 881,
+      "scaleReduceMin": 0.2966,
+      "scaleReduceMax": 0.544,
+      "shrinkProbability": 0.9393,
+      "energyMax": 100
+    },
+    {
+      "Id": 876,
+      "pfTotalNum": 882,
+      "scaleReduceMin": 0.2969,
+      "scaleReduceMax": 0.5445,
+      "shrinkProbability": 0.9401,
+      "energyMax": 100
+    },
+    {
+      "Id": 877,
+      "pfTotalNum": 883,
+      "scaleReduceMin": 0.2972,
+      "scaleReduceMax": 0.5449,
+      "shrinkProbability": 0.9409,
+      "energyMax": 100
+    },
+    {
+      "Id": 878,
+      "pfTotalNum": 884,
+      "scaleReduceMin": 0.2974,
+      "scaleReduceMax": 0.5454,
+      "shrinkProbability": 0.9417,
+      "energyMax": 100
+    },
+    {
+      "Id": 879,
+      "pfTotalNum": 885,
+      "scaleReduceMin": 0.2977,
+      "scaleReduceMax": 0.5458,
+      "shrinkProbability": 0.9426,
+      "energyMax": 100
+    },
+    {
+      "Id": 880,
+      "pfTotalNum": 886,
+      "scaleReduceMin": 0.2979,
+      "scaleReduceMax": 0.5463,
+      "shrinkProbability": 0.9434,
+      "energyMax": 100
+    },
+    {
+      "Id": 881,
+      "pfTotalNum": 887,
+      "scaleReduceMin": 0.2982,
+      "scaleReduceMax": 0.5468,
+      "shrinkProbability": 0.9442,
+      "energyMax": 100
+    },
+    {
+      "Id": 882,
+      "pfTotalNum": 888,
+      "scaleReduceMin": 0.2985,
+      "scaleReduceMax": 0.5472,
+      "shrinkProbability": 0.945,
+      "energyMax": 100
+    },
+    {
+      "Id": 883,
+      "pfTotalNum": 889,
+      "scaleReduceMin": 0.2987,
+      "scaleReduceMax": 0.5477,
+      "shrinkProbability": 0.9459,
+      "energyMax": 100
+    },
+    {
+      "Id": 884,
+      "pfTotalNum": 890,
+      "scaleReduceMin": 0.299,
+      "scaleReduceMax": 0.5482,
+      "shrinkProbability": 0.9467,
+      "energyMax": 100
+    },
+    {
+      "Id": 885,
+      "pfTotalNum": 891,
+      "scaleReduceMin": 0.2992,
+      "scaleReduceMax": 0.5486,
+      "shrinkProbability": 0.9475,
+      "energyMax": 100
+    },
+    {
+      "Id": 886,
+      "pfTotalNum": 892,
+      "scaleReduceMin": 0.2995,
+      "scaleReduceMax": 0.5491,
+      "shrinkProbability": 0.9483,
+      "energyMax": 100
+    },
+    {
+      "Id": 887,
+      "pfTotalNum": 893,
+      "scaleReduceMin": 0.2997,
+      "scaleReduceMax": 0.5495,
+      "shrinkProbability": 0.9492,
+      "energyMax": 100
+    },
+    {
+      "Id": 888,
+      "pfTotalNum": 894,
+      "scaleReduceMin": 0.3,
+      "scaleReduceMax": 0.55,
+      "shrinkProbability": 0.95,
+      "energyMax": 100
     }
   ]
 }

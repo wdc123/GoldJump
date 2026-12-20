@@ -28,6 +28,14 @@ namespace GoldJump
         /// <summary>是否是开局的起始台（小羊一开始站在它的中心）。</summary>
         public bool IsStart;
         public bool GoldRewardConsumed;
+        /// <summary>是否是河岸台（每关的第一块 / 最后一块台子）。</summary>
+        public bool IsBank;
+        /// <summary>所属关卡 Id（BarrierConfig.Id）。</summary>
+        public int LevelId;
+        /// <summary>在本关中的序号（0 为关首河岸台，pfTotalNum - 1 为关尾河岸台）。</summary>
+        public int IndexInLevel;
+        /// <summary>是否是本关最后一块台子（关尾河岸台；此时河岸陆地在台子前方，否则关首河岸台陆地在台子后方）。</summary>
+        public bool IsLevelEnd;
         public GameObject View;
 
         /// <summary>台子外直径（设计像素），用于贴图显示尺寸换算。</summary>
@@ -86,7 +94,7 @@ namespace GoldJump
                 return;
             }
 
-            var go = new GameObject("Platform_" + Index + (IsGold ? "_Gold" : string.Empty));
+            var go = new GameObject("Platform_" + Index + (IsGold ? "_Gold" : IsBank ? "_Bank" : string.Empty));
             go.transform.SetParent(root, false);
             go.transform.position = IsoWorld.ToWorld(Center);
             View = go;
@@ -99,13 +107,13 @@ namespace GoldJump
     /// <summary>
     /// 台子实体外观：统一使用配置的资源贴图展示（普通台子取 PlatformConfig.PhotoPath，金色台子取 goldPlatformPath），
     /// 动画（起始台弹出 PlatformPopAction / 后续台子从天而降 PlatformDropAction）、落水水花（WaterSplashEffect）
-    /// 和金色呼吸光（GoldLightEffect）在 Action 目录。
+    /// 和金色台子的发光 / 粒子特效（GoldLightEffect）在 Action 目录。
     /// </summary>
     public class PlatformView : MonoBehaviour
     {
         // 正交相机下沿相机前向（远离相机方向）平移不会改变屏幕位置，但能让平台贴图整体位于棋子后方，
         // 避免平台贴图平面从棋子模型中间切过造成棋子“穿透/被台面盖住”的观感。
-        const float PlatformDepthOffset = 0.6f;
+        public const float PlatformDepthOffset = 0.6f;
 
         bool gold;
         Transform visual;
@@ -128,7 +136,15 @@ namespace GoldJump
 
             if (gold)
             {
-                GoldLightEffect.Attach(transform);
+                // 发光光晕 + 闪烁星光 + 上升粒子 + 点光源，挂在 Visual 下跟随台子下落 / 回弹。
+                GoldLightEffect.Attach(visual, data);
+            }
+
+            if (data.IsBank)
+            {
+                // 每关第一块 / 最后一块台子：在台子周围加一圈河岸（草坡、芦苇、石头、荷叶、岸边白沫），
+                // 挂在 Visual 下跟随台子下落 / 回弹。
+                RiverBankEffect.Attach(visual, data, config);
             }
 
             Camera cam = Camera.main;
@@ -146,9 +162,14 @@ namespace GoldJump
 
             if (data.Index == 0)
             {
-                // 开局的起始台直接弹出。
+                // 关首河岸台（本关起点）直接弹出。
                 PlatformPopAction.Play(gameObject, config.platformPopTime)
                     .Add(visual, PlatformPopAction.BodyStartFactor);
+            }
+            else if (data.IsBank)
+            {
+                // 终点河岸台：整片陆地体积很大，提前在关卡开始时按最终尺寸直接显示在远处，
+                // 不做弹出 / 下落动画，避免靠近终点时岸边突然闪现。
             }
             else
             {
@@ -171,11 +192,17 @@ namespace GoldJump
             WaterSplashEffect.Spawn(transform.parent, impactWorld, data.OuterRadiusWorld, config.waterImpactStrength);
         }
 
-        void AddSpriteRenderer(GameObject go, Sprite sprite, Material material)
+        // 透明绘制顺序（sortingOrder）：水面 0 → 水下台身 -5 → 河岸陆地 10 → 河岸装饰 11~12 → 台子水上部分 30 → 前景装饰 31~32 → 影子/草/棋子 33~35 → 特效 36~40。
+        // 这样无论按 Render Queue 还是 Sorting Order 排序，陆地都会盖住河面，台子又盖住陆地。
+        public const int UnderwaterSortingOrder = -5;
+        public const int AboveWaterSortingOrder = 30;
+
+        void AddSpriteRenderer(GameObject go, Sprite sprite, Material material, int sortingOrder)
         {
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.color = Color.white;
+            renderer.sortingOrder = sortingOrder;
             if (material != null)
             {
                 renderer.sharedMaterial = material;
@@ -293,14 +320,14 @@ namespace GoldJump
             Material above = IsoMaterials.PlatformSpriteAbove;
             if (under != null && above != null)
             {
-                AddSpriteRenderer(go, sprite, above);
+                AddSpriteRenderer(go, sprite, above, AboveWaterSortingOrder);
                 var underGo = new GameObject("Underwater");
                 underGo.transform.SetParent(go.transform, false);
-                AddSpriteRenderer(underGo, sprite, under);
+                AddSpriteRenderer(underGo, sprite, under, UnderwaterSortingOrder);
             }
             else
             {
-                AddSpriteRenderer(go, sprite, null);
+                AddSpriteRenderer(go, sprite, null, AboveWaterSortingOrder);
             }
 
             float spriteWidth = sprite.bounds.size.x;

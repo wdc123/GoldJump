@@ -20,7 +20,7 @@ MonoBehaviour:
     compressDataPackage: 1
     VideoUrl: 
     relativeDST: Build/WeChat
-    DST: E:\myWork\GoldJump\Build\WeChat
+    DST: E:\my_work\unity\project\GoldJump\Build\WeChat
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;

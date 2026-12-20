@@ -60,7 +60,7 @@ namespace GoldJump
             glowGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             glowRenderer = glowGo.AddComponent<SpriteRenderer>();
             glowRenderer.sprite = SpriteFactory.Glow;
-            glowRenderer.sortingOrder = 19;
+            glowRenderer.sortingOrder = 38;
             glowAlpha = Mathf.Lerp(0.35f, 0.9f, strength);
             glow = glowGo.transform;
 
@@ -74,7 +74,7 @@ namespace GoldJump
                 ringGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
                 var renderer = ringGo.AddComponent<SpriteRenderer>();
                 renderer.sprite = SpriteFactory.Ring;
-                renderer.sortingOrder = 20;
+                renderer.sortingOrder = 40;
                 rings.Add(ringGo.transform);
                 ringRenderers.Add(renderer);
             }

@@ -14,20 +14,23 @@ namespace GoldJump
     }
 
     /// <summary>
-    /// 分段难度。startStep/endStep 为闭区间，按当前步数匹配。
-    /// 每块台子按 shrinkProbability 判断是否缩小，缩小时直接在
+    /// 关卡配置（关卡制）。每行是一关，每关独立从关首河岸台起跳、到关尾河岸台结束：
+    /// pfTotalNum 为这一关的总台子数量（含关首河岸台和关尾河岸台）。
+    /// 关首/关尾河岸台固定为正方形、不缩小、不会变金色；关首河岸台陆地铺在后方，关尾河岸台陆地铺在前方。
+    /// 每块普通台子按 shrinkProbability 判断是否缩小，缩小时直接在
     /// [scaleReduceMin, scaleReduceMax] 中随机一个值作为这块台子的缩小比例（不跨台子累加）。
+    /// energyMax 为本关能量条上限：小羊每次得分都会为能量条充能，充满后下一个出现的普通台子变为金色台子
+    /// （下一个台子是终点河岸台时不再出现金色台子）；金色台子只由能量条产生，不按概率、也不配置固定金台。
     /// </summary>
     [Serializable]
     public class BarrierConfig
     {
         public int Id;
-        public int startStep;
-        public int endStep;
+        public int pfTotalNum;
         public float scaleReduceMin;
         public float scaleReduceMax;
         public float shrinkProbability;
-        public float goldProbability;
+        public int energyMax;
     }
 
     /// <summary>
@@ -278,15 +281,22 @@ namespace GoldJump
 
         static void ValidateBarriers(List<BarrierConfig> list, List<string> errors)
         {
+            var ids = new HashSet<int>();
             for (int i = 0; i < list.Count; i++)
             {
                 BarrierConfig b = list[i];
                 string id = "Id=" + b.Id + " ";
-                Require(errors, b.endStep >= b.startStep, id + "endStep 不能小于 startStep");
+                Require(errors, b.Id > 0, "关卡 Id 必须大于 0");
+                Require(errors, ids.Add(b.Id), id + "关卡 Id 重复");
+                Require(errors, b.pfTotalNum >= 2,
+                    id + "pfTotalNum 必须 ≥ 2（每关至少包含关首河岸台和关尾河岸台）");
                 Require(errors, b.scaleReduceMin >= 0f, id + "scaleReduceMin 不能小于 0");
                 Require(errors, b.scaleReduceMax >= b.scaleReduceMin, id + "scaleReduceMax 不能小于 scaleReduceMin");
+                Require(errors, b.scaleReduceMax < 1f, id + "scaleReduceMax 必须小于 1");
                 Require(errors, b.shrinkProbability >= 0f && b.shrinkProbability <= 1f, id + "shrinkProbability 必须在 0~1");
-                Require(errors, b.goldProbability >= 0f && b.goldProbability <= 1f, id + "goldProbability 必须在 0~1");
+                Require(errors, b.shrinkProbability <= 0f || b.scaleReduceMax > 0f,
+                    id + "shrinkProbability 大于 0 时 scaleReduceMax 必须大于 0");
+                Require(errors, b.energyMax >= 0, id + "energyMax 不能小于 0（0 表示关闭能量条功能）");
             }
         }
 
@@ -383,7 +393,7 @@ namespace GoldJump
             return null;
         }
 
-        public static BarrierConfig FindBarrier(List<BarrierConfig> barriers, int step)
+        public static BarrierConfig FindBarrierById(List<BarrierConfig> barriers, int id)
         {
             if (barriers == null)
             {
@@ -393,7 +403,7 @@ namespace GoldJump
             for (int i = 0; i < barriers.Count; i++)
             {
                 var item = barriers[i];
-                if (item != null && step >= item.startStep && step <= item.endStep)
+                if (item != null && item.Id == id)
                 {
                     return item;
                 }
@@ -432,11 +442,6 @@ namespace GoldJump
             float radius = baseOuterRadius * Mathf.Max(0.1f, 1f - Mathf.Max(0f, reduction));
             float minRadius = config.normalPlatformMinSize * 0.5f;
             return Mathf.Max(minRadius, radius);
-        }
-
-        public static float GetGoldProbability(BarrierConfig barrier)
-        {
-            return barrier != null ? barrier.goldProbability : 0f;
         }
 
         /// <summary>指定形状台子的出现概率权重（不做归一化）。</summary>

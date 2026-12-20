@@ -80,7 +80,7 @@ namespace GoldJump
         {
             if (onPlatform || shadowOnWaterMaterial == null)
             {
-                shadowRenderer.sortingOrder = 1;
+                shadowRenderer.sortingOrder = 33;
                 if (shadowOnPlatformMaterial != null && shadowRenderer.sharedMaterial != shadowOnPlatformMaterial)
                 {
                     shadowRenderer.sharedMaterial = shadowOnPlatformMaterial;
@@ -88,7 +88,7 @@ namespace GoldJump
             }
             else
             {
-                shadowRenderer.sortingOrder = 0;
+                shadowRenderer.sortingOrder = 5;
                 if (shadowRenderer.sharedMaterial != shadowOnWaterMaterial)
                 {
                     shadowRenderer.sharedMaterial = shadowOnWaterMaterial;

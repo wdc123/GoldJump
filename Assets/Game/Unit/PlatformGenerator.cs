@@ -21,7 +21,9 @@ namespace GoldJump
         Transform root;
         int currentActiveIndex;
         int nextIndex;
-        // 当 nextIndex 在 BarrierConfig 中没有匹配的分段时置为 true，之后不再生成新平台（通关）。
+        int levelIndex;
+        BarrierConfig currentLevel;
+        // 本关台子（nextIndex 达到 pfTotalNum）全部生成完后置为 true，之后不再生成新平台（本关结束）。
         bool generationFinished;
 
         public PlatformGenerator(ConstConfig config, List<BarrierConfig> barriers, List<PlatformConfig> platformConfigs)
@@ -56,7 +58,31 @@ namespace GoldJump
             get { return currentActiveIndex; }
         }
 
-        public void Initialize(Transform platformRoot)
+        /// <summary>关卡总数。</summary>
+        public int TotalLevelCount
+        {
+            get { return barriers != null ? barriers.Count : 0; }
+        }
+
+        /// <summary>当前这一局的关卡 Id。</summary>
+        public int CurrentLevelId
+        {
+            get
+            {
+                if (currentLevel != null)
+                {
+                    return currentLevel.Id;
+                }
+
+                return barriers != null && barriers.Count > 0 ? barriers[0].Id : 1;
+            }
+        }
+
+        /// <summary>
+        /// 初始化指定关卡：创建关首河岸台（小羊起点），并生成该关后续台子（关尾河岸台是本关最后一块）。
+        /// startLevelIndex 为 0 起始的关卡下标（对应 BarrierConfig 数据行顺序）。
+        /// </summary>
+        public void Initialize(Transform platformRoot, int startLevelIndex)
         {
             root = platformRoot;
             pool.Clear();
@@ -64,18 +90,43 @@ namespace GoldJump
             currentActiveIndex = 0;
             nextIndex = 0;
             generationFinished = false;
+            if (barriers == null || barriers.Count == 0)
+            {
+                levelIndex = 0;
+                currentLevel = null;
+                return;
+            }
 
-            PlatformData start = CreateStartPlatform();
+            levelIndex = Mathf.Clamp(startLevelIndex, 0, barriers.Count - 1);
+            currentLevel = barriers[levelIndex];
+
+            // 起始台就是本关的关首河岸台，后续生成的台子从本关序号 1 开始。
+            PlatformData start = CreateStartPlatform(currentLevel);
             active.Add(start);
+            nextIndex = 1;
 
-            GenerateBatch();
+            // 关卡开始时就把本关所有台子数据都生成好（最多 894 块），并提前创建终点河岸台的显示，
+            // 这样终点陆地从本关一开始就已经在远处加载完成，相机靠近时自然进入画面，不会突然闪现。
+            while (!generationFinished)
+            {
+                int before = pool.Count;
+                GenerateBatch();
+                if (pool.Count == before && nextIndex >= Mathf.Max(2, currentLevel.pfTotalNum))
+                {
+                    generationFinished = true;
+                }
+            }
+
             PullFromPool(); // 先准备好“下一个”平台的数据
             RefreshVisibleWindow();
             EnsureSupplement();
         }
 
-        /// <summary>成功落到下一台后调用：推进当前台、准备下一台数据、刷新三台窗口并按阈值补充池子。</summary>
-        public PlatformData Advance()
+        /// <summary>
+        /// 成功落到下一台后调用：推进当前台、准备下一台数据、刷新三台窗口并按阈值补充池子。
+        /// energyFull 为 true 时，如果下一个出现的台子不是河岸台（终点），把它变成金色台子（能量条充能奖励）。
+        /// </summary>
+        public PlatformData Advance(bool energyFull)
         {
             if (currentActiveIndex + 1 < active.Count)
             {
@@ -84,6 +135,15 @@ namespace GoldJump
 
             PullFromPool();
             EnsureSupplement();
+            if (energyFull && currentActiveIndex + 1 < active.Count)
+            {
+                PlatformData next = active[currentActiveIndex + 1];
+                if (next != null && next.View == null && !next.IsBank && !next.IsGold)
+                {
+                    ConvertToGold(next);
+                }
+            }
+
             RefreshVisibleWindow();
             return Current;
         }
@@ -149,8 +209,10 @@ namespace GoldJump
             // 按台子尺寸换算成视口边距，再留一点额外余量，确保整块台子完全离开屏幕才销毁。
             float ortho = Mathf.Max(0.01f, camera.orthographicSize);
             float aspect = Mathf.Max(0.01f, camera.aspect);
-            float padY = data.HalfSizeWorld / ortho;
-            float padX = data.HalfSizeWorld / (ortho * aspect);
+            // 河岸台周围还有一圈岸边、芦苇和荷叶，剔除时留出更大的余量，避免岸景在屏幕边缘被提前销毁。
+            float padWorld = data.HalfSizeWorld * (data.IsBank ? 2.2f : 1f);
+            float padY = padWorld / ortho;
+            float padX = padWorld / (ortho * aspect);
             const float basePad = 0.12f;
 
             return viewport.x < -(basePad + padX) || viewport.x > 1f + basePad + padX
@@ -190,20 +252,34 @@ namespace GoldJump
                 return;
             }
 
+            if (currentLevel == null)
+            {
+                generationFinished = true;
+                return;
+            }
+
             int count = config.batchGenCount;
+            int total = Mathf.Max(2, currentLevel.pfTotalNum);
             for (int i = 0; i < count; i++)
             {
-                // BarrierConfig 里没有对应步数的分段时不再生成平台，玩家走完最后一块有效平台后通关。
-                BarrierConfig barrier = ConfigLoader.FindBarrier(barriers, nextIndex);
-                if (barrier == null)
+                // 本关 pfTotalNum 块台子（关首河岸台已建好，序号 1 ~ pfTotalNum-1）全部生成完后不再生成。
+                if (nextIndex >= total)
                 {
                     generationFinished = true;
                     break;
                 }
 
+                int indexInLevel = nextIndex;
                 PlatformData previous = LastGenerated();
-                PlatformData data = CreatePlatform(previous, nextIndex, barrier);
+                PlatformData data = CreatePlatform(previous, nextIndex, currentLevel, indexInLevel);
                 nextIndex++;
+                if (data.IsBank && data.View == null && root != null)
+                {
+                    // 终点河岸台体积很大（整片前方陆地），如果等成为“下一块台子”时再弹出，会像突然冒出来一样。
+                    // 生成时就提前显示在远处，相机靠近时对岸会自然进入画面；弹出动画在远处播完。
+                    data.Reveal(root, config);
+                }
+
                 pool.Add(data);
             }
         }
@@ -218,20 +294,25 @@ namespace GoldJump
             return active[active.Count - 1];
         }
 
-        PlatformData CreateStartPlatform()
+        PlatformData CreateStartPlatform(BarrierConfig level)
         {
             // 开始台固定用方块，因此从配置里优先挑一个正方形台子的资源，保证贴图和落点判定一致。
+            // 它同时是本关的关首河岸台（河岸效果，陆地铺在台子后方）。
             PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
             PlatformType type = PlatformType.Square;
             float startScale = config.startPlatformScale;
             PlatformData start = BuildData(0, Vector2.zero, type, pc.Length * startScale, pc.Radius * startScale, pc.Angle,
-                pc.PhotoPath.Trim(), false);
+                pc.PhotoPath.Trim());
             start.IsStart = true;
+            start.IsBank = true;
+            start.LevelId = level != null ? level.Id : 1;
+            start.IndexInLevel = 0;
+            start.IsLevelEnd = level != null && level.pfTotalNum <= 1;
             return start;
         }
 
         PlatformData BuildData(int step, Vector2 center, PlatformType type, float lengthPx, float centerRadiusPx,
-            float angle, string photoPath, bool gold)
+            float angle, string photoPath)
         {
             // 台子的中心点（判定圆、小青草、小羊站立点）移到视觉中心：草丛在画面上正好位于台面中间（GrassTuft.RootOffset）；
             // 判定圆不能超出移动后的位置到台面边缘的距离。
@@ -249,16 +330,25 @@ namespace GoldJump
                 InnerRadiusPx = Mathf.Clamp(centerRadiusPx, 0f, maxRadius),
                 Type = type,
                 PhotoPath = photoPath,
-                IsGold = gold,
+                // 所有台子生成时一律是普通台子；只有能量条充满后 Advance -> ConvertToGold 才会把下一个台子变成金色。
+                IsGold = false,
             };
         }
 
-        PlatformData CreatePlatform(PlatformData previous, int step, BarrierConfig barrier)
+        PlatformData CreatePlatform(PlatformData previous, int step, BarrierConfig barrier, int indexInLevel)
         {
+            int total = Mathf.Max(2, barrier.pfTotalNum);
+            bool levelEnd = indexInLevel >= total - 1;
+            bool levelStart = indexInLevel <= 0;
+            if (levelStart || levelEnd)
+            {
+                return CreateBankPlatform(previous, step, barrier, indexInLevel, levelEnd);
+            }
+
             PlatformConfig pc = PickPlatformConfig();
             PlatformType type = ToPlatformType(pc.Typ);
 
-            // 按当前步数所在分段判定本次是否缩小：缩小比例直接取配置范围 [scaleReduceMin, scaleReduceMax] 内的值，
+            // 按本关配置判定本次是否缩小：缩小比例直接取配置范围 [scaleReduceMin, scaleReduceMax] 内的值，
             // 不跨平台累加（每块台子都相对基础尺寸按本次比例缩小）。
             float shrinkAmount;
             if (!ConfigLoader.TryRollShrink(barrier, out shrinkAmount))
@@ -266,39 +356,79 @@ namespace GoldJump
                 shrinkAmount = 0f;
             }
 
-            bool gold = Random.value < ConfigLoader.GetGoldProbability(barrier);
+            // 普通台子生成时一律不是金色；金色台子只在能量条充满后由 Advance -> ConvertToGold 产生。
             float baseLength = pc.Length;
             float baseRadius = pc.Radius;
             float baseOuter = PlatformShape.CircumRadius(type, baseLength);
-            float length;
-            float centerRadius;
+
+            // 直接按本次关卡的缩小比例缩小外接半径（不累加，并保证不小于 normalPlatformMinSize），
+            // 边长/半径与中心圆同比例缩放。
+            string photoPath = pc.PhotoPath.Trim();
+            float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, shrinkAmount);
+            float scale = outer / baseOuter;
+            float length = baseLength * scale;
+            float centerRadius = baseRadius * scale;
             float angle = pc.Angle;
-            string photoPath;
-            if (gold)
-            {
-                // 金色平台固定尺寸（外接圆直径 goldPlatformFixedSize），不受分段缩小比例影响；
-                // 形状 / 角度由 goldPlatformTyp / goldPlatformAngle 配置；中心圆按所抽配置的 中心半径/外接半径 比例换算。
-                photoPath = config.goldPlatformPath;
-                float goldOuter = config.goldPlatformFixedSize * 0.5f;
-                centerRadius = baseRadius * goldOuter / baseOuter;
-                type = ToPlatformType(config.goldPlatformTyp);
-                length = PlatformShape.LengthFromCircumRadius(type, goldOuter);
-                angle = config.goldPlatformAngle;
-            }
-            else
-            {
-                // 直接按本次分段的缩小比例缩小外接半径（不累加，并保证不小于 normalPlatformMinSize），
-                // 边长/半径与中心圆同比例缩放。
-                photoPath = pc.PhotoPath.Trim();
-                float outer = ConfigLoader.ComputeShrunkOuterRadius(config, baseOuter, shrinkAmount);
-                float scale = outer / baseOuter;
-                length = baseLength * scale;
-                centerRadius = baseRadius * scale;
-            }
 
             float outerRadius = PlatformShape.CircumRadius(type, length);
             Vector2 center = GeneratePosition(previous, outerRadius, type);
-            return BuildData(step, center, type, length, centerRadius, angle, photoPath, gold);
+            PlatformData data = BuildData(step, center, type, length, centerRadius, angle, photoPath);
+            data.LevelId = barrier.Id;
+            data.IndexInLevel = indexInLevel;
+            data.IsLevelEnd = levelEnd;
+            return data;
+        }
+
+        /// <summary>
+        /// 把已经生成好位置、但还没显示的普通台子原地变成金色台子（能量条充满奖励）。
+        /// 中心位置不变，只替换形状 / 尺寸 / 贴图和中心判定圆，保证后续台子相对位置不受影响。
+        /// </summary>
+        void ConvertToGold(PlatformData data)
+        {
+            if (data == null || data.IsGold || data.IsBank)
+            {
+                return;
+            }
+
+            // 中心判定圆比例沿用抽到的台子配置（Radius / 外接半径），按金台固定外接圆直径换算。
+            float innerRatio = data.OuterRadiusPx > 0.0001f ? data.InnerRadiusPx / data.OuterRadiusPx : 0.5f;
+            PlatformType goldType = ToPlatformType(config.goldPlatformTyp);
+            float goldOuter = config.goldPlatformFixedSize * 0.5f;
+            float length = PlatformShape.LengthFromCircumRadius(goldType, goldOuter);
+            float centerRadius = goldOuter * innerRatio;
+            float angle = config.goldPlatformAngle;
+            Vector2 centerOffset = ConfigLoader.VisualCenterOffset(config, centerRadius);
+            float maxRadius = PlatformShape.DistanceToEdge(goldType, length, angle, centerOffset);
+
+            data.Type = goldType;
+            data.LengthPx = length;
+            data.Angle = angle;
+            data.OuterRadiusPx = goldOuter;
+            data.InnerRadiusPx = Mathf.Clamp(centerRadius, 0f, maxRadius);
+            data.CenterOffsetPx = centerOffset;
+            data.PhotoPath = config.goldPlatformPath.Trim();
+            data.IsGold = true;
+            data.GoldRewardConsumed = false;
+        }
+
+        /// <summary>
+        /// 河岸台（每关第一块 / 最后一块台子）：固定正方形（菱形摆放）、按 startPlatformScale 放大、不缩小、不变金色。
+        /// </summary>
+        PlatformData CreateBankPlatform(PlatformData previous, int step, BarrierConfig barrier, int indexInLevel, bool levelEnd)
+        {
+            PlatformConfig pc = PickPlatformConfig(PlatformType.Square);
+            PlatformType type = PlatformType.Square;
+            float scale = config.startPlatformScale;
+            float length = pc.Length * scale;
+            float centerRadius = pc.Radius * scale;
+            float outerRadius = PlatformShape.CircumRadius(type, length);
+            Vector2 center = GeneratePosition(previous, outerRadius, type);
+            PlatformData data = BuildData(step, center, type, length, centerRadius, pc.Angle, pc.PhotoPath.Trim());
+            data.IsBank = true;
+            data.LevelId = barrier.Id;
+            data.IndexInLevel = indexInLevel;
+            data.IsLevelEnd = levelEnd;
+            return data;
         }
 
         Vector2 GeneratePosition(PlatformData previous, float newOuterRadiusPx, PlatformType newType)

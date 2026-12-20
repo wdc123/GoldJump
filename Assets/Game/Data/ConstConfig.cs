@@ -90,7 +90,7 @@ namespace GoldJump
         /// <summary>存档/配置版本号（表中值：V1.0.1）</summary>
         public string gameVersion;
 
-        /// <summary>开局批量生成台子数量（表中值：10）</summary>
+        /// <summary>开局批量生成台子数量（表中值：5）</summary>
         public int batchGenCount;
 
         /// <summary>开局可视台子数量（表中值：2）</summary>
@@ -114,7 +114,7 @@ namespace GoldJump
         /// <summary>连击加分系数（表中值：0.5）</summary>
         public float comboMultiply;
 
-        /// <summary>连击上限（表中值：8）</summary>
+        /// <summary>连击上限（表中值：6）</summary>
         public int comboMaxLimit;
 
         /// <summary>向右生成权重（表中值：0.5）</summary>
@@ -186,7 +186,7 @@ namespace GoldJump
         /// <summary>河流水面高度Y（台身没入水中的位置，也是棋子落水高度）（表中值：-0.8）</summary>
         public float groundY;
 
-        /// <summary>棋子整体大小倍率(同时作用于内置3D棋子和棋子贴图)（表中值：0.5）</summary>
+        /// <summary>棋子整体大小倍率(同时作用于内置3D棋子和棋子贴图)（表中值：0.6）</summary>
         public float pawnScale;
 
         /// <summary>主光欧拉X（表中值：50）</summary>

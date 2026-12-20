@@ -67,7 +67,7 @@ namespace GoldJump
                     renderer.sprite = ringSprite;
                     renderer.color = new Color(0.94f, 0.99f, 1f, 0.9f);
                     // 水面队列(2990)之后、台子水上部分(3000 队列，order 0)之前，显得水花绕着台身。
-                    renderer.sortingOrder = -1;
+                    renderer.sortingOrder = 5;
 
                     rings.Add(new RingState
                     {

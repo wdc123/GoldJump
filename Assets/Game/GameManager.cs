@@ -48,7 +48,10 @@ namespace GoldJump
         int score;
         int combo;
         int step;
+        int energy;
         int bestScore;
+        // 当前关卡在 barriers 里的下标（0 起始），通关后推进；保存在 PlayerData.currentLevel 里。
+        int currentLevelIndex;
         PlatformData currentPlatform;
         PlatformData targetPlatform;
 
@@ -61,6 +64,9 @@ namespace GoldJump
         float hudTimer;
         Vector3 smoothedFocus;
         Vector3 smoothedFocusVelocity;
+        // 当前正在蓄力的手指 fingerId（鼠标为 -1）；多指触控时只跟踪发起蓄力的那根手指。
+        int chargeFingerId = -1;
+        bool chargeWithMouse;
 
         void Awake()
         {
@@ -85,6 +91,7 @@ namespace GoldJump
             PlayerData = new PlayerDataStore();
             PlayerData.Load(Config.gameVersion);
             bestScore = PlayerData.BestScore;
+            currentLevelIndex = FindLevelIndex(PlayerData.CurrentLevel);
             WeChatPlatform.Init(Config, () => bestScore);
 
             SetupCamera();
@@ -205,42 +212,21 @@ namespace GoldJump
             score = 0;
             combo = 0;
             step = 0;
+            energy = 0;
             stepDoubleStacks = 0;
             stepDoubleRemaining = 0;
             timeDoubleStacks = 0;
             timeDoubleRemaining = 0f;
             newRecord = false;
             chargeTime = 0f;
+            chargeFingerId = -1;
+            chargeWithMouse = false;
             hudTimer = 0f;
 
             inventory.Clear();
             GrantStartingItem();
 
-            if (platformRoot != null)
-            {
-                Destroy(platformRoot.gameObject);
-            }
-
-            if (effectRoot != null)
-            {
-                for (int i = effectRoot.childCount - 1; i >= 0; i--)
-                {
-                    Destroy(effectRoot.GetChild(i).gameObject);
-                }
-            }
-
-            RiverWater.ClearImpacts();
-            platformRoot = new GameObject("Platforms").transform;
-            generator = new PlatformGenerator(Config, barriers, platformConfigs);
-            generator.Initialize(platformRoot);
-
-            currentPlatform = generator.Current;
-            targetPlatform = generator.NextTarget;
-            if (currentPlatform != null)
-            {
-                currentPlatform.Reveal(platformRoot, Config);
-                player.ResetTo(currentPlatform.HitCenter);
-            }
+            RebuildLevelWorld();
 
             ui.HideAllModals();
             ui.ClearItemGainEffects();
@@ -255,7 +241,7 @@ namespace GoldJump
             {
                 state = GameState.Start;
                 SetWorldVisible(false);
-                ui.ShowStart(OnStartPressed, bestScore);
+                ui.ShowStart(OnStartPressed, bestScore, GetLevelId(currentLevelIndex), LevelCount);
             }
             else
             {
@@ -267,13 +253,207 @@ namespace GoldJump
                 }
                 else
                 {
-                    state = GameState.Ready;
-                    ui.Toast("长按屏幕蓄力，松手起跳");
+                    StartCoroutine(LevelIntroRoutine());
                 }
             }
         }
 
-        /// <summary>BarrierConfig 中已经没有后续步数对应的分段：提示恭喜通关并进入结算。</summary>
+        /// <summary>关首陆地上小羊的起点（屏幕下方，河岸台后方）。</summary>
+        Vector2 GetStartLandPosition(PlatformData platform)
+        {
+            if (platform == null)
+            {
+                return Vector2.zero;
+            }
+
+            Vector2 toCamera = ConfigLoader.ToCameraLogical(Config);
+            float offset = platform.OuterRadiusWorld + 1.5f;
+            return platform.Center + toCamera * offset;
+        }
+
+        /// <summary>关尾陆地上小羊的落点（屏幕上方，河岸台前方）。</summary>
+        Vector2 GetEndLandPosition(PlatformData platform)
+        {
+            if (platform == null)
+            {
+                return Vector2.zero;
+            }
+
+            Vector2 toCamera = ConfigLoader.ToCameraLogical(Config);
+            float offset = platform.OuterRadiusWorld + 1.5f;
+            return platform.Center - toCamera * offset;
+        }
+
+        /// <summary>关卡开场：小羊自动从岸边陆地跳到关首河岸台中心，落地后才允许玩家操作。</summary>
+        IEnumerator LevelIntroRoutine()
+        {
+            state = GameState.Jumping;
+            chargeFingerId = -1;
+            chargeWithMouse = false;
+            ui.SetChargeVisible(false);
+            ChargeAction.Clear(player);
+            if (currentPlatform == null)
+            {
+                state = GameState.Ready;
+                yield break;
+            }
+
+            Vector2 start = GetStartLandPosition(currentPlatform);
+            Vector2 end = currentPlatform.HitCenter;
+            player.ResetTo(start);
+            Vector2 direction = end - start;
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
+            audioService.PlayJump();
+            float duration = Mathf.Clamp(Config.jumpDurationMax * 1.15f, 0.5f, 0.9f);
+            yield return JumpAction.Play(player, start, end, duration, Config.jumpArcHeight * 0.75f, direction);
+            if (state != GameState.Jumping)
+            {
+                yield break;
+            }
+
+            player.ResetTo(end);
+
+            int levelId = GetLevelId(currentLevelIndex);
+            if (levelId == 8 && EnergyMax > 0 && PlayerData != null && !PlayerData.EnergyTutorialShown)
+            {
+                // 第 8 关：小羊从陆地跳上第一个台子后，指引玩家点击右侧能量条，点击后再弹出能量条说明。
+                state = GameState.Modal;
+                ui.ShowEnergyBarGuide();
+                yield break;
+            }
+
+            state = GameState.Ready;
+            ui.Toast("第 " + levelId + " 关：长按屏幕蓄力，从岸边起跳");
+        }
+
+        /// <summary>第 8 关教学：玩家点击右侧能量条后弹出能量条说明弹窗。</summary>
+        public void OnEnergyBarClicked()
+        {
+            if (state != GameState.Modal || ui == null || !ui.EnergyGuideActive)
+            {
+                return;
+            }
+
+            ui.HideEnergyBarGuide();
+            ui.ShowEnergyTutorial(OnEnergyTutorialClosed);
+        }
+
+        void OnEnergyTutorialClosed()
+        {
+            if (state != GameState.Modal)
+            {
+                return;
+            }
+
+            ui.HideEnergyTutorial();
+            if (PlayerData != null)
+            {
+                PlayerData.MarkEnergyTutorialShown();
+            }
+
+            state = GameState.Ready;
+            ui.Toast("第 " + GetLevelId(currentLevelIndex) + " 关：长按屏幕蓄力，从岸边起跳");
+        }
+
+        /// <summary>过关收尾：小羊自动从关尾河岸台跳上对岸陆地，落地后再弹出过关弹窗。</summary>
+        IEnumerator LevelEndJumpRoutine(Vector2 from)
+        {
+            state = GameState.Jumping;
+            ui.SetChargeVisible(false);
+            ChargeAction.Clear(player);
+            if (currentPlatform == null)
+            {
+                OnLevelCleared();
+                yield break;
+            }
+
+            Vector2 land = GetEndLandPosition(currentPlatform);
+            Vector2 direction = land - from;
+            direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.up;
+            audioService.PlayJump();
+            // 跳到陆地的动画稍微放慢一点，并且彻底落地站稳后再等一小段时间才弹过关弹窗。
+            float duration = Mathf.Clamp(Config.jumpDurationMax * 1.5f, 0.75f, 1.15f);
+            yield return JumpAction.Play(player, from, land, duration, Config.jumpArcHeight * 0.85f, direction);
+            player.ResetTo(land);
+            yield return new WaitForSeconds(0.35f);
+            OnLevelCleared();
+        }
+
+        int LevelCount
+        {
+            get { return barriers != null ? barriers.Count : 0; }
+        }
+
+        int GetLevelId(int index)
+        {
+            if (barriers != null && index >= 0 && index < barriers.Count)
+            {
+                return barriers[index].Id;
+            }
+
+            return 1;
+        }
+
+        int FindLevelIndex(int levelId)
+        {
+            if (barriers == null || barriers.Count == 0)
+            {
+                return 0;
+            }
+
+            for (int i = 0; i < barriers.Count; i++)
+            {
+                if (barriers[i] != null && barriers[i].Id == levelId)
+                {
+                    return i;
+                }
+            }
+
+            // 存档里的关卡在表里找不到（例如改了关卡表）：回到第 1 关。
+            return 0;
+        }
+
+        void SaveCurrentLevel()
+        {
+            if (PlayerData != null)
+            {
+                PlayerData.SetCurrentLevel(GetLevelId(currentLevelIndex));
+            }
+        }
+
+        /// <summary>按 currentLevelIndex 重建当前关卡的场景：从本关关首河岸台（岸边起点）开始。</summary>
+        void RebuildLevelWorld()
+        {
+            if (platformRoot != null)
+            {
+                // 先立即隐藏旧场景再销毁，避免新关卡初始化时旧场景残留一帧造成闪烁。
+                platformRoot.gameObject.SetActive(false);
+                Destroy(platformRoot.gameObject);
+            }
+
+            if (effectRoot != null)
+            {
+                for (int i = effectRoot.childCount - 1; i >= 0; i--)
+                {
+                    Destroy(effectRoot.GetChild(i).gameObject);
+                }
+            }
+
+            RiverWater.ClearImpacts();
+            platformRoot = new GameObject("Platforms").transform;
+            generator = new PlatformGenerator(Config, barriers, platformConfigs);
+            generator.Initialize(platformRoot, currentLevelIndex);
+
+            currentPlatform = generator.Current;
+            targetPlatform = generator.NextTarget;
+            if (currentPlatform != null)
+            {
+                currentPlatform.Reveal(platformRoot, Config);
+                player.ResetTo(GetStartLandPosition(currentPlatform));
+            }
+        }
+
+        /// <summary>所有关卡的最后一块河岸台都已跳完：提示恭喜通关并进入结算。</summary>
         void TriggerStageClear()
         {
             if (state == GameState.Result)
@@ -300,6 +480,83 @@ namespace GoldJump
             ui.Toast("恭喜通关！");
         }
 
+        /// <summary>
+        /// 踩到本关关尾河岸台，本关完成。
+        /// 普通关卡推进到下一关；最后一关（最大台子数量 100 的关卡）通过后不再重置回第 1 关，
+        /// 进度停留并保存为最后一关，之后继续游戏或回主界面再开始都会反复游玩这一关。
+        /// </summary>
+        void OnLevelCleared()
+        {
+            int clearedLevelId = currentPlatform != null ? currentPlatform.LevelId : GetLevelId(currentLevelIndex);
+
+            // 记录最高分，并把进度推进到下一关（最后一关则停留在最后一关，可无限重复挑战）。
+            bool isNewRecord;
+            PlayerData.TryUpdateBest(score, out isNewRecord);
+            bestScore = PlayerData.BestScore;
+            newRecord = isNewRecord;
+
+            if (currentLevelIndex + 1 < LevelCount)
+            {
+                currentLevelIndex++;
+            }
+
+            SaveCurrentLevel();
+
+            state = GameState.Modal;
+            RefreshHud();
+            ui.ShowContinue(clearedLevelId, GetLevelId(currentLevelIndex), OnContinueNextLevel, OnDeclineContinue);
+        }
+
+        /// <summary>弹窗选择“继续游戏”：每关重新开始，清除道具和增益并赠送复活道具，从下一关岸边起点起跳。</summary>
+        void OnContinueNextLevel()
+        {
+            if (state != GameState.Modal)
+            {
+                return;
+            }
+
+            ui.HideContinue();
+            // 每关分数从 0 重新计算，不累加；道具和增益每关开始清空，但依然赠送一个复活道具。
+            score = 0;
+            combo = 0;
+            step = 0;
+            energy = 0;
+            stepDoubleStacks = 0;
+            stepDoubleRemaining = 0;
+            timeDoubleStacks = 0;
+            timeDoubleRemaining = 0f;
+            newRecord = false;
+            chargeTime = 0f;
+            chargeFingerId = -1;
+            chargeWithMouse = false;
+            hudTimer = 0f;
+            inventory.Clear();
+            GrantStartingItem();
+            audioService.StopCharge();
+            RebuildLevelWorld();
+            ui.ClearItemGainEffects();
+            ui.SetCharge(0f);
+            ui.SetChargeVisible(false);
+            RefreshHud();
+            RefreshItems();
+            SnapCamera();
+            SetWorldVisible(true);
+            ui.HideStart();
+            StartCoroutine(LevelIntroRoutine());
+        }
+
+        /// <summary>弹窗选择“退出主界面”：回到主界面，点击开始游戏从当前关卡的岸边起点开始。</summary>
+        void OnDeclineContinue()
+        {
+            if (state != GameState.Modal)
+            {
+                return;
+            }
+
+            ui.HideContinue();
+            StartNewGame(true);
+        }
+
         /// <summary>开始页展示时隐藏棋子和平台，避免背景物件与标题、最高分文字重叠。</summary>
         void SetWorldVisible(bool visible)
         {
@@ -315,7 +572,8 @@ namespace GoldJump
 
             if (visible)
             {
-                player.ResetTo(currentPlatform != null ? currentPlatform.HitCenter : Vector2.zero);
+                // 每关开场小羊都先站在关首岸边的陆地上，由开场动画自动跳上关首河岸台。
+                player.ResetTo(currentPlatform != null ? GetStartLandPosition(currentPlatform) : Vector2.zero);
             }
             else
             {
@@ -327,10 +585,7 @@ namespace GoldJump
         {
             if (state == GameState.Ready)
             {
-                if (PressedThisFrame() && !IsPointerOverUi())
-                {
-                    BeginCharge();
-                }
+                TryBeginChargeFromInput();
             }
             else if (state == GameState.Charging)
             {
@@ -339,15 +594,7 @@ namespace GoldJump
                 ui.SetCharge(t);
                 ChargeAction.Apply(player, t);
 
-                if (ReleasedThisFrame())
-                {
-                    ReleaseJump(t);
-                }
-                else if (IsPointerOverUi())
-                {
-                    // 手指滑到按钮上时取消本次蓄力，避免误触。
-                    CancelCharge();
-                }
+                UpdateChargingInput(t);
             }
 
             if (state == GameState.Ready || state == GameState.Charging)
@@ -445,13 +692,15 @@ namespace GoldJump
             cam.transform.LookAt(focus, Vector3.up);
         }
 
-        void BeginCharge()
+        void BeginCharge(int fingerId, bool withMouse)
         {
             if (state != GameState.Ready || targetPlatform == null)
             {
                 return;
             }
 
+            chargeFingerId = fingerId;
+            chargeWithMouse = withMouse;
             state = GameState.Charging;
             chargeTime = 0f;
             ui.SetCharge(0f);
@@ -462,11 +711,121 @@ namespace GoldJump
 
         void CancelCharge()
         {
+            chargeFingerId = -1;
+            chargeWithMouse = false;
             state = GameState.Ready;
             chargeTime = 0f;
             ChargeAction.Clear(player);
             ui.SetChargeVisible(false);
             audioService.StopCharge();
+        }
+
+        /// <summary>
+        /// Ready 状态检测按下：遍历所有触摸点找这一帧刚按下的手指（不能只看 0 号触摸点：
+        /// 上一根手指还处于 Ended 帧或另一根手指先按下时，新按下的手指可能不在 0 号位，会被漏掉）；
+        /// 没有触摸时回退到鼠标（编辑器 / PC）。
+        /// </summary>
+        void TryBeginChargeFromInput()
+        {
+            if (targetPlatform == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (touch.phase != TouchPhase.Began)
+                {
+                    continue;
+                }
+
+                if (IsPointerOverUi(touch.fingerId))
+                {
+                    continue;
+                }
+
+                BeginCharge(touch.fingerId, false);
+                return;
+            }
+
+            if (Input.touchCount == 0 && Input.GetMouseButtonDown(0) && !IsPointerOverUi(-1))
+            {
+                BeginCharge(-1, true);
+            }
+        }
+
+        /// <summary>Charging 状态只跟踪发起蓄力的那根手指 / 鼠标：松手就起跳，滑到 UI 上取消，手指被系统吞掉按松手处理。</summary>
+        void UpdateChargingInput(float chargeT)
+        {
+            bool released = false;
+            bool overUi = false;
+
+            if (chargeWithMouse)
+            {
+                released = !Input.GetMouseButton(0);
+                if (!released)
+                {
+                    overUi = IsPointerOverUi(-1);
+                }
+            }
+            else
+            {
+                bool found = false;
+                for (int i = 0; i < Input.touchCount; i++)
+                {
+                    Touch touch = Input.GetTouch(i);
+                    if (touch.fingerId != chargeFingerId)
+                    {
+                        continue;
+                    }
+
+                    found = true;
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                    {
+                        released = true;
+                    }
+                    else
+                    {
+                        overUi = IsPointerOverUi(chargeFingerId);
+                    }
+
+                    break;
+                }
+
+                if (!found)
+                {
+                    // 蓄力手指突然消失（切后台、系统取消触摸、来电等）：按松手处理，
+                    // 避免一直卡在 Charging 状态导致之后所有按压都没反应。
+                    released = true;
+                }
+            }
+
+            if (released)
+            {
+                ReleaseJump(chargeT);
+            }
+            else if (overUi)
+            {
+                // 手指滑到按钮上时取消本次蓄力，避免误触。
+                CancelCharge();
+            }
+        }
+
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus && state == GameState.Charging)
+            {
+                CancelCharge();
+            }
+        }
+
+        void OnApplicationPause(bool pauseStatus)
+        {
+            if (pauseStatus && state == GameState.Charging)
+            {
+                CancelCharge();
+            }
         }
 
         void ReleaseJump(float chargeT)
@@ -477,6 +836,8 @@ namespace GoldJump
                 return;
             }
 
+            chargeFingerId = -1;
+            chargeWithMouse = false;
             state = GameState.Jumping;
             ui.SetChargeVisible(false);
             ChargeAction.Clear(player);
@@ -566,6 +927,22 @@ namespace GoldJump
             step++;
             ConsumeStepBuff();
 
+            // 落到由能量条充满产生的金色台子时，消耗之前充满的能量条，再用本次得分重新充能。
+            if (targetPlatform.IsGold)
+            {
+                energy = 0;
+            }
+
+            // 小羊增加的分数为能量条充能；充满后下一个出现的普通台子变成金色台子（下一个是终点河岸台则不出金台）。
+            // 能量条在充满后保持满的状态，直到落到这块金色台子上才清空。
+            int energyMax = EnergyMax;
+            if (energyMax > 0)
+            {
+                energy = Mathf.Min(energyMax, energy + gain);
+            }
+
+            bool energyFull = energyMax > 0 && energy >= energyMax;
+
             bool gold = targetPlatform.IsGold && !targetPlatform.GoldRewardConsumed;
             if (gold)
             {
@@ -574,9 +951,14 @@ namespace GoldJump
 
             currentPlatform = targetPlatform;
             player.ResetTo(end);
-            generator.Advance();
+            generator.Advance(energyFull);
+            // 充满的能量条不在这里清空：保持满格显示（能量条满特效），落到下一块金色台子上时再消耗。
+            // 如果下一个是终点河岸台，Advance 不会把它变成金色台子，本关结束后进入下一关会重置能量条。
+
             targetPlatform = generator.NextTarget;
-            bool stageCleared = targetPlatform == null;
+            bool levelCleared = targetPlatform == null;
+            bool showGoldTutorial = targetPlatform != null && targetPlatform.IsGold
+                                    && PlayerData != null && !PlayerData.GoldTutorialShown;
 
             RefreshHud();
 
@@ -595,19 +977,45 @@ namespace GoldJump
                 ui.Toast("金色台子！");
             }
 
-            if (stageCleared)
+            if (levelCleared)
             {
-                // 下一块平台在 BarrierConfig 中没有对应步数分段：不再生成平台，直接提示恭喜通关。
-                TriggerStageClear();
+                // 踩到本关关尾河岸台：小羊自动从台子跳上对岸陆地，落地后再弹出“是否继续游戏”弹窗。
+                StartCoroutine(LevelEndJumpRoutine(end));
                 return;
+            }
+
+            if (energyFull && !showGoldTutorial)
+            {
+                ui.Toast("能量已满！下一个台子变成了金色台子");
             }
 
             if (gold)
             {
-                GrantGoldItem(currentPlatform.Center);
+                GrantGoldItem(currentPlatform);
+            }
+
+            if (showGoldTutorial)
+            {
+                // 第一次遇到金色台子：暂停游戏并弹出说明弹窗，点“知道了”后继续。
+                PlayerData.MarkGoldTutorialShown();
+                state = GameState.Modal;
+                ui.ShowGoldTutorial(OnGoldTutorialClosed);
+                return;
             }
 
             state = GameState.Ready;
+        }
+
+        void OnGoldTutorialClosed()
+        {
+            if (state != GameState.Modal)
+            {
+                return;
+            }
+
+            ui.HideGoldTutorial();
+            state = GameState.Ready;
+            RefreshHud();
         }
 
         /// <summary>跳到台子中心：小羊吃掉中心的小青草。没跳到中心时不调用，草保留。</summary>
@@ -665,16 +1073,6 @@ namespace GoldJump
             return null;
         }
 
-        /// <summary>每次游戏开始赠送一个复活道具，默认放在道具格第一格。</summary>
-        void GrantStartingItem()
-        {
-            ItemConfig revive = FindItemByBuffType(BuffType.Revive);
-            if (revive != null)
-            {
-                inventory.SetSlot(0, revive);
-            }
-        }
-
         void RefreshItems()
         {
             if (ui == null)
@@ -705,9 +1103,26 @@ namespace GoldJump
             ui.SetItemSlots(displays);
         }
 
-        /// <summary>到达金色台子：过滤掉当前已有的道具，从道具池随机取一个放入道具框；没有空位则跳过。</summary>
-        void GrantGoldItem(Vector2 goldCenter)
+        /// <summary>每局游戏开始赠送一个复活道具，放在道具栏第一格（继续下一关不会重复赠送）。</summary>
+        void GrantStartingItem()
         {
+            ItemConfig revive = FindItemByBuffType(BuffType.Revive);
+            if (revive != null)
+            {
+                inventory.Add(revive);
+            }
+        }
+
+        /// <summary>
+        /// 到达金色台子：过滤掉当前已有的道具，从道具池随机取一个放入道具框；没有空位则跳过。
+        /// </summary>
+        void GrantGoldItem(PlatformData platform)
+        {
+            if (platform == null)
+            {
+                return;
+            }
+
             if (inventory.EmptySlotCount <= 0)
             {
                 ui.Toast("道具栏已满，跳过金色台子奖励");
@@ -750,7 +1165,7 @@ namespace GoldJump
             RefreshItems();
             // 表现：屏幕中间飘出“恭喜获得神秘道具”，道具从金色台子里冒出飞进道具格。
             Vector3 source = cam != null
-                ? cam.WorldToScreenPoint(IsoWorld.ToWorld(goldCenter))
+                ? cam.WorldToScreenPoint(IsoWorld.ToWorld(platform.Center))
                 : new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
             ui.PlayItemGain(SpriteFactory.LoadItemIcon(picked.PhotoPath), source, slot);
         }
@@ -915,6 +1330,20 @@ namespace GoldJump
             ui.SetChargeVisible(false);
             ChargeAction.Clear(player);
             StartCoroutine(SureJumpItemRoutine());
+        }
+
+        /// <summary>
+        /// 编辑器调试按钮“重置关卡”：把当前关卡进度重置为第 1 关并保存，然后从第 1 关岸边起点重新开始。
+        /// 只编译进 Unity 编辑器，微信小游戏等其他平台没有这个按钮和方法。
+        /// </summary>
+        public void OnDebugResetLevelClicked()
+        {
+            currentLevelIndex = 0;
+            SaveCurrentLevel();
+            Time.timeScale = 1f;
+            ui.HideAllModals();
+            StartNewGame(false);
+            ui.Toast("已重置到第 1 关");
         }
 #endif
 
@@ -1085,8 +1514,7 @@ namespace GoldJump
                 return;
             }
 
-            state = GameState.Ready;
-            ui.Toast("长按屏幕蓄力，松手起跳");
+            StartCoroutine(LevelIntroRoutine());
         }
 
         public void OnPauseClicked()
@@ -1098,8 +1526,11 @@ namespace GoldJump
 
             if (state == GameState.Charging)
             {
+                chargeFingerId = -1;
+                chargeWithMouse = false;
                 ChargeAction.Clear(player);
                 ui.SetChargeVisible(false);
+                audioService.StopCharge();
             }
 
             state = GameState.Paused;
@@ -1125,7 +1556,23 @@ namespace GoldJump
         {
             if (ui != null)
             {
-                ui.SetHud(score, bestScore, combo, BuildBuffText());
+                int levelId = generator != null ? generator.CurrentLevelId : 1;
+                ui.SetHud(score, bestScore, combo, BuildBuffText(), levelId, step, energy, EnergyMax);
+            }
+        }
+
+        /// <summary>当前关卡的能量条上限（BarrierConfig.energyMax）。</summary>
+        int EnergyMax
+        {
+            get
+            {
+                if (barriers != null && currentLevelIndex >= 0 && currentLevelIndex < barriers.Count
+                    && barriers[currentLevelIndex] != null)
+                {
+                    return barriers[currentLevelIndex].energyMax;
+                }
+
+                return 0;
             }
         }
 
@@ -1159,37 +1606,17 @@ namespace GoldJump
 
         // ---------- 输入 ----------
 
-        static bool PressedThisFrame()
-        {
-            if (Input.touchCount > 0)
-            {
-                return Input.GetTouch(0).phase == TouchPhase.Began;
-            }
-
-            return Input.GetMouseButtonDown(0);
-        }
-
-        static bool ReleasedThisFrame()
-        {
-            if (Input.touchCount > 0)
-            {
-                TouchPhase phase = Input.GetTouch(0).phase;
-                return phase == TouchPhase.Ended || phase == TouchPhase.Canceled;
-            }
-
-            return Input.GetMouseButtonUp(0);
-        }
-
-        static bool IsPointerOverUi()
+        /// <summary>pointerId 为手指 fingerId 时按该手指查询，传 -1 时按鼠标查询。</summary>
+        static bool IsPointerOverUi(int pointerId)
         {
             if (EventSystem.current == null)
             {
                 return false;
             }
 
-            if (Input.touchCount > 0)
+            if (pointerId >= 0)
             {
-                return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+                return EventSystem.current.IsPointerOverGameObject(pointerId);
             }
 
             return EventSystem.current.IsPointerOverGameObject();

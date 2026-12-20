@@ -13,7 +13,7 @@ namespace GoldJump
         const float PivotY = 0.28f;
 
         /// <summary>贴图棋子的绘制顺序：在台子贴图、影子、小青草之后，中心命中光圈（20）之前。</summary>
-        const int SpriteSortingOrder = 3;
+        const int SpriteSortingOrder = 35;
 
         /// <summary>棋子贴图原图里角色脸朝屏幕左边（sheep.png）；朝右跳时左右翻转。</summary>
         const bool SpriteArtFacesLeft = true;

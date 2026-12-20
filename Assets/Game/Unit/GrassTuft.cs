@@ -18,7 +18,7 @@ namespace GoldJump
         /// <summary>草叶数量。</summary>
         const int BladeCount = 28;
         /// <summary>排在台子贴图（0）和小羊影子（1）之后绘制，盖在台面和影子上。</summary>
-        const int SortingOrder = 2;
+        const int SortingOrder = 34;
 
         static readonly Color RootColor = new Color(0.16f, 0.42f, 0.14f, 1f);
         static readonly Color TipColor = new Color(0.60f, 0.88f, 0.34f, 1f);

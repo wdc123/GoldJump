@@ -14,8 +14,14 @@
 - 落点完全离开下一块平台且没有踩回当前平台：坠落死亡。
 - 落在平台中心区域（`PlatformConfig.Radius` 定义的中心圆内）：中心命中特效 + 连击 +1，加分。脚底光效和头顶飘字按连击数依次为绿、蓝、紫、金、橙、红（第 6 次及以上为红），连击越高，光环圈数、火花数量、字号越大（`Tool/ComboStyle.cs`，强度按 `comboMaxLimit` 归一化）。
 - 台子的中心点（中心判定圆、小青草、小羊站立点和起跳瞄准点）自动放在视觉中心，不需要配置：草从台面往上长，草根沿朝镜头方向挪 `(草高 × 0.25) / tan(相机俯角)`，让草丛下方 1/4 处在画面上正好落在台面几何中心（`GrassTuft.RootOffset` / `VisualAnchorRatio`，草高 = 2 × `PlatformConfig.Radius`，俯角由 `cameraOffsetX/Y/Z` 决定）。台面形状判定和贴图位置仍以几何中心为准。
-- 道具栏：界面下方 3 个道具框；开局赠送 1 个复活道具放在第一格。使用下方道具需要观看激励视频广告，完整播放后才消耗道具并生效；广告关闭/加载失败/未播放完成时不消耗道具、不生效；广告未就绪时道具不可用。
-- 金台：落地后过滤掉当前已有的道具，从 `ItemConfig` 道具池随机取 1 个放入道具框；没有空位则跳过。获得时屏幕中上方飘出“恭喜获得神秘道具”并渐隐，道具图标从金色台子里冒出、沿弧线飞进对应道具格，到达后格子才显示该道具（`GameUI.PlayItemGain`）。
+- 关卡制：`BarrierConfig` 每行是一关（`Id` 关卡号、`pfTotalNum` 本关总台子数量）；每关独立从关首河岸台起跳、到关尾河岸台结束。每关第一块和最后一块台子是河岸台：固定为放大的正方形、不缩小、不会变金色；岸边只有陆地没有河流（关首河岸台陆地铺在台子后方、关尾河岸台陆地铺在台子前方，一直延伸到屏幕外），水岸线外才是河面；起点岸边为干枯发黄的草地，终点岸边为茂密翠绿的青草地，并带白沫、沙滩、芦苇蒲棒、荷叶、鹅卵石（`Action/RiverBankEffect.cs`）。每关按 `scaleReduceMin/Max`、`shrinkProbability`、`energyMax` 控制难度与能量条上限，后续关卡逐关变难。关卡表里不再有固定/概率金色台子字段。
+- 能量条与金色台子：金色台子只由能量条产生，不按概率出现，也没有固定金台配置。屏幕右侧竖着显示能量条，小羊每次得分会为能量条充能，上限由当前关卡的 `BarrierConfig.energyMax` 配置；能量越接近上限，能量条光晕、亮色脉动和两侧上升星光越明显，充满时高亮闪烁。能量条充满后，下一个出现的普通台子变成金色台子（能量条保持满格，直到落到这块金色台子上才清空并重新充能）；如果下一个台子是终点河岸台，则不再出现金色台子。除能量条充满外，其余任何时候都不会出现金色台子。当关卡配置 `energyMax = 0` 时关闭能量条功能，游戏内不显示能量条，也不会产生金色台子。
+- 关卡数量与难度曲线：`BarrierConfig.xlsx` 共配置 888 关。第 1 关为教学关（6 块台子、不缩小、能量上限 15），第 2 关略微提升（缩小概率 3%）；**从第 3 关开始难度明显提升**（台子 8 块、缩小比例 0.06~0.12、缩小概率 18%、能量上限 16），之后第 3~888 关按 `q = ((关卡-3)/885)^0.95` 平滑逐关变难：缩小比例下限 0.06 → 0.30、上限 0.12 → 0.55、缩小概率 0.18 → 0.95、能量条上限 16 → 45。台子总数方面：第 1~8 关沿用原配置（6、6、8、8、8、8、9、9），**从第 9 关开始台子总数为 15，之后每关比上一关多 1 个**（第 9 关 15、第 10 关 16、……、第 888 关 894），不设上限。
+- 开场与过关表现：每关开始时小羊先站在关首岸边的陆地上，自动播放跳上关首河岸台的动画，落地后才开放操作；踩到关尾河岸台后小羊会自动从台子跳上对岸陆地，落地站稳后再弹出过关弹窗。
+- 第 8 关能量条教学：小羊从陆地跳上第一个台子后，暂停操作并在右侧能量条旁显示“点击右侧能量条 →”的指引（能量条高亮脉动）；玩家点击能量条后弹出说明弹窗：“小羊获得的积分会转换为能量值 / 能量值充满后，会出现金色台子 / 金色台子可以获得神秘道具”，点“知道了”后继续游戏。只触发一次，记录在 `PlayerSaveData.energyTutorialShown`；若该关 `energyMax = 0` 则不触发。主界面只显示当前关卡，不显示总关卡数；游戏内 HUD 在左上角竖排显示分数、最高分、“第 X 关”、本关已跳过的台子数（`跳过 N 台`）、连击和增益状态，字体统一为奶白色（`GameUI.CreamText`，带深色阴影），不显示总关卡数。第一次遇到金色台子时弹出说明弹窗（“右侧能量值充满后，下个台子会出现金色台子 / 金色台子可以获得神秘道具”），只弹一次，记录在 `PlayerSaveData.goldTutorialShown`。
+- 过关流程：踩到本关关尾河岸台后弹出“是否继续游戏”弹窗，标题为“恭喜你帮助小羊成功来到河对岸”。选择“继续游戏”时分数从 0 重新开始计算（不跨关累加），道具栏和增益状态在每关开始时全部清空，并重新赠送 1 个复活道具放在第一格，从下一关的关首河岸台（岸边起点）重新起跳；选择“退出主界面”回到主界面，当前关卡进度已保存（`PlayerSaveData.currentLevel`），再点击开始游戏会从当前关卡的岸边起点开始。通关最后一关（第 888 关，894 块台子）后不再重置回第 1 关：进度保持并保存为最后一关，弹窗选“继续游戏”会从最后一关岸边起点重新开始，可以反复无限游玩最后一关；选“退出主界面”后再开始也从最后一关岸边起点开始。
+- 道具栏：界面下方 3 个道具框；每局游戏开始赠送 1 个复活道具，放在第一格。使用下方道具需要观看激励视频广告，完整播放后才消耗道具并生效；广告关闭/加载失败/未播放完成时不消耗道具、不生效；广告未就绪时道具不可用。
+- 金台：落地后过滤掉当前已有的道具，从 `ItemConfig` 道具池随机取 1 个放入道具框（包括固定金色的台子，奖励同样是随机道具）；没有空位则跳过。获得时屏幕中上方飘出“恭喜获得神秘道具”并渐隐，道具图标从金色台子里冒出、沿弧线飞进对应道具格，到达后格子才显示该道具（`GameUI.PlayItemGain`）。
 - 道具效果：复活（坠落时使用，回到上一个成功平台并保留分数/步数/增益）、100%跳跃（立刻跳到下一个平台中心）、限时积分翻倍、步数积分翻倍（HUD 展示剩余倒计时/剩余步数）。
 - 调试：Unity 编辑器里右上角音乐 / 音效开关下方有红色“必中”按钮，点击后不消耗道具、不看广告直接跳到下一个台子中心点（`#if UNITY_EDITOR`，微信小游戏等其他平台不编译进去）。
 - 死亡：有复活道具时可立即复活；没有则只能结算。
@@ -48,7 +54,8 @@ Assets/Game/
     PlatformPopAction.cs    台子弹出（起始台）
     PlatformDropAction.cs   下一个台子从天而降 + 落水回弹
     WaterSplashEffect.cs    台子落水水花（扩散白沫光环 + 水珠）
-    GoldLightEffect.cs      金色台子呼吸光
+    GoldLightEffect.cs      金色台子光晕 + 扩散光环 + 闪烁星光 + 上升粒子 + 点光源
+    RiverBankEffect.cs      河岸台效果（岸边草坡沙滩、芦苇蒲棒、荷叶、鹅卵石）
     CenterHitEffect.cs      中心命中光环 + 火花
     BlinkAction.cs          贴图棋子站在台上时定时眨眼
     GrassEatAction.cs       跳到中心时小青草被吃掉
@@ -97,20 +104,22 @@ Assets/Resources/
 
 ## 配置
 
-数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `ConstConfig`）、`BarrierConfig.xlsx`（分段难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python tool.py config`，会重新生成 `Assets/Resources/Config/*.json`（`ConstConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。
+数值源头是 `Excel/` 下的五张表：`ConstConfig.xlsx`（键值表，对应 `ConstConfig`）、`BarrierConfig.xlsx`（关卡配置与难度）、`PlatformConfig.xlsx`（台子资源池）、`ItemConfig.xlsx`（道具池）、`BuffConfig.xlsx`（增益效果）。改完 Excel 后在项目根目录运行 `python tool.py config`，会重新生成 `Assets/Resources/Config/*.json`（`ConstConfig.json` 为单对象，其余四张表为 `{"items":[...]}`），重新 Play 即可生效。
 
 ConstConfig 是常量配置的唯一来源：每行 `Key`（字段名）/ `Val`（值）/ `Type`（`int` / `float` / `bool` / `string`）/ `Desc`（说明）。`python tool.py config` 按这张表生成 `Resources/Config/ConstConfig.json` 和 `Assets/Game/Data/ConstConfig.cs`（自动生成，不要手改），代码里通过 `GameManager.Config.xxx` 读取。新增常量只需要在表里加一行再运行脚本。值和 Type 不匹配时脚本会报错。
 
 - `ConstConfig`：平台池数量、道具栏格子数 `itemSlotCount`、金台尺寸/概率、计分与积分翻倍最大叠加层数 `scoreDoubleMaxStacks`、三种台子形状出现概率 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability`（先按这三项概率选出形状，再在该形状的 `PlatformConfig` 里按 `Weight` 抽取；概率不需要严格相加为 1，抽取时会按有可用配置的形状归一化；没有 `Weight > 0` 配置的形状不参与抽取；三项全为 0 时可用形状等概率）、方向权重、跳跃距离与偏移、台子最小边缘间隙 `platformMinDistance`（世界单位，1 = 100 设计像素；相邻台子中心距离在 `[max(jumpDistanceMin, 两台外接半径之和 + 该间隙), jumpDistanceMax]` 内均匀随机）、开始台尺寸倍率 `startPlatformScale`、缺省台子半径、棋子大小 `pawnScale` / 资源路径 `pawnResourcePath`、镜头、模拟广告等。
-- 通关规则：`PlatformGenerator` 只生成在 `BarrierConfig` 中有对应步数分段的平台；当下一步数没有匹配到任何分段时停止生成新平台，玩家走完最后一块有效平台后进入结算并提示“恭喜通关！”（将最后一段的 `endStep` 改为有限值即可限定通关步数，例如 `endStep = 24` 表示走完该段后通关）。
+- 通关规则：`PlatformGenerator` 每次只生成当前关卡的台子，共 `pfTotalNum` 块（关首河岸台 + 普通台子 + 关尾河岸台）。走到关尾河岸台时本关完成并弹出“是否继续游戏”弹窗；选择继续则从下一关的关首河岸台重新开始，选择退出则回到主界面并从当前关卡（下一关）重新开始。通关最后一关后提示“恭喜通关！”并进入结算。
 - 棋子配置：`pawnScale` 控制棋子整体大小（同时作用于 3D 棋子和贴图棋子）；`pawnResourcePath` 填 `Resources/UI` 下的贴图名（如 `pawn_1`，也可写完整 `UI/pawn_1`），生成棋子时优先使用该贴图并自动面向相机，为空或找不到资源时回退到内置 3D 棋子。
 - `cameraOrthoSize` / `cameraOffsetX/Y/Z` / `cameraLookUp`：等距相机大小与跟随目标（镜头始终保持在当前台与下一块台子的中间，平滑过渡）。
 - `groundY` / `pawnScale`：河流水面高度（台身低于该高度的部分没入水中，透过半透明水面可见并带水色和轻微晃动；棋子坠落时落入水中）、棋子大小。水面效果参数（颜色、透明度、流向、浪高、白沫）在 `Assets/Resources/Shaders/RiverWater.shader` 的 Properties 默认值里调整。
 - `lightEulerX/Y` / `lightIntensity` / `shadowStrength`：主光方向、亮度和阴影强度。
-- `BarrierConfig`：`startStep` ~ `endStep` 闭区间。按台子生成序号（即玩家到达该台时的步数）匹配分段。
-  每块台子生成时：先按所在分段的 `shrinkProbability`（0~1）判定本次是否缩小；若缩小，则直接在 `[scaleReduceMin, scaleReduceMax]` 中随机一个值作为这块台子的缩小比例（不跨台子累加）。未触发缩小则使用原尺寸。
-  `外接半径 = 配置外接半径 × (1 - 本台缩小比例)`（配置外接半径由 `Typ + Length` 推导，缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`；`Length` 与 `Radius` 按同一比例缩放。
-  内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。若某一步数没有匹配到任何分段，则不再生成该步数的平台，走完前面的平台后提示“恭喜通关”。
+- `BarrierConfig`（关卡制，每行一关）：
+  - `Id` 关卡号（唯一）；`pfTotalNum` 本关总台子数量（≥2，含关首河岸台与关尾河岸台）。每关独立生成 `pfTotalNum` 块台子，关首为起点河岸台、关尾为终点河岸台。
+  - 每关第一块和最后一块台子为河岸台：固定正方形（菱形摆放）、按 `startPlatformScale` 放大、不缩小、不变金色，并带河岸效果（见 `Action/RiverBankEffect.cs` 与 `SpriteFactory` 里的 `BankLandDry/BankLandLush/BankReeds/BankStone/BankLilyPad` 程序化贴图）。河岸台陆地一侧整片铺成陆地（延伸到屏幕外），没有河流；只有水岸线另一侧才是河面。起点（关首）岸边是干枯草地，终点（关尾）岸边是茂密青草地。
+  - 普通台子生成时一律是普通台子，不按概率出金色台子；能量条充满后，下一个出现的普通台子由 `PlatformGenerator.Advance(true)` 原地转换为金色台子。台子按 `shrinkProbability`（0~1）判定本次是否缩小，若缩小则直接在 `[scaleReduceMin, scaleReduceMax]` 中随机一个值作为这块台子的缩小比例（不跨台子累加）。未触发缩小则使用原尺寸。
+  - `energyMax`：本关能量条上限（≥0；填 0 表示关闭能量条功能，不显示能量条、不会产生金色台子），小羊每次得分（`CalculateScore` 的最终加分）都会为能量条充能，充满后下一个出现的普通台子变金色并保持满能量条直到落到该金色台子上；下一个台子是终点河岸台时不出现金色台子。能量条特效随当前能量比例增强（`GameUI.UpdateEnergyVisuals`）。
+  - `外接半径 = 配置外接半径 × (1 - 本台缩小比例)`（配置外接半径由 `Typ + Length` 推导，缩小比例上限 0.9），并保证外直径不小于 `normalPlatformMinSize`；`Length` 与 `Radius` 按同一比例缩放。内半径按相同缩放比例随外半径缩放，保证中心判定圆不超过台面。
 - `PlatformConfig`：生成台子时先按 `ConstConfig` 的 `circlePlatformProbability` / `squarePlatformProbability` / `trianglePlatformProbability` 选出形状，再在该形状的配置（`Typ` 相同）里按 `Weight` 权重抽取；`Weight = 0` 的配置不会被抽到。`Typ` 1 圆形 / 2 正方形 / 3 等边三角形；`PhotoPath` 是 `Resources/UI` 下的贴图路径（如 `pf/pf_1_1`）；`Radius` 是顶部台面中心判定圆半径（超过台面内切圆时截断并打警告）；`Length` 圆形为半径、正方形 / 等边三角形为边长；`Angle` 是摆放角度（度），即台面的边与 x 轴的夹角（x 轴为屏幕水平方向，从台面上方看逆时针为正，边按逆时针方向计），圆形忽略。正方形 `Angle=0` 边与屏幕水平、`Angle=45` 呈菱形；等边三角形 `Angle=0` 底边水平尖朝上，`Angle=60`（等价 180 / 300）顶边水平尖朝下（与现有三角形资源图一致）。贴图按台面的屏幕投影宽度缩放。
 - 台子外观统一使用资源贴图展示：普通台子使用 `PlatformConfig.PhotoPath` 指定的贴图，金色台子使用 `goldPlatformPath` 指定的贴图，不再生成 3D 叠层台身；贴图缺失时用程序化圆形贴图兜底。所有台子贴图统一按项目根目录《台子出图规范.md》出图（画布 1152×2048、顶面中心 (576, 900)、顶面宽 691 像素），代码按规范计算轴心和缩放，新资源不需要改代码；用 `python tool.py art` 检查贴图是否合规；出图允许的几像素误差由 `python tool.py art --write-meta` 矫正：它把每张图实测的顶面中心和宽度写进 `Resources/Config/PlatformArtMeta.json`，游戏按实测值对齐，保证落点判定圆心（棋子站立点）正好在贴图顶面中心。新增或替换台子贴图后要重新运行一次。现有旧图暂由 `SpriteFactory.LegacyMeta` 兼容，重出后删除对应行。金色台子形状由 `goldPlatformTyp` / `goldPlatformAngle` 配置（默认正方形、45°），尺寸固定为 `goldPlatformFixedSize`（外接圆直径，不受缩小比例影响），并保留金色点光源呼吸光。
 - 台子出场表现：起始台沿用 `platformPopTime` 弹出动画；之后每个“下一个台子”出现时按 `platformDropTime` 从 `platformDropHeight` 高处加速落下，落水瞬间调用 `RiverWater.AddImpact` 触发局部水浪翻滚与白沫（强度 `waterImpactStrength`，0 关闭），并在水面播放 `WaterSplashEffect` 的扩散波纹与水珠。

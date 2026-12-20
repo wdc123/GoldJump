@@ -70,6 +70,22 @@ namespace GoldJump
             }
         }
 
+        static Sprite _sparkle;
+
+        /// <summary>四角星光：中心柔光 + 十字长星芒 + 对角短星芒，用于金色台子的闪烁星光和上升粒子。</summary>
+        public static Sprite Sparkle
+        {
+            get
+            {
+                if (_sparkle == null)
+                {
+                    _sparkle = CreateSparkleSprite();
+                }
+
+                return _sparkle;
+            }
+        }
+
         public static Sprite Background
         {
             get
@@ -80,6 +96,88 @@ namespace GoldJump
                 }
 
                 return _background;
+            }
+        }
+
+        static Sprite _bankLandDry;
+        static Sprite _bankLandLush;
+        static Sprite _bankReeds;
+        static Sprite _bankStone;
+        static Sprite _bankLilyPad;
+
+        /// <summary>
+        /// 起点岸边（关首河岸台）的陆地：干枯发黄的草地，夹杂裸露泥土和枯草。
+        /// 贴图上方约 12% 是水侧透明区域，轴心在水岸线中点；默认陆地在轴心下方，flipY 后陆地在轴心上方。
+        /// </summary>
+        public static Sprite BankLandDry
+        {
+            get
+            {
+                if (_bankLandDry == null)
+                {
+                    _bankLandDry = CreateBankLandSprite(false);
+                }
+
+                return _bankLandDry;
+            }
+        }
+
+        /// <summary>
+        /// 终点岸边（关尾河岸台）的陆地：茂密翠绿的草地，带草丛色块、密集草叶高光和较多小花。
+        /// 贴图上方约 12% 是水侧透明区域，轴心在水岸线中点；默认陆地在轴心下方，flipY 后陆地在轴心上方。
+        /// </summary>
+        public static Sprite BankLandLush
+        {
+            get
+            {
+                if (_bankLandLush == null)
+                {
+                    _bankLandLush = CreateBankLandSprite(true);
+                }
+
+                return _bankLandLush;
+            }
+        }
+
+        /// <summary>河岸台旁的芦苇丛（带蒲棒），底部为轴心。</summary>
+        public static Sprite BankReeds
+        {
+            get
+            {
+                if (_bankReeds == null)
+                {
+                    _bankReeds = CreateBankReedsSprite();
+                }
+
+                return _bankReeds;
+            }
+        }
+
+        /// <summary>河岸边的鹅卵石。</summary>
+        public static Sprite BankStone
+        {
+            get
+            {
+                if (_bankStone == null)
+                {
+                    _bankStone = CreateBankStoneSprite();
+                }
+
+                return _bankStone;
+            }
+        }
+
+        /// <summary>河岸边的荷叶（带缺口）。</summary>
+        public static Sprite BankLilyPad
+        {
+            get
+            {
+                if (_bankLilyPad == null)
+                {
+                    _bankLilyPad = CreateBankLilyPadSprite();
+                }
+
+                return _bankLilyPad;
             }
         }
 
@@ -627,6 +725,42 @@ namespace GoldJump
             return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
         }
 
+        static Sprite CreateSparkleSprite()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            texture.name = "Generated_Sparkle";
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.filterMode = FilterMode.Bilinear;
+            var pixels = new Color32[size * size];
+            float center = (size - 1) * 0.5f;
+            float half = size * 0.5f;
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = Mathf.Abs(x - center) / half;
+                    float dy = Mathf.Abs(y - center) / half;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float core = Mathf.Pow(Mathf.Clamp01(1f - r * 1.35f), 2.6f);
+                    float horizontal = Mathf.Pow(Mathf.Clamp01(1f - dy * 7f), 2f) * Mathf.Pow(Mathf.Clamp01(1f - dx), 3f);
+                    float vertical = Mathf.Pow(Mathf.Clamp01(1f - dx * 7f), 2f) * Mathf.Pow(Mathf.Clamp01(1f - dy), 3f);
+                    // 对角方向的短星芒，让星光更饱满。
+                    float diagDist = Mathf.Abs(dx - dy) * 0.7071f;
+                    float diagAlong = (dx + dy) * 0.7071f;
+                    float diagonal = Mathf.Pow(Mathf.Clamp01(1f - diagDist * 13f), 2f)
+                                     * Mathf.Pow(Mathf.Clamp01(1f - diagAlong / 0.6f), 3f);
+                    float alpha = Mathf.Clamp01(core + horizontal + vertical + diagonal * 0.65f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size, 0, SpriteMeshType.FullRect);
+        }
+
         static Sprite CreateBackgroundSprite()
         {
             const int height = 256;
@@ -650,6 +784,429 @@ namespace GoldJump
 
             texture.Apply(false, true);
             return Sprite.Create(texture, new Rect(0f, 0f, 2, height), new Vector2(0.5f, 0.5f), height, 0, SpriteMeshType.FullRect);
+        }
+
+        // ------------------------------------------------------------------ 河岸台程序化贴图
+
+        static float Hash01(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393) + (uint)(y * 668265263) + (uint)(seed * 1274126177);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFFu) / 16777215f;
+            }
+        }
+
+        static float ValueNoise(float x, float y, int seed)
+        {
+            int xi = Mathf.FloorToInt(x);
+            int yi = Mathf.FloorToInt(y);
+            float fx = x - xi;
+            float fy = y - yi;
+            fx = fx * fx * (3f - 2f * fx);
+            fy = fy * fy * (3f - 2f * fy);
+            float a = Hash01(xi, yi, seed);
+            float b = Hash01(xi + 1, yi, seed);
+            float c = Hash01(xi, yi + 1, seed);
+            float d = Hash01(xi + 1, yi + 1, seed);
+            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+        }
+
+        static void BlendPixel(Color[] pixels, int width, int height, int x, int y, Color color, float coverage)
+        {
+            if ((uint)x >= (uint)width || (uint)y >= (uint)height)
+            {
+                return;
+            }
+
+            float sa = Mathf.Clamp01(color.a * coverage);
+            if (sa <= 0f)
+            {
+                return;
+            }
+
+            int index = y * width + x;
+            Color dst = pixels[index];
+            float da = dst.a;
+            float outA = sa + da * (1f - sa);
+            if (outA <= 1e-5f)
+            {
+                return;
+            }
+
+            float inv = 1f / outA;
+            pixels[index] = new Color(
+                (color.r * sa + dst.r * da * (1f - sa)) * inv,
+                (color.g * sa + dst.g * da * (1f - sa)) * inv,
+                (color.b * sa + dst.b * da * (1f - sa)) * inv,
+                outA);
+        }
+
+        /// <summary>画一段两端半径不同的胶囊（抗锯齿），用于草叶、茎秆、蒲棒。</summary>
+        static void DrawCapsule(Color[] pixels, int width, int height, Vector2 a, Vector2 b, float radiusA, float radiusB, Color color)
+        {
+            float maxR = Mathf.Max(radiusA, radiusB) + 1.5f;
+            int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - maxR));
+            int x1 = Mathf.Min(width - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + maxR));
+            int y0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - maxR));
+            int y1 = Mathf.Min(height - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + maxR));
+            Vector2 ab = b - a;
+            float len2 = ab.sqrMagnitude;
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f, y + 0.5f);
+                    float t = len2 > 1e-4f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / len2) : 0f;
+                    float radius = Mathf.Lerp(radiusA, radiusB, t);
+                    float d = Vector2.Distance(p, a + ab * t);
+                    float coverage = Mathf.Clamp01(radius + 0.5f - d);
+                    if (coverage > 0f)
+                    {
+                        BlendPixel(pixels, width, height, x, y, color, coverage);
+                    }
+                }
+            }
+        }
+
+        static Sprite CreateBankLandSprite(bool lush)
+        {
+            const int size = 512;
+            // 水岸线在贴图高度上的平均位置（0 底、1 顶），也是 Sprite 的轴心高度。
+            const float ShoreV = 0.88f;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = lush ? "Generated_BankLand_Lush" : "Generated_BankLand_Dry",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color[size * size];
+            Color clear = new Color(0f, 0f, 0f, 0f);
+            Color foamA = new Color(0.93f, 0.98f, 1f, 1f);
+            Color foamB = new Color(1f, 1f, 1f, 1f);
+            // 水岸沙滩：终点青草地更湿润，起点干草地偏干黄。
+            Color wetDark = lush ? new Color(0.56f, 0.47f, 0.34f, 1f) : new Color(0.52f, 0.44f, 0.32f, 1f);
+            Color wetLight = lush ? new Color(0.70f, 0.60f, 0.44f, 1f) : new Color(0.67f, 0.58f, 0.43f, 1f);
+            Color dryDark = lush ? new Color(0.70f, 0.61f, 0.45f, 1f) : new Color(0.65f, 0.56f, 0.40f, 1f);
+            Color dryLight = lush ? new Color(0.88f, 0.80f, 0.61f, 1f) : new Color(0.86f, 0.78f, 0.58f, 1f);
+            // 草色：终点是茂密翠绿的青草，起点是干枯发黄的枯草。
+            Color grassDark = lush ? new Color(0.20f, 0.49f, 0.20f, 1f) : new Color(0.50f, 0.45f, 0.23f, 1f);
+            Color grassLight = lush ? new Color(0.48f, 0.82f, 0.31f, 1f) : new Color(0.78f, 0.70f, 0.41f, 1f);
+            Color grassBlade = lush ? new Color(0.72f, 0.94f, 0.42f, 1f) : new Color(0.91f, 0.83f, 0.55f, 1f);
+
+            for (int y = 0; y < size; y++)
+            {
+                float v = (y + 0.5f) / size;
+                for (int x = 0; x < size; x++)
+                {
+                    float u = (x + 0.5f) / size;
+                    float shore = ShoreV
+                                  + 0.022f * Mathf.Sin(u * 9.5f + 0.8f)
+                                  + 0.014f * Mathf.Sin(u * 21f + 2.3f)
+                                  + 0.006f * Mathf.Sin(u * 47f + 0.2f);
+                    if (v >= shore)
+                    {
+                        // 水侧透明，露出下面的河面。
+                        pixels[y * size + x] = clear;
+                        continue;
+                    }
+
+                    float depth = shore - v; // 从水岸线往陆地里面（贴图下方）的深度
+                    float n1 = ValueNoise(u * 16f + 3f, v * 12f + 7f, 131);
+                    float n2 = ValueNoise(u * 48f + 1f, v * 36f + 5f, 137);
+                    Color col;
+
+                    if (depth < 0.004f)
+                    {
+                        // 水岸线最边缘的细白浪边。
+                        col = Color.Lerp(foamA, foamB, n2);
+                        col.a = Mathf.Clamp01(depth / 0.004f);
+                    }
+                    else if (depth < 0.013f + n2 * 0.004f)
+                    {
+                        // 水边白沫。
+                        float k = Mathf.InverseLerp(0.004f, 0.017f, depth);
+                        col = Color.Lerp(foamB, foamA, k * 0.7f);
+                        col.a = 1f;
+                    }
+                    else if (depth < 0.034f + n1 * 0.008f)
+                    {
+                        // 被水打湿的深色沙岸。
+                        float k = Mathf.InverseLerp(0.013f, 0.042f, depth);
+                        col = Color.Lerp(wetDark, wetLight, k);
+                        col *= 0.92f + 0.16f * n1;
+                        col.a = 1f;
+                    }
+                    else if (depth < 0.070f + n1 * 0.014f)
+                    {
+                        // 干沙滩：从草图边缘的泥土过渡到浅色沙粒。
+                        float k = Mathf.InverseLerp(0.034f, 0.084f, depth);
+                        col = Color.Lerp(wetLight, dryLight, Mathf.SmoothStep(0f, 1f, k));
+                        col *= 0.92f + 0.16f * n1;
+                        if (Hash01(x / 3, y / 3, 139) > 0.93f)
+                        {
+                            col = Color.Lerp(col, dryDark, 0.5f);
+                        }
+
+                        col.a = 1f;
+                    }
+                    else
+                    {
+                        float g = ValueNoise(u * 20f + 2f, v * 16f + 9f, 149);
+                        col = Color.Lerp(grassDark, grassLight, g);
+                        float patch = ValueNoise(u * 5f + 2f, v * 4f + 9f, 157);
+                        col *= 0.90f + 0.20f * patch;
+
+                        // 从岸边往陆地深处延伸的小路（位于台子正下方，被台子挡住一部分）。
+                        float pathCenter = 0.5f + 0.035f * Mathf.Sin((0.9f - v) * 12f);
+                        float pathDist = Mathf.Abs(u - pathCenter);
+                        float pathHalf = 0.040f + 0.008f * Mathf.Sin(v * 30f) + (n1 - 0.5f) * 0.008f;
+                        float pathBlend = Mathf.Clamp01((pathHalf - pathDist) / 0.008f)
+                                          * Mathf.Clamp01((depth - 0.078f) / 0.02f);
+                        if (pathBlend > 0f)
+                        {
+                            Color pathCol = lush
+                                ? Color.Lerp(new Color(0.76f, 0.68f, 0.50f, 1f), new Color(0.88f, 0.80f, 0.62f, 1f), n2)
+                                : Color.Lerp(new Color(0.68f, 0.59f, 0.42f, 1f), new Color(0.80f, 0.71f, 0.53f, 1f), n2);
+                            pathCol *= 0.94f + 0.12f * n1;
+                            col = Color.Lerp(col, pathCol, pathBlend * 0.92f);
+                        }
+
+                        if (pathBlend < 0.3f)
+                        {
+                            if (lush)
+                            {
+                                // 青草地：深色草窝 + 密集的亮草叶高光。
+                                float clump = ValueNoise(u * 34f + 5f, v * 28f + 3f, 151);
+                                if (clump > 0.68f)
+                                {
+                                    col = Color.Lerp(col, grassDark, Mathf.Clamp01((clump - 0.68f) * 1.4f));
+                                }
+
+                                if (Hash01(x / 2, y / 2, 163) > 0.84f)
+                                {
+                                    col = Color.Lerp(col, grassBlade, 0.42f);
+                                }
+                            }
+                            else
+                            {
+                                // 枯草地：成片的裸露泥土 + 稀疏枯草茎 + 暗色枯草斑。
+                                float bare = ValueNoise(u * 7f + 4f, v * 6f + 1f, 151);
+                                float bareBlend = Mathf.Clamp01((bare - 0.52f) / 0.14f);
+                                Color earth = Color.Lerp(new Color(0.56f, 0.47f, 0.32f, 1f),
+                                    new Color(0.73f, 0.64f, 0.46f, 1f), n1);
+                                col = Color.Lerp(col, earth, bareBlend * 0.7f);
+
+                                if (Hash01(x / 2, y / 2, 163) > 0.86f)
+                                {
+                                    col = Color.Lerp(col, grassBlade, 0.38f);
+                                }
+
+                                if (Hash01(x / 2, y / 2, 169) > 0.94f)
+                                {
+                                    col *= 0.90f;
+                                }
+                            }
+                        }
+
+                        int cx = x / 7;
+                        int cy = y / 7;
+                        float flowerThreshold = lush ? 0.982f : 0.997f;
+                        if (pathBlend < 0.2f && depth > 0.10f && Hash01(cx, cy, 167) > flowerThreshold)
+                        {
+                            float fx = x % 7 - 3f;
+                            float fy = y % 7 - 3f;
+                            float fd = fx * fx + fy * fy;
+                            if (fd <= 7.5f)
+                            {
+                                float fh = Hash01(cx, cy, 173);
+                                Color flower;
+                                if (lush)
+                                {
+                                    flower = fh < 0.45f
+                                        ? new Color(1f, 0.97f, 0.82f, 1f)
+                                        : fh < 0.8f ? new Color(1f, 0.82f, 0.86f, 1f) : new Color(1f, 0.90f, 0.42f, 1f);
+                                }
+                                else
+                                {
+                                    flower = new Color(0.92f, 0.88f, 0.74f, 1f);
+                                }
+
+                                col = lush && fd < 2.2f ? new Color(1f, 0.86f, 0.32f, 1f) : flower;
+                            }
+                        }
+
+                        col.a = 1f;
+                    }
+
+                    pixels[y * size + x] = col;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, ShoreV), 100f, 0, SpriteMeshType.FullRect);
+        }
+
+        static Sprite CreateBankReedsSprite()
+        {
+            const int width = 128;
+            const int height = 256;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "Generated_BankReeds",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color[width * height];
+            Color leafDark = new Color(0.22f, 0.48f, 0.22f, 1f);
+            Color leafMid = new Color(0.34f, 0.62f, 0.28f, 1f);
+            Color leafLight = new Color(0.48f, 0.76f, 0.34f, 1f);
+            Color stem = new Color(0.38f, 0.60f, 0.26f, 1f);
+            Color cattail = new Color(0.36f, 0.20f, 0.10f, 1f);
+            Color cattailLight = new Color(0.58f, 0.35f, 0.18f, 0.65f);
+
+            // 后层深色叶片向两侧散开。
+            DrawCapsule(pixels, width, height, new Vector2(60f, 6f), new Vector2(18f, 110f), 5.5f, 1.2f, leafDark);
+            DrawCapsule(pixels, width, height, new Vector2(68f, 6f), new Vector2(112f, 105f), 5.5f, 1.2f, leafDark);
+            DrawCapsule(pixels, width, height, new Vector2(58f, 8f), new Vector2(8f, 150f), 5f, 1f, leafMid);
+            DrawCapsule(pixels, width, height, new Vector2(70f, 8f), new Vector2(122f, 145f), 5f, 1f, leafMid);
+            DrawCapsule(pixels, width, height, new Vector2(62f, 10f), new Vector2(30f, 185f), 4.2f, 0.9f, leafLight);
+            DrawCapsule(pixels, width, height, new Vector2(66f, 10f), new Vector2(96f, 195f), 4.2f, 0.9f, leafLight);
+
+            // 细长茎秆。
+            DrawCapsule(pixels, width, height, new Vector2(52f, 4f), new Vector2(46f, 190f), 2.2f, 1.8f, stem);
+            DrawCapsule(pixels, width, height, new Vector2(64f, 4f), new Vector2(66f, 232f), 2.2f, 1.8f, stem);
+            DrawCapsule(pixels, width, height, new Vector2(76f, 4f), new Vector2(84f, 200f), 2.2f, 1.8f, stem);
+            DrawCapsule(pixels, width, height, new Vector2(40f, 4f), new Vector2(24f, 165f), 1.8f, 1.4f, stem);
+            DrawCapsule(pixels, width, height, new Vector2(88f, 4f), new Vector2(104f, 170f), 1.8f, 1.4f, stem);
+
+            // 蒲棒（棕色圆柱）及高光。
+            DrawCapsule(pixels, width, height, new Vector2(46f, 192f), new Vector2(45f, 225f), 6.5f, 6.5f, cattail);
+            DrawCapsule(pixels, width, height, new Vector2(66f, 212f), new Vector2(66f, 246f), 7f, 7f, cattail);
+            DrawCapsule(pixels, width, height, new Vector2(84f, 202f), new Vector2(86f, 232f), 6.5f, 6.5f, cattail);
+            DrawCapsule(pixels, width, height, new Vector2(44f, 196f), new Vector2(43.5f, 222f), 2f, 2f, cattailLight);
+            DrawCapsule(pixels, width, height, new Vector2(63.5f, 216f), new Vector2(63.5f, 243f), 2.2f, 2.2f, cattailLight);
+            DrawCapsule(pixels, width, height, new Vector2(82f, 205f), new Vector2(83.5f, 229f), 2f, 2f, cattailLight);
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.02f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
+        static Sprite CreateBankStoneSprite()
+        {
+            const int width = 64;
+            const int height = 48;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "Generated_BankStone",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color[width * height];
+            Color dark = new Color(0.38f, 0.42f, 0.46f, 1f);
+            Color mid = new Color(0.60f, 0.64f, 0.68f, 1f);
+            Color light = new Color(0.86f, 0.88f, 0.89f, 1f);
+
+            for (int y = 0; y < height; y++)
+            {
+                float v = ((y + 0.5f) / height) * 2f - 1f;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = ((x + 0.5f) / width) * 2f - 1f;
+                    float ang = Mathf.Atan2(v, u);
+                    float edge = 1f + 0.07f * Mathf.Sin(ang * 3f + 0.9f) + 0.04f * Mathf.Sin(ang * 5f + 2.4f);
+                    float t = Mathf.Sqrt(u * u + v * v) / edge;
+                    float alpha = Mathf.Clamp01((1f - t) / 0.07f);
+                    if (alpha <= 0f)
+                    {
+                        pixels[y * width + x] = new Color(0f, 0f, 0f, 0f);
+                        continue;
+                    }
+
+                    float n = ValueNoise(u * 3f + 7f, v * 3f + 2f, 61);
+                    float hl = Mathf.Clamp01(0.5f - u * 0.35f + v * 0.45f);
+                    Color col = Color.Lerp(dark, mid, Mathf.Clamp01(hl + 0.35f));
+                    col = Color.Lerp(col, light, Mathf.Clamp01((hl - 0.55f) * 2.2f));
+                    if (ValueNoise(u * 8f + 1f, v * 8f + 4f, 67) > 0.78f)
+                    {
+                        col *= 0.9f;
+                    }
+
+                    col *= 0.9f + 0.2f * n;
+                    col.a = alpha;
+                    pixels[y * width + x] = col;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
+        static Sprite CreateBankLilyPadSprite()
+        {
+            const int width = 96;
+            const int height = 64;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                name = "Generated_BankLilyPad",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+            };
+            var pixels = new Color[width * height];
+            Color edgeColor = new Color(0.18f, 0.45f, 0.22f, 1f);
+            Color centerColor = new Color(0.44f, 0.74f, 0.34f, 1f);
+            Color veinColor = new Color(0.62f, 0.85f, 0.45f, 1f);
+
+            for (int y = 0; y < height; y++)
+            {
+                float v = ((y + 0.5f) / height) * 2f - 1f;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = ((x + 0.5f) / width) * 2f - 1f;
+                    float ang = Mathf.Atan2(v, u);
+                    float edge = 1f + 0.03f * Mathf.Sin(ang * 5f + 0.6f);
+                    float t = Mathf.Sqrt(u * u + v * v) / edge;
+                    float alpha = Mathf.Clamp01((1f - t) / 0.07f);
+                    if (alpha <= 0f)
+                    {
+                        pixels[y * width + x] = new Color(0f, 0f, 0f, 0f);
+                        continue;
+                    }
+
+                    // 朝右上方的 V 形缺口。
+                    float nu = u * 0.90f + v * 0.436f;
+                    float nv = -u * 0.436f + v * 0.90f;
+                    if (nu > 0f)
+                    {
+                        float notchHalf = 0.045f + 0.16f * Mathf.Clamp01(nu);
+                        alpha *= Mathf.Clamp01((Mathf.Abs(nv) - notchHalf) / 0.035f);
+                        if (alpha <= 0f)
+                        {
+                            pixels[y * width + x] = new Color(0f, 0f, 0f, 0f);
+                            continue;
+                        }
+                    }
+
+                    Color col = Color.Lerp(centerColor, edgeColor, Mathf.SmoothStep(0f, 1f, t * t));
+                    float vein = Mathf.Pow(Mathf.Abs(Mathf.Sin(ang * 4f + 0.25f)), 16f);
+                    col = Color.Lerp(col, veinColor, vein * 0.5f);
+                    float shade = Mathf.Lerp(0.88f, 1.08f, Mathf.Clamp01(0.5f - u * 0.30f + v * 0.30f));
+                    col.r *= shade;
+                    col.g *= shade;
+                    col.b *= shade;
+                    col.a = alpha;
+                    pixels[y * width + x] = col;
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
     }
 }

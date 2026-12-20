@@ -114,7 +114,7 @@ namespace GoldJump
             return -1;
         }
 
-        /// <summary>把道具放入指定格子（用于开局赠送复活道具到第一格）。</summary>
+        /// <summary>把道具放入指定格子。</summary>
         public bool SetSlot(int index, ItemConfig item)
         {
             if (index < 0 || index >= slots.Length)
