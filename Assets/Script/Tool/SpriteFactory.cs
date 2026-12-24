@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
@@ -44,16 +44,16 @@ namespace GoldJump
             return Resources.Load<Sprite>("UI/" + path);
         }
 
-        /// <summary>河岸终点陆地（Sticker/grass.png 青草陆地）。</summary>
+        /// <summary>河岸终点陆地（Sticker/land_up.png，上方陆地）。</summary>
         public static Sprite LandLush
         {
-            get { return LoadStickerSprite("grass"); }
+            get { return LoadStickerSprite("land_up"); }
         }
 
-        /// <summary>河岸起点陆地（Sticker/hay.png 干草陆地）。</summary>
+        /// <summary>河岸起点陆地（Sticker/land_down.png，下方陆地）。</summary>
         public static Sprite LandDry
         {
-            get { return LoadStickerSprite("hay"); }
+            get { return LoadStickerSprite("land_down"); }
         }
 
         /// <summary>河流条带（Sticker/river.png）。</summary>

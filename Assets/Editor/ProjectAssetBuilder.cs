@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace GoldJump.EditorTools
 {
     /// <summary>
     /// v1.0.4 目录整理后的资源构建工具（编辑器菜单 GoldJump/构建资源与场景，或命令行 -executeMethod GoldJump.EditorTools.ProjectAssetBuilder.BuildAll）：
-    ///  1. 配置 Sticker 下 river / grass / hay 等贴图的 Sprite 导入设置；
+    ///  1. 配置 Sticker 下 river / land_up / land_down 等贴图的 Sprite 导入设置；
     ///  2. 生成 Effects 下的特效贴图（Ring / Glow / Sparkle / SoftShadow）、材质与球体网格；
     ///  3. 生成 Animator 下的动画与控制器：SheepBlink.anim / SheepBlink.controller（小羊眨眼）、
     ///     PlatformDrop.anim / PlatformDrop.controller（台子下落，落水即静止，关键帧事件 OnDropImpact 调用水波扩散 + 水花四溅）；
@@ -55,12 +55,12 @@ namespace GoldJump.EditorTools
             EnsureFolder(ScenesDir);
             EnsureFolder("Assets/Resources/Config");
 
-            // 1. Sticker 贴图导入设置（新加入的 river / grass / hay 还没有正确的 Sprite 导入设置）。
+            // 1. Sticker 贴图导入设置（场景大图 river / land_up / land_down 保持原分辨率、不压缩）。
             Sprite ring = EnsureEffectSprite("Ring", () => SpriteFactory.Ring);
             Sprite glow = EnsureEffectSprite("Glow", () => SpriteFactory.Glow);
             Sprite sparkle = EnsureEffectSprite("Sparkle", () => SpriteFactory.Sparkle);
             Sprite softShadow = EnsureEffectSprite("SoftShadow", () => SpriteFactory.SoftShadow);
-            // 河流水面无缝 Repeat 贴图（World-coordinate 平铺）；SceneLand 陆地直接使用 Sticker/hay、grass 原图镜像平铺，
+            // 河流水面无缝 Repeat 贴图（Sticker/river 缺失时的兜底）；SceneLand 陆地直接使用 Sticker/land_up、land_down 原图，
             // 不再依赖 HaySeamless / GrassSeamless 中间贴图（保留生成仅作资产索引缺失时的兜底）。
             Sprite haySeamless = EnsureEffectSprite("HaySeamless", null, 1024, true);
             Sprite grassSeamless = EnsureEffectSprite("GrassSeamless", null, 1024, true);
@@ -188,7 +188,7 @@ namespace GoldJump.EditorTools
                     changed = true;
                 }
 
-                bool highQualitySticker = name == "river" || name == "grass" || name == "hay";
+                bool highQualitySticker = name == "river" || name == "land_up" || name == "land_down";
                 if (highQualitySticker)
                 {
                     // 三张场景大地图保持原始 2880 分辨率（4096 上限不缩放）且不压缩，避免被压到 2048 + DXT 后发糊。
@@ -446,16 +446,27 @@ namespace GoldJump.EditorTools
                 material.SetFloat("_BankHeight", 1.8f);
                 material.SetVector("_UvRect", new Vector4(0f, 0f, 1f, 1f));
                 material.SetFloat("_FadeHeight", 0f);
+                // 河水冲上沙岸：慢节奏、浅青色半透明的清水。
+                material.SetFloat("_SwashSpeed", 0.9f);
+                material.SetColor("_WaterColor", new Color(0.42f, 0.74f, 0.76f, 1f));
+                material.SetFloat("_WaterAlpha", 0.5f);
             }
             else if (name == "RiverFill")
             {
+                // 平缓、清澈的河水：河心稍快、两岸很慢，高光和明暗波都很轻，颜色向浅青色收拢。
                 material.SetColor("_Color", Color.white);
                 material.SetColor("_HighlightColor", new Color(0.95f, 0.99f, 1f, 1f));
-                material.SetFloat("_FlowSpeed", 0.95f);
-                material.SetFloat("_HighlightStrength", 0.30f);
-                material.SetFloat("_RippleScale", 0.75f);
-                material.SetFloat("_RippleSpeed", 1.7f);
-                material.SetFloat("_ShadeStrength", 0.08f);
+                material.SetFloat("_FlowSpeed", 0.42f);
+                material.SetFloat("_EdgeFlowSpeed", 0.07f);
+                material.SetFloat("_FlowCycle", 5f);
+                material.SetFloat("_FlowRampWidth", 3f);
+                material.SetFloat("_HighlightStrength", 0.18f);
+                material.SetFloat("_RippleScale", 0.6f);
+                material.SetFloat("_RippleSpeed", 1.2f);
+                material.SetFloat("_ShadeStrength", 0.04f);
+                material.SetColor("_ClearColor", new Color(0.40f, 0.72f, 0.74f, 1f));
+                material.SetFloat("_Contrast", 0.62f);
+                material.SetFloat("_Brightness", 1.06f);
                 material.SetVector("_TileSize", new Vector4(3.6f, 3.6f, 0f, 0f));
             }
 
@@ -789,8 +800,10 @@ namespace GoldJump.EditorTools
             library.sheepOpenEye = ImportStickerSprite("sheep_open_eye", true);
             library.sheepCloseEye = ImportStickerSprite("sheep_close_eye", true);
             library.river = ImportStickerSprite("river");
-            library.grass = ImportStickerSprite("grass");
-            library.hay = ImportStickerSprite("hay");
+            library.landUp = ImportStickerSprite("land_up");
+            library.landDown = ImportStickerSprite("land_down");
+            library.stele = ImportStickerSprite("stele");
+            library.fish = ImportStickerSprite("fish");
 
             var items = new List<Sprite>();
             for (int i = 1; i <= 8; i++)

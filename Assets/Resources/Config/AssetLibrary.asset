@@ -17,9 +17,11 @@ MonoBehaviour:
   start: {fileID: 21300000, guid: 09837e94cd037df4eb9b3662a4afe1e7, type: 3}
   sheepOpenEye: {fileID: 21300000, guid: 537276ca7774f0c40a6f2d0120e03d4f, type: 3}
   sheepCloseEye: {fileID: 21300000, guid: c87d267a0f2f98141a27a17c59e68dd1, type: 3}
-  river: {fileID: 21300000, guid: ecf13e03d3a1ca6478b98ca655841834, type: 3}
-  grass: {fileID: 21300000, guid: 2b48fb08710a0db4c91d2c3a8477c302, type: 3}
-  hay: {fileID: 21300000, guid: d0da42fe1082b2c42936497621d958f3, type: 3}
+  river: {fileID: 21300000, guid: 24afa2e05ba391c47a5b261eefd40ac7, type: 3}
+  landUp: {fileID: 21300000, guid: f7c99c00142257f43af2c6bfacc4bc28, type: 3}
+  landDown: {fileID: 21300000, guid: a37c3710c8c1b5c4794ccaa5b1f0b2a9, type: 3}
+  stele: {fileID: 21300000, guid: 0e2dc39fc15ce2642b2037855522e8ff, type: 3}
+  fish: {fileID: 21300000, guid: edbfad30b74bd294e917505b0c2ddcea, type: 3}
   items:
   - {fileID: 21300000, guid: 4c1707d0f003fc348ac7f1b0baa46c84, type: 3}
   - {fileID: 21300000, guid: 5eff7c73efc6a204ab294884a4278875, type: 3}
@@ -54,10 +56,10 @@ MonoBehaviour:
   platformDropController: {fileID: 9100000, guid: 335fdab39cfb9754f955fb2485ef3c0c, type: 2}
   platformDropClipHeight: 9
   platformDropClipTime: 0.55
-  waterSplashPrefab: {fileID: 5712424897955453368, guid: d8fa1aab30c4a024398db1401e427427, type: 3}
-  centerHitPrefab: {fileID: 63097390927849835, guid: 79d6523f45d34db4485ef3772dfa89f2, type: 3}
-  goldLightPrefab: {fileID: 5165798101944115760, guid: 89018209f9c87ff4da795ab892306ec9, type: 3}
-  riverBankPrefab: {fileID: 6620669476092524813, guid: 1ce3ee1ec75092e4a9cc640407101f75, type: 3}
+  waterSplashPrefab: {fileID: 5685117308007188887, guid: d8fa1aab30c4a024398db1401e427427, type: 3}
+  centerHitPrefab: {fileID: 1888480376283152785, guid: 79d6523f45d34db4485ef3772dfa89f2, type: 3}
+  goldLightPrefab: {fileID: 6709131805632134495, guid: 89018209f9c87ff4da795ab892306ec9, type: 3}
+  riverBankPrefab: {fileID: 1805813978354356718, guid: 1ce3ee1ec75092e4a9cc640407101f75, type: 3}
   ringSprite: {fileID: 21300000, guid: 940a4169218de4d47a2007c56de4af11, type: 3}
   glowSprite: {fileID: 21300000, guid: 4f4024ff83b937a4ea9d74a3842f8093, type: 3}
   sparkleSprite: {fileID: 21300000, guid: 8b3fbea700f9ddc4eaf5c3af2d7a6f5d, type: 3}

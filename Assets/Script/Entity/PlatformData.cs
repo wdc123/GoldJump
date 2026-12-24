@@ -157,22 +157,15 @@ namespace GoldJump
                 GoldLightEffect.Attach(visual, data);
             }
 
-            if (data.IsBank)
-            {
-                // 每关第一块 / 最后一块台子：在台子周围加一圈河岸（草坡、芦苇、石头、荷叶、岸边白沫），
-                // 挂在 Visual 下跟随台子下落 / 回弹。
-                RiverBankEffect.Attach(visual, data, config);
-            }
+            // 每关第一块 / 最后一块河岸台现在也立在河里（岸线由 SceneLand 画在台子前 / 后方），
+            // 不再在台子周围加 RiverBankEffect 那一圈草坡、芦苇和石头。
 
             Camera cam = Camera.main;
             if (cam != null)
             {
                 visual.position = transform.position + cam.transform.forward * PlatformDepthOffset;
-                // 河岸台位于陆地/岸边，不参与河面水线、水波与白沫效果（贴图完整显示、不做水下裁切）。
-                if (!data.IsBank)
-                {
-                    ApplyWaterline(data, config, cam);
-                }
+                // 所有台子（含关首 / 关尾河岸台）都立在河里，按水线把台身下部淹在水下。
+                ApplyWaterline(data, config, cam);
             }
 
             // 台面中心的一捆小青草（起始台小羊一开始就站在中心，不放）。挂在 Visual 下，跟着台子一起下落、回弹。
@@ -269,9 +262,8 @@ namespace GoldJump
             WaterSplashEffect.Spawn(transform.parent, dropImpactWorld, dropRadius, dropStrength);
         }
 
-        // 透明绘制顺序（sortingOrder）：水面 0 → 水下台身 -5 → 河岸陆地 10 → 河岸装饰 11~12 → 台子水上部分 30 → 前景装饰 31~32 → 影子/草/棋子 33~35 → 特效 36~40。
-        // 这样无论按 Render Queue 还是 Sorting Order 排序，陆地都会盖住河面，台子又盖住陆地。
-        public const int UnderwaterSortingOrder = -5;
+        // 透明绘制顺序（sortingOrder）：河面 1 → 水面波纹 2 → 水下台身 3（画在河面上，按深度渐隐成水色，水看起来清澈）→ 两岸陆地 6 → 台子水上部分 30 → 影子/草/棋子 33~35 → 特效 36~40。
+        public const int UnderwaterSortingOrder = 3;
         public const int AboveWaterSortingOrder = 30;
 
         void AddSpriteRenderer(GameObject go, Sprite sprite, Material material, int sortingOrder)
@@ -293,6 +285,7 @@ namespace GoldJump
         static readonly int WaterlineCurveId = Shader.PropertyToID("_WaterlineCurve");
         static readonly int WaterlineVId = Shader.PropertyToID("_WaterlineV");
         static readonly int LevelOffsetId = Shader.PropertyToID("_LevelOffset");
+        static readonly int BottomYId = Shader.PropertyToID("_BottomY");
 
         /// <summary>
         /// 计算贴图平面上的水线位置，传给 PlatformSprite 着色器。
@@ -301,6 +294,31 @@ namespace GoldJump
         ///   y = -offset·sinP + W·cos²P - d·sinP·cosP      （P 为相机俯角）
         /// 台身前沿的 d 在两侧最小（d_side）、在正中最大（d_center），着色器在两者之间按椭圆（圆柱）或 V 形（多边形）插值。
         /// </summary>
+        /// <summary>贴图底边最低处至少被水淹没的深度（世界单位）。</summary>
+        const float MinSubmerge = 0.3f;
+
+        /// <summary>贴图（不透明内容包围盒）底边中点的世界 Y。</summary>
+        bool TrySpriteBottomWorldY(out float bottomY)
+        {
+            bottomY = 0f;
+            bool found = false;
+            for (int i = 0; i < spriteRenderers.Count; i++)
+            {
+                SpriteRenderer r = spriteRenderers[i];
+                if (r == null || r.sprite == null)
+                {
+                    continue;
+                }
+
+                Bounds b = r.sprite.bounds;
+                float y = r.transform.TransformPoint(new Vector3(0f, b.min.y, 0f)).y;
+                bottomY = found ? Mathf.Min(bottomY, y) : y;
+                found = true;
+            }
+
+            return found;
+        }
+
         void ApplyWaterline(PlatformData data, ConstConfig config, Camera cam)
         {
             if (spriteRenderers.Count == 0)
@@ -349,6 +367,22 @@ namespace GoldJump
             float w0 = config.groundY;
             float levelOffset = -PlatformDepthOffset * sinP - w0 * sinP * sinP - dSide * sinP * cosP;
             float curve = Mathf.Max(0f, dCenter - dSide) * sinP * cosP;
+            // 全局表 riverExtraDepth：水线在几何水位（groundY）之上再抬高，台身多淹一截，水看起来更深。
+            levelOffset += config.riverExtraDepth;
+
+            // 有些台子贴图的台身比 groundY 规定的高度矮，按几何算出的水线会落在贴图底边以下，台子底座露出水面像浮在空中。
+            // 这时把水线整体抬高：台身前沿最低点（水线弯得最低处，再减去波浪幅度）也要高出贴图底边 MinSubmerge。
+            float bottomY;
+            bool hasBottom = TrySpriteBottomWorldY(out bottomY);
+            if (hasBottom)
+            {
+                float lowestWaterline = config.groundY + levelOffset - curve - RiverWater.WaveAmplitude;
+                float need = bottomY + MinSubmerge - lowestWaterline;
+                if (need > 0f)
+                {
+                    levelOffset += need;
+                }
+            }
 
             var block = new MaterialPropertyBlock();
             for (int i = 0; i < spriteRenderers.Count; i++)
@@ -358,6 +392,7 @@ namespace GoldJump
                 block.SetFloat(WaterlineCurveId, curve);
                 block.SetFloat(WaterlineVId, vShape);
                 block.SetFloat(LevelOffsetId, levelOffset);
+                block.SetFloat(BottomYId, hasBottom ? bottomY : -1000f);
                 r.SetPropertyBlock(block);
             }
         }
@@ -372,7 +407,7 @@ namespace GoldJump
 
             float widthRatio = Mathf.Max(0.01f, SpriteFactory.GetPlatformSpriteWidthRatio(data.PhotoPath, data.Type));
             float desiredWidth = data.ScreenWidthWorld / widthRatio;
-            CreateSpriteObject(sprite, desiredWidth, data.IsBank);
+            CreateSpriteObject(sprite, desiredWidth, false);
             return true;
         }
 
@@ -384,7 +419,7 @@ namespace GoldJump
                 return;
             }
 
-            CreateSpriteObject(sprite, data.SizeWorld, data.IsBank);
+            CreateSpriteObject(sprite, data.SizeWorld, false);
         }
 
         void CreateSpriteObject(Sprite sprite, float desiredWidth, bool onLand)

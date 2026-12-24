@@ -1,43 +1,113 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
 {
     /// <summary>
-    /// 关卡地形（正对相机的屏幕平面）：
-    ///   - 下方：Sticker/hay 干草陆地（起点岸边），直接使用新 hay 资源图镜像平铺；
-    ///   - 上方：Sticker/grass 青草陆地（终点岸边），岸线处用整张新 grass 资源图铺一条岸线剖面带，
-    ///     贴图底部新增的层次感泥土正好位于水陆交界处，草地在其上方；更上方用同一张图的纯草区域镜像平铺填满；
-    ///   - 中间：河流夹在两侧陆地正中间（关首河岸台中心线 ~ 关尾河岸台中心线），从左到右流动；
-    ///   - 两侧陆地（hay / grass）严格裁切在岸线以内且完全不透明，河水只存在于两条岸线之间，
-    ///     陆地范围内不会透出/叠加任何水；普通台子按屏幕投影全部落在两条岸线之间（生成时强制约束）。
+    /// 关卡地形（正对相机的屏幕平面），效果参考 Assets/Sticker/demo.png：
+    ///   - 上方：Sticker/land_up 终点陆地。整张图按原比例铺在终点岸线处：上半是草地、中间是泥土崖壁，
+    ///     崖壁底部不规则的透明边缘正好压在岸线上，河水从崖壁脚下露出来；更上方用图里的草地区域镜像平铺填满；
+    ///   - 下方：Sticker/land_down 起点陆地。图里不规则的沙土岸边压在起点岸线上，更下方用图里的沙土区域镜像平铺；
+    ///     河水会周期性缓慢冲上这条沙土岸边再退回去，退水后岸边留下一圈湿润的深色（LandFill Shader 的 Swash）；
+    ///   - 中间：河流用 Sticker/river 里的水面重复平铺，从左到右缓慢流动。关首 / 关尾河岸台也都立在河里：
+    ///     起点岸线在关首台台身入水处下方 startShoreGap，终点岸线（崖脚）在关尾台台面后沿上方 endShoreGap（全局表 ConstConfig，见 StartShoreOffset / EndShoreOffset）。
+    /// 陆地资源图自带透明岸边：陆地画在河水上面，岸边透明处露出河水，靠水一侧有一圈柔和泡沫。
+    /// 普通台子按屏幕投影全部落在两条岸线之间（PlatformGenerator 生成时约束）。
     /// 所有纹理都按地形世界坐标采样，镜头移动时纹理不会跟着滑动。
     /// </summary>
     public class SceneLand : MonoBehaviour
     {
-        /// <summary>终点青草岸线剖面带的世界高度（不宜过高，泥土层只比河面高出一点，图中裁掉水印后等比显示）。</summary>
-        public const float GrassBankWorldSize = 1.8f;
-        /// <summary>起点干草岸线处叠加的泥土剖面带世界高度（取自 grass 贴图底部的泥土层，给下方陆地与河流之间做出层次）。</summary>
-        public const float HayBankHeight = 0.42f;
-        /// <summary>青草内部填充与岸线剖面带草地部分的交叠羽化高度，用来消除两条陆地图层的拼接缝。</summary>
-        const float GrassFillFade = 0.55f;
+        /// <summary>陆地 / 河流资源图（1536×1536 正方形）显示的世界宽度 = 高度，约等于竖屏的屏幕宽度。</summary>
+        public const float LandImageWorld = 5f;
+
+        // ---- land_up（上方终点陆地），V = 1 为图顶、0 为图底，按 1536 像素实测 ----
+        /// <summary>崖壁底部透明边缘（水陆交界）平均所在的 V（第 938 行），这一行压在终点岸线上。</summary>
+        const float UpShoreV = 1f - 938f / 1536f;
+        /// <summary>崖壁底边最低处的 V（第 980 行），剖面带要比它再往下铺一点画泡沫。</summary>
+        const float UpEdgeLowestV = 1f - 980f / 1536f;
+        /// <summary>图中完全不透明的草地区域（第 0~500 行），用于向上镜像平铺。</summary>
+        const float UpFillVMin = 1f - 500f / 1536f;
+        /// <summary>崖壁顶边（草地开始）在岸线上方的高度：第 938 行 → 第 540 行，小羊终点落点要在这之上的草地。</summary>
+        public const float GrassSoilHeight = (938f - 540f) / 1536f * LandImageWorld;
+
+        // ---- land_down（下方起点陆地） ----
+        /// <summary>沙土岸边平均所在的 V（第 1119 行），这一行压在起点岸线上。</summary>
+        const float DownShoreV = 1f - 1119f / 1536f;
+        /// <summary>沙土岸边最高处的 V（第 1026 行）。</summary>
+        const float DownEdgeHighestV = 1f - 1026f / 1536f;
+        /// <summary>图中完全不透明的沙土区域（第 1175~1536 行），用于向下镜像平铺。</summary>
+        const float DownFillVMax = 1f - 1175f / 1536f;
         /// <summary>
-        /// AI 生成的 grass / hay 原图右下角带水印：采样时裁掉底部 12% 与 hay 右侧 30%，
-        /// 水印只在最底部约 10% 且靠右，裁掉后不会在平铺时重复出现。V=0 为图底、1 为图顶。
+        /// 起点岸线以上被陆地占用的高度（沙土岸边最高处 + 泡沫），可见河面从它开始；
+        /// PlatformGenerator 用它约束普通台子只生成在河面里。
         /// </summary>
-        const float SourceCropBottomV = 0.12f;
-        const float HaySourceUMax = 0.70f;
-        /// <summary>grass 贴图泥土层顶边（草土交界附近）的 V 值，干草岸线泥土剖面带只取这段泥土。</summary>
-        const float SoilLayerTopV = 0.37f;
-        /// <summary>grass 贴图裁掉底部水印后，底部层次泥土占岸线剖面带高度的比例（实测约 0.29，取 0.30 留余量）。</summary>
-        public const float GrassSoilFraction = 0.30f;
-        /// <summary>终点岸线剖面带中泥土层的世界高度（从岸线往上，羊要落在这之上的草地区域）。</summary>
-        public const float GrassSoilHeight = GrassBankWorldSize * GrassSoilFraction;
-        /// <summary>纯草区域（新 grass 图上方约 60%）在贴图 V 方向的起始值，草地内部填充只采样这之上。</summary>
-        const float GrassOnlyVMin = 0.42f;
-        /// <summary>陆地无缝贴图每块平铺的世界尺寸（约屏幕宽度的 0.55 倍，保持资源图纹理比例与清晰度）。</summary>
+        public const float HayBankHeight = 0.42f;
+        /// <summary>河水冲上下方沙土岸边的最远距离（世界单位）。</summary>
+        const float SwashMaxReach = 0.32f;
+
+        /// <summary>
+        /// 起点岸线相对关首台中心的屏幕高度（地形画布局部 Y，负值）：台身前沿入水处（groundY + riverExtraDepth）再往下 startShoreGap。
+        /// GameManager 用它把小羊的开场位置放到岸上。
+        /// </summary>
+        public static float StartShoreOffset(PlatformData start, ConstConfig config)
+        {
+            float lowest;
+            float highest;
+            ScreenExtent(start, out lowest, out highest);
+            float extraDepth = config != null ? config.riverExtraDepth : 0f;
+            float gap = config != null ? config.startShoreGap : 0.35f;
+            return lowest + WaterlineDrop(config) + extraDepth - gap;
+        }
+
+        /// <summary>终点岸线相对关尾台中心的屏幕高度（正值）：台面后沿再往上 endShoreGap。GameManager 用它把小羊的终点落点放到崖顶草地上。</summary>
+        public static float EndShoreOffset(PlatformData end, ConstConfig config)
+        {
+            float lowest;
+            float highest;
+            ScreenExtent(end, out lowest, out highest);
+            return highest + (config != null ? config.endShoreGap : 0.22f);
+        }
+
+        /// <summary>台面（高度 0）各顶点相对台子中心的屏幕高度范围。</summary>
+        static void ScreenExtent(PlatformData platform, out float lowest, out float highest)
+        {
+            Camera cam = Camera.main;
+            Vector3 up = cam != null ? cam.transform.up : Vector3.up;
+            Vector2[] vertices = platform != null ? PlatformShape.GetVertices(platform.Type, platform.LengthWorld, platform.Angle) : null;
+            if (vertices == null || vertices.Length == 0)
+            {
+                float r = platform != null ? platform.OuterRadiusWorld : 0.5f;
+                float k = Mathf.Abs(Vector3.Dot(Vector3.forward, up));
+                lowest = -r * k;
+                highest = r * k;
+                return;
+            }
+
+            lowest = float.MaxValue;
+            highest = float.MinValue;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float y = Vector3.Dot(IsoWorld.ToWorld(vertices[i]), up);
+                lowest = Mathf.Min(lowest, y);
+                highest = Mathf.Max(highest, y);
+            }
+        }
+
+        /// <summary>河面（groundY，台面下方）在屏幕上相对台面的下移量（负值）。</summary>
+        static float WaterlineDrop(ConstConfig config)
+        {
+            Camera cam = Camera.main;
+            Vector3 up = cam != null ? cam.transform.up : Vector3.up;
+            float groundY = config != null ? config.groundY : -0.5f;
+            return groundY * up.y;
+        }
+
+        // ---- river（中间河流）：图中完全不透明的水面在第 336~1087 行 ----
+        const float RiverVMin = 1f - 1087f / 1536f;
+        const float RiverVMax = 1f - 336f / 1536f;
+        /// <summary>陆地资源图显示的世界宽度（= LandImageWorld）。</summary>
         public float LandTileWorld { get; private set; }
-        /// <summary>水面无缝贴图每块平铺的世界尺寸。</summary>
+        /// <summary>河流资源图显示的世界宽度（= LandImageWorld）。</summary>
         public float WaterTileWorld { get; private set; }
 
         /// <summary>本关河流总长度（沿起点→终点方向的世界高度，用于统计展示）。</summary>
@@ -73,7 +143,7 @@ namespace GoldJump
         Vector3 camUpWorld;
         float hayShoreY;
         float grassShoreY;
-        // 下方干草岸线泥土剖面带的顶边（= 实际可见河面的下边界），下岸浅水/泡沫波纹从这里开始算。
+        // 下方沙土岸边最高处以上（= 完整可见河面的下边界），水面漂流波纹从这里开始生成。
         float riverBottomY;
         System.Random flowRng;
         static readonly int TileSizeId = Shader.PropertyToID("_TileSize");
@@ -83,17 +153,23 @@ namespace GoldJump
         static readonly int ShoreYId = Shader.PropertyToID("_ShoreY");
         static readonly int LandDirYId = Shader.PropertyToID("_LandDirY");
         static readonly int FillModeId = Shader.PropertyToID("_FillMode");
-        static readonly int BankHeightId = Shader.PropertyToID("_BankHeight");
+        static readonly int EdgeVId = Shader.PropertyToID("_EdgeV");
+        static readonly int ImageHeightId = Shader.PropertyToID("_ImageHeight");
+        static readonly int SwashId = Shader.PropertyToID("_Swash");
+        static readonly int SwashMaxId = Shader.PropertyToID("_SwashMax");
+        static readonly int UseRectId = Shader.PropertyToID("_UseRect");
+        static readonly int FoamStrengthId = Shader.PropertyToID("_FoamStrength");
         static readonly int UvRectId = Shader.PropertyToID("_UvRect");
-        static readonly int FadeHeightId = Shader.PropertyToID("_FadeHeight");
         static readonly int RiverMinYId = Shader.PropertyToID("_RiverMinY");
+        static readonly int FlowMinYId = Shader.PropertyToID("_FlowMinY");
+        static readonly int FlowMaxYId = Shader.PropertyToID("_FlowMaxY");
         static readonly int RiverMaxYId = Shader.PropertyToID("_RiverMaxY");
         static readonly int TerrainOriginId = Shader.PropertyToID("_TerrainOriginWS");
         static readonly int TerrainRightId = Shader.PropertyToID("_TerrainRightWS");
         static readonly int TerrainUpId = Shader.PropertyToID("_TerrainUpWS");
 
         public static SceneLand Create(Transform parent, PlatformData start, PlatformData end,
-            IList<PlatformData> allPlatforms, int totalSteps, ConstConfig config)
+            IList<PlatformData> allPlatforms, int totalSteps, ConstConfig config, string levelName = null)
         {
             if (parent == null || start == null || end == null)
             {
@@ -104,8 +180,59 @@ namespace GoldJump
             go.transform.SetParent(parent, false);
             var land = go.AddComponent<SceneLand>();
             land.Build(start, end, allPlatforms, totalSteps, config);
+            land.BuildStele(start, allPlatforms, config, levelName);
             return land;
         }
+
+        /// <summary>
+        /// 起点沙岸上、关首河岸台右侧立一块刻着关卡名字的石碑。
+        /// 开场镜头对准关首台和下一块台子的中点（GameManager.CameraFocus），关首台常在画面偏左下，
+        /// 所以按开场画面的范围把石碑整个收进屏幕里（同时仍立在沙岸上）。
+        /// </summary>
+        void BuildStele(PlatformData start, IList<PlatformData> allPlatforms, ConstConfig config, string levelName)
+        {
+            if (terrainCanvas == null || start == null)
+            {
+                return;
+            }
+
+            float x = start.ScreenWidthWorld * 0.5f + SteleSideGap;
+            float y = hayShoreY - SteleBelowShore;
+
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                // 开场画面中心：关首台与下一块台子中点，再抬高 cameraLookUp。
+                Vector2 logical = start.Center;
+                if (allPlatforms != null && allPlatforms.Count > 1 && allPlatforms[1] != null)
+                {
+                    logical = (start.Center + allPlatforms[1].Center) * 0.5f;
+                }
+
+                Vector3 focus = IsoWorld.ToWorld(logical) + Vector3.up * (config != null ? config.cameraLookUp : 0f);
+                Vector3 rel = focus - originWorld;
+                float camX = Vector3.Dot(rel, camRightWorld);
+                float camY = Vector3.Dot(rel, camUpWorld);
+                float halfH = cam.orthographicSize;
+                float halfW = halfH * Mathf.Max(0.3f, cam.aspect);
+                const float margin = 0.15f;
+
+                float maxX = camX + halfW - LevelStele.RightExtent - margin;
+                float minX = camX - halfW + LevelStele.LeftExtent + margin;
+                x = Mathf.Clamp(x, minX, Mathf.Max(minX, maxX));
+
+                // 底座不能低于画面底边；也不能高过沙岸边（至少在岸线下 0.3），否则就立到水里了。
+                float minY = camY - halfH + margin;
+                float maxY = hayShoreY - 0.3f;
+                y = Mathf.Clamp(Mathf.Max(y, minY), float.MinValue, maxY);
+            }
+
+            LevelStele.Create(terrainCanvas, x, y, levelName);
+        }
+
+        /// <summary>石碑底座中心离关首台右边缘的水平距离、离起点岸线往下的距离（世界单位）。</summary>
+        const float SteleSideGap = 0.95f;
+        const float SteleBelowShore = 0.6f;
 
         void Build(PlatformData start, PlatformData end, IList<PlatformData> allPlatforms, int totalSteps, ConstConfig config)
         {
@@ -135,14 +262,13 @@ namespace GoldJump
             float pathHeight = Mathf.Max(1f, endLocal.y);
             RiverLength = pathHeight;
 
-            // 垂直布局：下方干草陆地 → 中间河流 → 上方青草陆地。
-            // 两条岸线分别在关首 / 关尾河岸台的中心线上：河岸台一半在陆地、一半探入河面，
-            // 所有普通台子的屏幕投影都严格落在两条岸线之间（PlatformGenerator 生成时约束），只会生成在河流里。
-            hayShoreY = 0f;
-            grassShoreY = Mathf.Max(0.8f, pathHeight);
-            riverBottomY = hayShoreY + HayBankHeight; // 干草岸线泥土带的顶边，也是可见河面的下边界
+            // 垂直布局：下方 land_down 陆地 → 中间河流 → 上方 land_up 陆地。
+            // 关首 / 关尾河岸台都立在河里，两条岸线分别在关首台前方、关尾台后方，留出一段河面。
+            hayShoreY = StartShoreOffset(start, config);
+            grassShoreY = Mathf.Max(0.8f, pathHeight) + EndShoreOffset(end, config);
+            riverBottomY = hayShoreY + HayBankHeight; // 下方沙土岸边以上，才是完整可见的河面
             RiverWidth = Mathf.Max(0.8f, grassShoreY - riverBottomY);
-            FlowSpeed = 0.95f;
+            FlowSpeed = 0.42f; // 河心流速；两岸约 0.07
 
             // 横向覆盖范围：按所有台子的屏幕水平分布 + 视野宽度余量。
             float minX = 0f;
@@ -166,108 +292,102 @@ namespace GoldJump
             float coverWidth = Mathf.Max(viewWidth, coverRight - coverLeft) + 2f;
             float coverCenterX = (coverLeft + coverRight) * 0.5f;
 
-            // 镜像平铺的重复周期取约 0.85 个屏幕宽，减少画面里出现多个镜像对称轴的频率。
-            LandTileWorld = viewWidth * 0.85f;
-            WaterTileWorld = Mathf.Max(2.4f, viewWidth * 0.62f);
+            // 资源图水平方向镜像平铺：一个周期 = 图正、反各一次，所以周期 = 2 × 显示宽度。
+            float mirrorPeriod = LandImageWorld * 2f;
+            LandTileWorld = LandImageWorld;
+            WaterTileWorld = LandImageWorld;
 
             AssetLibrary library = AssetLibrary.Instance;
             Material landFillMaterial = library != null ? library.landFillMaterial : null;
             Material riverFillMaterial = library != null ? library.riverFillMaterial : null;
-            // 陆地直接使用 Sticker 下的新资源原图（grass / hay），材质变更后无需重新生成任何中间贴图；
-            // 只有资产索引缺失时才回退到旧的预处理贴图。
-            Sprite haySprite = library != null ? (library.hay != null ? library.hay : library.haySeamlessSprite) : null;
-            Sprite grassSprite = library != null ? (library.grass != null ? library.grass : library.grassSeamlessSprite) : null;
+            Sprite landUp = library != null ? library.landUp : null;
+            Sprite landDown = library != null ? library.landDown : null;
+            Sprite riverSprite = library != null ? library.river : null;
             Sprite waterSeamless = library != null ? library.waterSeamlessSprite : null;
-            bool grassIsOriginal = library != null && library.grass != null;
 
-            // ---------------------------------------------------------------- 1. 中间河流（单个 Quad，世界坐标无缝平铺，自左向右流动）
-            // 河流只铺在两条岸线之间，并向两侧陆地各多延伸 0.35（绘制在陆地之下，被不透明的陆地完全盖住，
-            // 避免岸线处出现 1 像素缝隙；陆地范围里看不到任何河水）。
-            Transform riverGo = CreateFillQuad("RiverFill", riverFillMaterial, waterSeamless,
-                coverCenterX, hayShoreY - 0.35f, grassShoreY + 0.35f, coverWidth, 1, WaterTileWorld, waterSeamless != null);
+            // ---------------------------------------------------------------- 1. 中间河流（单个 Quad，世界坐标平铺，自左向右流动）
+            // 河流铺在两条岸线之间，并向两侧各多铺一点：两侧陆地资源图的透明岸边下面要能看到河水。
+            bool riverFromSticker = riverSprite != null;
+            Sprite waterSprite = riverFromSticker ? riverSprite : waterSeamless;
+            Transform riverGo = CreateFillQuad("RiverFill", riverFillMaterial, waterSprite,
+                coverCenterX, hayShoreY - 0.45f, grassShoreY + 0.45f, coverWidth, 1, WaterTileWorld, waterSprite != null);
             if (riverGo != null && riverFillMaterial != null)
             {
-                // 水面流动方向：从左到右（Shader 直接按屏幕水平 +X 向右滚动 UV 与高光）。
-                // 把可见河面的上下边界传给 Shader：只在河面内叠加靠岸浅水渐变与沿岸泡沫水线，增加河岸层次。
-                ApplyRiverShore(riverGo.GetComponent<SpriteRenderer>(), riverBottomY, grassShoreY);
+                var block = new MaterialPropertyBlock();
+                SpriteRenderer r = riverGo.GetComponent<SpriteRenderer>();
+                r.GetPropertyBlock(block);
+                if (riverFromSticker)
+                {
+                    // 只取 river 图中完全不透明的水面区域重复平铺（接缝在 Shader 里交叉淡化），一格 = 显示尺寸。
+                    float regionHeight = (RiverVMax - RiverVMin) * LandImageWorld;
+                    block.SetFloat(UseRectId, 1f);
+                    block.SetVector(UvRectId, new Vector4(0f, RiverVMin, 1f, RiverVMax));
+                    block.SetVector(TileSizeId, new Vector4(LandImageWorld, regionHeight, 0f, 0f));
+                }
+                else
+                {
+                    block.SetFloat(UseRectId, 0f);
+                }
+
+                // 岸边的泡沫由两侧陆地沿资源图自带的不规则岸边绘制，河流自身不再画平直的岸线泡沫。
+                block.SetFloat(RiverMinYId, -1000f);
+                block.SetFloat(RiverMaxYId, -1000f);
+                // 流速按两条岸线之间的位置分布：河心快、两岸慢。
+                block.SetFloat(FlowMinYId, hayShoreY);
+                block.SetFloat(FlowMaxYId, grassShoreY);
+                r.SetPropertyBlock(block);
             }
 
-            // ---------------------------------------------------------------- 2. 下方干草陆地（单个 Quad，岸线在 hayShoreY，向屏幕下方铺到视野外）
-            // 使用新 hay 原图裁掉底部/右侧水印后的区域镜像平铺，按原图像素比例平铺不拉伸。
+            // ---------------------------------------------------------------- 2. 下方起点陆地 land_down
+            // 剖面带：整张图按原比例铺，图里沙土岸边（DownShoreV 那一行）压在起点岸线上；河水会缓慢冲上岸边再退回。
+            float downStripBottom = hayShoreY - DownShoreV * LandImageWorld;
+            float downStripTop = hayShoreY + (DownEdgeHighestV - DownShoreV) * LandImageWorld + 0.25f;
+            Transform downStrip = CreateFillQuad("Land_Down_Shore", landFillMaterial, landDown,
+                coverCenterX, downStripBottom, downStripTop, coverWidth, 6, LandImageWorld, landDown != null);
+            if (downStrip != null)
+            {
+                ApplyShoreStrip(downStrip.GetComponent<SpriteRenderer>(), landDown, mirrorPeriod, hayShoreY, -1f, DownShoreV, true, 0.45f);
+            }
+
+            // 内部填充：从剖面带底边往下，镜像平铺图中完全不透明的沙土区域，铺到视野外。
             float hayBottom = -viewHeight * 2.5f - 3f;
-            float hayTileX = LandTileWorld * HaySourceUMax;
-            float hayTileY = LandTileWorld * (1f - SourceCropBottomV);
-            var hayUvRect = new Vector4(0f, SourceCropBottomV, HaySourceUMax, 1f);
-            Transform hayGo = CreateFillQuad("LandFill_Hay", landFillMaterial, haySprite,
-                coverCenterX, hayBottom, hayShoreY + 0.15f, coverWidth, 6, LandTileWorld, haySprite != null);
-            if (hayGo != null)
+            Transform downFill = CreateFillQuad("Land_Down_Fill", landFillMaterial, landDown,
+                coverCenterX, hayBottom, downStripBottom + 0.01f, coverWidth, 6, LandImageWorld, landDown != null);
+            if (downFill != null)
             {
-                var r = hayGo.GetComponent<SpriteRenderer>();
-                ApplyLandFill(r, haySprite, 0, new Vector2(hayTileX, hayTileY), hayShoreY, -1f, 0f, hayUvRect, 0f);
+                ApplyInnerFill(downFill.GetComponent<SpriteRenderer>(), landDown, mirrorPeriod,
+                    DownFillVMax * LandImageWorld * 2f, downStripBottom, -1f, new Vector4(0f, 0f, 1f, DownFillVMax));
             }
 
-            // 干草岸线泥土剖面带：取 grass 贴图底部的泥土层铺在干草岸线上方（与青草岸线同款剖面，高度更矮），
-            // 让下方陆地与河面之间也有“陆地顶面 → 泥土层 → 浅水/泡沫 → 河水”的层次，而不是平直一条线直接贴水。
-            if (grassIsOriginal)
+            // ---------------------------------------------------------------- 3. 上方终点陆地 land_up
+            // 剖面带：整张图按原比例铺，崖壁底部的透明边缘（UpShoreV 那一行）压在终点岸线上，崖脚下露出河水。
+            float upStripBottom = grassShoreY - (UpShoreV - UpEdgeLowestV) * LandImageWorld - 0.25f;
+            float upStripTop = grassShoreY + (1f - UpShoreV) * LandImageWorld;
+            Transform upStrip = CreateFillQuad("Land_Up_Shore", landFillMaterial, landUp,
+                coverCenterX, upStripBottom, upStripTop, coverWidth, 6, LandImageWorld, landUp != null);
+            if (upStrip != null)
             {
-                float soilKeptV = SoilLayerTopV - SourceCropBottomV;
-                var hayBankUvRect = new Vector4(0f, SourceCropBottomV, 1f, SoilLayerTopV);
-                float hayBankTileX = HayBankHeight / soilKeptV; // 保持原图像素宽高比
-                Transform hayBankGo = CreateFillQuad("LandFill_HayBank", landFillMaterial, grassSprite,
-                    coverCenterX, hayShoreY - 0.15f, hayShoreY + HayBankHeight, coverWidth, 6, HayBankHeight, true);
-                if (hayBankGo != null)
-                {
-                    var r = hayBankGo.GetComponent<SpriteRenderer>();
-                    ApplyLandFill(r, grassSprite, 2, new Vector2(hayBankTileX, HayBankHeight),
-                        hayShoreY, 1f, HayBankHeight, hayBankUvRect, 0f);
-                }
+                ApplyShoreStrip(upStrip.GetComponent<SpriteRenderer>(), landUp, mirrorPeriod, grassShoreY, 1f, UpShoreV, false, 0.7f);
             }
 
-            // ---------------------------------------------------------------- 3. 上方青草陆地：岸线剖面带 + 草地内部填充
-            // 岸线带使用新 grass 原图（裁掉底部水印）：底部是层次感泥土，紧贴岸线；上部是草地，
-            // 高度 GrassBankWorldSize 让泥土层只比河面高出一点；水平镜像平铺覆盖整幅画面。
-            float grassBankTop = grassShoreY + (grassIsOriginal ? GrassBankWorldSize : 0f);
-            if (grassIsOriginal)
-            {
-                float grassKeptV = 1f - SourceCropBottomV;
-                var bankUvRect = new Vector4(0f, SourceCropBottomV, 1f, 1f);
-                float bankTileX = GrassBankWorldSize / grassKeptV; // 保持原图像素宽高比
-                Transform bankGo = CreateFillQuad("LandFill_GrassBank", landFillMaterial, grassSprite,
-                    coverCenterX, grassShoreY - 0.15f, grassBankTop, coverWidth, 6, GrassBankWorldSize, true);
-                if (bankGo != null)
-                {
-                    var r = bankGo.GetComponent<SpriteRenderer>();
-                    ApplyLandFill(r, grassSprite, 2, new Vector2(bankTileX, GrassBankWorldSize),
-                        grassShoreY, 1f, GrassBankWorldSize, bankUvRect, 0f);
-                }
-            }
-
-            // 草地内部填充：只采样新 grass 图上方纯草区域（不含泥土剖面，也不含水印）。
-            // 岸线带高度降低后它的顶边会出现在画面里：填充层向下与岸线带草地部分交叠 GrassFillFade 并做 alpha 羽化，
-            // 交叠区下面是不透明的岸线带陆地，因此看不出拼接缝，也不会透出河水。
+            // 内部填充：从剖面带顶边往上，镜像平铺图中完全不透明的草地区域，铺到视野外。
             float grassTop = endLocal.y + viewHeight * 2.5f + 3f;
-            if (grassTop > grassBankTop + 0.01f)
+            if (grassTop > upStripTop + 0.01f)
             {
-                float fade = grassIsOriginal ? GrassFillFade : 0f;
-                var fillUvRect = new Vector4(0f, GrassOnlyVMin, 1f, 1f);
-                var fillTile = new Vector2(LandTileWorld, LandTileWorld * (1f - GrassOnlyVMin));
-                Transform grassGo = CreateFillQuad("LandFill_Grass", landFillMaterial, grassSprite,
-                    coverCenterX, grassBankTop - fade, grassTop, coverWidth, 7, LandTileWorld, grassSprite != null);
-                if (grassGo != null)
+                Transform upFill = CreateFillQuad("Land_Up_Fill", landFillMaterial, landUp,
+                    coverCenterX, upStripTop - 0.01f, grassTop, coverWidth, 6, LandImageWorld, landUp != null);
+                if (upFill != null)
                 {
-                    var r = grassGo.GetComponent<SpriteRenderer>();
-                    ApplyLandFill(r, grassSprite, grassIsOriginal ? 1 : 0, fillTile,
-                        grassBankTop - fade, 1f, 0f, fillUvRect, fade);
+                    ApplyInnerFill(upFill.GetComponent<SpriteRenderer>(), landUp, mirrorPeriod,
+                        (1f - UpFillVMin) * LandImageWorld * 2f, upStripTop, 1f, new Vector4(0f, UpFillVMin, 1f, 1f));
                 }
             }
-
-            // 陆地与河流直接衔接：不叠加岸壁/湿沙/浅水/泡沫过渡层，岸线的层次感由新 grass 资源图自带的泥土层表现；
-            // 两侧陆地严格裁切且不透明，河水只存在于两条岸线之间。
-
             float camX;
             float camY;
             CameraCanvasLocal(out camX, out camY);
             BuildFlowRipples(totalSteps, camX, camY);
+            // 河里游来游去的鱼影：只在两岸之间、离岸边留一点距离的河面里活动，随河心水流漂一点。
+            FishShadowEffect.Attach(terrainCanvas, riverBottomY + 0.3f, grassShoreY - 0.35f, FlowSpeed * 0.25f, totalSteps * 131 + 17, config);
             KeepTerrainInFront();
         }
 
@@ -335,8 +455,8 @@ namespace GoldJump
             return go.transform;
         }
 
-        void ApplyLandFill(SpriteRenderer renderer, Sprite tileSprite, int fillMode, Vector2 tileWorld,
-            float shoreY, float landDirY, float bankHeight, Vector4 uvRect, float fadeHeight)
+        /// <summary>岸边剖面带：整张资源图按原比例铺，edgeV 那一行压在岸线 shoreY 上；swash = 河水冲上岸边；foamStrength = 靠水一侧泡沫强度。</summary>
+        void ApplyShoreStrip(SpriteRenderer renderer, Sprite sprite, float mirrorPeriod, float shoreY, float landDirY, float edgeV, bool swash, float foamStrength)
         {
             if (renderer == null)
             {
@@ -345,22 +465,26 @@ namespace GoldJump
 
             var block = new MaterialPropertyBlock();
             renderer.GetPropertyBlock(block);
-            if (tileSprite != null)
+            if (sprite != null)
             {
-                block.SetTexture("_MainTex", tileSprite.texture);
+                block.SetTexture("_MainTex", sprite.texture);
             }
 
-            block.SetVector(TileSizeId, new Vector4(tileWorld.x, tileWorld.y, 0f, 0f));
+            block.SetFloat(FillModeId, 1f);
+            block.SetVector(TileSizeId, new Vector4(mirrorPeriod, mirrorPeriod, 0f, 0f));
             block.SetFloat(ShoreYId, shoreY);
             block.SetFloat(LandDirYId, landDirY);
-            block.SetFloat(FillModeId, fillMode);
-            block.SetFloat(BankHeightId, bankHeight);
-            block.SetVector(UvRectId, uvRect);
-            block.SetFloat(FadeHeightId, fadeHeight);
+            block.SetFloat(EdgeVId, edgeV);
+            block.SetFloat(ImageHeightId, LandImageWorld);
+            block.SetFloat(SwashId, swash ? 1f : 0f);
+            block.SetFloat(SwashMaxId, SwashMaxReach);
+            block.SetFloat(FoamStrengthId, foamStrength);
             renderer.SetPropertyBlock(block);
         }
 
-        void ApplyRiverShore(SpriteRenderer renderer, float bottomShoreY, float topShoreY)
+        /// <summary>陆地内部填充：从 startY 向远离河面的方向（landDirY）镜像平铺 uvRect（资源图中完全不透明的区域）。</summary>
+        void ApplyInnerFill(SpriteRenderer renderer, Sprite sprite, float mirrorPeriod, float fillPeriod,
+            float startY, float landDirY, Vector4 uvRect)
         {
             if (renderer == null)
             {
@@ -369,11 +493,18 @@ namespace GoldJump
 
             var block = new MaterialPropertyBlock();
             renderer.GetPropertyBlock(block);
-            block.SetFloat(RiverMinYId, bottomShoreY);
-            block.SetFloat(RiverMaxYId, topShoreY);
+            if (sprite != null)
+            {
+                block.SetTexture("_MainTex", sprite.texture);
+            }
+
+            block.SetFloat(FillModeId, 0f);
+            block.SetVector(TileSizeId, new Vector4(mirrorPeriod, Mathf.Max(0.01f, fillPeriod), 0f, 0f));
+            block.SetFloat(ShoreYId, startY);
+            block.SetFloat(LandDirYId, landDirY);
+            block.SetVector(UvRectId, uvRect);
             renderer.SetPropertyBlock(block);
         }
-
         void BuildFlowRipples(int steps, float camX, float camY)
         {
             Sprite ringSprite = SpriteFactory.Ring;
@@ -423,7 +554,12 @@ namespace GoldJump
             float minY = Mathf.Max(bottom, centerY - halfBand);
             float maxY = Mathf.Min(top, centerY + halfBand);
             ripple.Y = Mathf.Lerp(minY, Mathf.Max(minY, maxY), (float)rng.NextDouble());
-            ripple.Speed = Mathf.Lerp(0.75f, 1.35f, (float)rng.NextDouble());
+            // 水面漂流波纹的速度跟河水一致：河心快、靠岸慢（与 RiverFill.shader 的 FlowSpeedAt 同一条剖面）。
+            float span = Mathf.Max(0.5f, grassShoreY - hayShoreY);
+            float d = Mathf.Min(ripple.Y - hayShoreY, grassShoreY - ripple.Y);
+            float ramp = Mathf.Max(0.3f, Mathf.Min(span * 0.5f, 3f));
+            float profile = Mathf.Pow(Mathf.Sin(Mathf.Clamp01(d / ramp) * Mathf.PI * 0.5f), 0.85f);
+            ripple.Speed = Mathf.Lerp(0.07f, 0.42f, profile) * Mathf.Lerp(0.85f, 1.15f, (float)rng.NextDouble());
             ripple.Size = Mathf.Lerp(0.30f, 0.60f, (float)rng.NextDouble());
             ripple.Duration = Mathf.Lerp(1.5f, 2.4f, (float)rng.NextDouble());
             ripple.Phase = Mathf.Lerp(0f, Mathf.PI * 2f, (float)rng.NextDouble());

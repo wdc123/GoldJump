@@ -296,7 +296,7 @@ namespace GoldJump
             }
         }
 
-        /// <summary>关首陆地上小羊的起点（屏幕下方，河岸台后方）。</summary>
+        /// <summary>关首陆地上小羊的起点（屏幕下方，关首台前面那段河面再往下的沙土岸上）。</summary>
         Vector2 GetStartLandPosition(PlatformData platform)
         {
             if (platform == null)
@@ -306,12 +306,16 @@ namespace GoldJump
 
             Vector2 toCamera = ConfigLoader.ToCameraLogical(Config);
             float offset = platform.OuterRadiusWorld + 1.5f;
+            // 起点岸线在关首台前方的河面之外，小羊要站在岸线以下 0.75 的沙土上，不能站在水里。
+            float landDown = -SceneLand.StartShoreOffset(platform, Config) + 0.75f;
+            float perUnit = Mathf.Max(0.05f, ConfigLoader.ScreenUpPerLogical(Config));
+            offset = Mathf.Max(offset, landDown / perUnit);
             return platform.Center + toCamera * offset;
         }
 
         /// <summary>
         /// 关尾陆地上小羊的落点（屏幕上方，河岸台前方）。
-        /// 青草岸线处有一条带层次感泥土的剖面带（SceneLand.GrassSoilHeight），落点必须在泥土层之上的草地区域。
+        /// 终点岸线（关尾台后方，SceneLand.EndShoreOffset）处是 land_up 的泥土崖壁（高 SceneLand.GrassSoilHeight），落点必须在崖壁之上的草地区域。
         /// </summary>
         Vector2 GetEndLandPosition(PlatformData platform)
         {
@@ -323,7 +327,7 @@ namespace GoldJump
             Vector2 toCamera = ConfigLoader.ToCameraLogical(Config);
             float ground = platform.OuterRadiusWorld + 1.5f;
             float screenUp = toCamera.magnitude > 0f ? ground * ConfigLoader.ScreenUpPerLogical(Config) : 0f;
-            float grassEdge = SceneLand.GrassSoilHeight + 0.35f;
+            float grassEdge = SceneLand.EndShoreOffset(platform, Config) + SceneLand.GrassSoilHeight + 0.35f;
             if (screenUp < grassEdge)
             {
                 float perUnit = Mathf.Max(0.05f, ConfigLoader.ScreenUpPerLogical(Config));
@@ -494,7 +498,7 @@ namespace GoldJump
             generator.Initialize(platformRoot, currentLevelIndex);
             // 用 Sticker 的 river 贴图沿“起点河岸台 → 终点河岸台”铺出整条河道（长度按本关台子数延伸）。
             SceneLand.Create(platformRoot, generator.LevelStart, generator.LevelEnd, generator.AllPlatforms,
-                generator.LevelTotalSteps, Config);
+                generator.LevelTotalSteps, Config, CurrentLevelName());
 
             currentPlatform = generator.Current;
             targetPlatform = generator.NextTarget;
@@ -991,16 +995,15 @@ namespace GoldJump
             step++;
             ConsumeStepBuff();
 
-            // 落到由能量条充满产生的金色台子时，消耗之前充满的能量条，再用本次得分重新充能。
+            // 落到由能量条充满产生的金色台子时，消耗之前充满的能量条；这一跳的得分不给能量条充能（从 0 开始，下一跳再充）。
+            // 小羊在其它台子上得分时为能量条充能；充满后下一个出现的普通台子变成金色台子（下一个是终点河岸台则不出金台）。
+            // 能量条在充满后保持满的状态，直到落到这块金色台子上才清空。
+            int energyMax = EnergyMax;
             if (targetPlatform.IsGold)
             {
                 energy = 0;
             }
-
-            // 小羊增加的分数为能量条充能；充满后下一个出现的普通台子变成金色台子（下一个是终点河岸台则不出金台）。
-            // 能量条在充满后保持满的状态，直到落到这块金色台子上才清空。
-            int energyMax = EnergyMax;
-            if (energyMax > 0)
+            else if (energyMax > 0)
             {
                 energy = Mathf.Min(energyMax, energy + gain);
             }
@@ -1623,6 +1626,13 @@ namespace GoldJump
                 int levelId = generator != null ? generator.CurrentLevelId : 1;
                 ui.SetHud(score, bestScore, combo, BuildBuffText(), levelId, step, energy, EnergyMax);
             }
+        }
+
+        /// <summary>当前关卡名字（BarrierConfig.Name），刻在起点石碑上。</summary>
+        string CurrentLevelName()
+        {
+            return barriers != null && currentLevelIndex >= 0 && currentLevelIndex < barriers.Count
+                && barriers[currentLevelIndex] != null ? barriers[currentLevelIndex].Name : null;
         }
 
         /// <summary>当前关卡的能量条上限（BarrierConfig.energyMax）。</summary>

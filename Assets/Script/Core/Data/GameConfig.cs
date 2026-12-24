@@ -26,6 +26,8 @@ namespace GoldJump
     public class BarrierConfig
     {
         public int Id;
+        /// <summary>关卡名字，刻在起点沙岸的石碑上（LevelStele）。</summary>
+        public string Name;
         public int pfTotalNum;
         public float scaleReduceMin;
         public float scaleReduceMax;
@@ -518,6 +520,17 @@ namespace GoldJump
             Require(errors, c.pawnBlinkIntervalMax >= c.pawnBlinkIntervalMin, "pawnBlinkIntervalMax 不能小于 pawnBlinkIntervalMin");
             Require(errors, c.pawnBlinkTime >= 0.03f && c.pawnBlinkTime < c.pawnBlinkIntervalMin,
                 "pawnBlinkTime 必须 ≥ 0.03 且小于 pawnBlinkIntervalMin");
+            Require(errors, c.riverExtraDepth >= 0f && c.riverExtraDepth <= 1.5f, "riverExtraDepth 必须在 0 ~ 1.5 之间");
+            Require(errors, c.startShoreGap >= 0f && c.startShoreGap <= 3f, "startShoreGap 必须在 0 ~ 3 之间");
+            Require(errors, c.endShoreGap >= 0f && c.endShoreGap <= 3f, "endShoreGap 必须在 0 ~ 3 之间");
+            Require(errors, c.fishCount >= 0 && c.fishCount <= 30, "fishCount 必须在 0 ~ 30 之间");
+            Color fishColor;
+            Require(errors, c.fishCount <= 0 || (!string.IsNullOrEmpty(c.fishColor) && ColorUtility.TryParseHtmlString(c.fishColor.Trim(), out fishColor)),
+                "fishColor 必须是十六进制颜色，如 #0A292F");
+            Require(errors, c.fishAlphaMin >= 0f && c.fishAlphaMax <= 1f && c.fishAlphaMin <= c.fishAlphaMax, "fishAlphaMin / fishAlphaMax 必须在 0 ~ 1 且最小值不大于最大值");
+            Require(errors, c.fishSizeMin > 0f && c.fishSizeMin <= c.fishSizeMax, "fishSizeMin 必须 > 0 且不大于 fishSizeMax");
+            Require(errors, c.fishSpeedSmall >= 0f && c.fishSpeedLarge >= 0f, "fishSpeedSmall / fishSpeedLarge 不能小于 0");
+            Require(errors, c.fishLifeMin >= 2.5f && c.fishLifeMin <= c.fishLifeMax, "fishLifeMin 必须 ≥ 2.5（淡入淡出要 2.7 秒）且不大于 fishLifeMax");
             Require(errors, c.lightIntensity >= 0.1f, "lightIntensity 必须 ≥ 0.1");
             Require(errors, c.shadowStrength >= 0f && c.shadowStrength <= 1f, "shadowStrength 必须在 0~1");
             Require(errors, c.bgmVolume >= 0f && c.bgmVolume <= 1f, "bgmVolume 必须在 0~1");

@@ -85,6 +85,19 @@ namespace GoldJump
             "pawnBlinkIntervalMin",
             "pawnBlinkIntervalMax",
             "pawnBlinkTime",
+            "riverExtraDepth",
+            "startShoreGap",
+            "endShoreGap",
+            "fishCount",
+            "fishColor",
+            "fishAlphaMin",
+            "fishAlphaMax",
+            "fishSizeMin",
+            "fishSizeMax",
+            "fishSpeedSmall",
+            "fishSpeedLarge",
+            "fishLifeMin",
+            "fishLifeMax",
         };
 
         /// <summary>存档/配置版本号（表中值：V1.0.1）</summary>
@@ -186,7 +199,7 @@ namespace GoldJump
         /// <summary>河流水面高度Y（台身没入水中的位置，也是棋子落水高度）（表中值：-0.8）</summary>
         public float groundY;
 
-        /// <summary>棋子整体大小倍率(同时作用于内置3D棋子和棋子贴图)（表中值：0.6）</summary>
+        /// <summary>棋子整体大小倍率(同时作用于内置3D棋子和棋子贴图)（表中值：0.7）</summary>
         public float pawnScale;
 
         /// <summary>主光欧拉X（表中值：50）</summary>
@@ -276,7 +289,7 @@ namespace GoldJump
         /// <summary>台子从天而降的下落时长(秒)（表中值：0.55）</summary>
         public float platformDropTime;
 
-        /// <summary>台子落水时水浪冲击强度(0为不播放)（表中值：0.35）</summary>
+        /// <summary>台子落水时水浪冲击强度(0为不播放)（表中值：0.45）</summary>
         public float waterImpactStrength;
 
         /// <summary>转发分享标题({score} 替换为历史最高分)（表中值：我在跳台子上拿到了 {score} 分，来挑战我吧！）</summary>
@@ -293,5 +306,44 @@ namespace GoldJump
 
         /// <summary>每次眨眼闭眼持续时间(秒)（表中值：0.12）</summary>
         public float pawnBlinkTime;
+
+        /// <summary>河水水位加深量(世界单位):所有台子的水线在groundY基础上再抬高多少,越大台身淹得越深（表中值：0.25）</summary>
+        public float riverExtraDepth;
+
+        /// <summary>关首台台身入水处到下方起点沙岸的距离(世界单位):越小起点台离岸越近（表中值：0.35）</summary>
+        public float startShoreGap;
+
+        /// <summary>关尾台台面后沿到上方终点崖脚的距离(世界单位):越小终点台离岸越近（表中值：0）</summary>
+        public float endShoreGap;
+
+        /// <summary>河里同时游动的鱼影数量(0为不显示)（表中值：7）</summary>
+        public int fishCount;
+
+        /// <summary>鱼影颜色(十六进制RGB,如#0A292F)（表中值：#0A292F）</summary>
+        public string fishColor;
+
+        /// <summary>最小的鱼影不透明度(0~1,小鱼更浅)（表中值：0.16）</summary>
+        public float fishAlphaMin;
+
+        /// <summary>最大的鱼影不透明度(0~1,大鱼更深)（表中值：0.3）</summary>
+        public float fishAlphaMax;
+
+        /// <summary>鱼影最小身长(世界单位)（表中值：0.35）</summary>
+        public float fishSizeMin;
+
+        /// <summary>鱼影最大身长(世界单位)（表中值：1.15）</summary>
+        public float fishSizeMax;
+
+        /// <summary>最小的鱼的游速(世界单位/秒,小鱼游得快)（表中值：0.55）</summary>
+        public float fishSpeedSmall;
+
+        /// <summary>最大的鱼的游速(世界单位/秒,大鱼游得慢)（表中值：0.22）</summary>
+        public float fishSpeedLarge;
+
+        /// <summary>每条鱼影出现后游动的最短时间(秒),之后淡出换位置（表中值：7）</summary>
+        public float fishLifeMin;
+
+        /// <summary>每条鱼影出现后游动的最长时间(秒)（表中值：15）</summary>
+        public float fishLifeMax;
     }
 }

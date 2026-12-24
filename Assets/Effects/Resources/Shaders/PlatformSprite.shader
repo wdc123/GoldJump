@@ -1,5 +1,6 @@
 // 台子贴图（被河水淹没一部分）。每块台子用两个 SpriteRenderer、两个材质绘制：
-//   _Part = 0：水下部分，渲染队列排在水面之前，之后被半透明水面覆盖，透过水面清晰可见，并加水色和轻微晃动；
+//   _Part = 0：水下部分，画在河面之上（sortingOrder 3），模拟清澈河水里看到的台身：加水色、轻微晃动，
+//              越深越淡并融进水色（_UnderwaterFade 深度处完全看不见）；
 //   _Part = 1：水上部分，渲染队列排在水面之后，不被水面覆盖。
 // 不依赖深度写入/读取，WebGL（微信小游戏）上表现一致。
 // 水线：贴图是正对相机的平面，直接按高度切会是一条水平直线。这里按台身前沿的形状把水线弯下去
@@ -11,9 +12,11 @@ Shader "GoldJump/PlatformSprite"
         [PerRendererData] _MainTex ("Sprite Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Part ("Part (0 underwater, 1 above water)", Float) = 1
-        _UnderwaterTint ("Underwater Tint", Color) = (0.68, 0.86, 0.95, 1)
-        _UnderwaterFade ("Underwater Fade Depth", Float) = 0.9
+        _UnderwaterTint ("Underwater Tint", Color) = (0.74, 0.92, 0.94, 1)
+        _UnderwaterWater ("Underwater Water Color", Color) = (0.30, 0.62, 0.64, 1)
+        _UnderwaterFade ("Underwater Fade Depth", Float) = 0.75
         _UnderwaterDarken ("Underwater Darken At Depth", Range(0, 1)) = 0.25
+        _UnderwaterAlpha ("Underwater Alpha Near Surface", Range(0, 1)) = 0.78
         _WobbleAmount ("Underwater Wobble", Float) = 0.004
         _FoamColor ("Waterline Foam Color", Color) = (0.95, 0.99, 1, 1)
         _FoamWidth ("Waterline Foam Width", Float) = 0.035
@@ -21,6 +24,9 @@ Shader "GoldJump/PlatformSprite"
         [PerRendererData] _WaterlineCurve ("Waterline Curve (world Y)", Float) = 0.15
         [PerRendererData] _WaterlineV ("Waterline V Shape (0 ellipse, 1 V)", Float) = 0
         [PerRendererData] _LevelOffset ("Sprite Plane Level Offset", Float) = 0
+        // 贴图底边的世界 Y：水下部分在底边以上 _BottomFadeHeight 内淡出，底边轮廓不会透过水面露出来。
+        [PerRendererData] _BottomY ("Sprite Bottom World Y", Float) = -1000
+        _BottomFadeHeight ("Bottom Fade Height", Float) = 0.3
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
         [HideInInspector] _Flip ("Flip", Vector) = (1, 1, 1, 1)
     }
@@ -56,6 +62,8 @@ Shader "GoldJump/PlatformSprite"
             fixed4 _RendererColor;
             float _Part;
             fixed4 _UnderwaterTint;
+            fixed4 _UnderwaterWater;
+            float _UnderwaterAlpha;
             float _UnderwaterFade;
             float _UnderwaterDarken;
             float _WobbleAmount;
@@ -64,6 +72,8 @@ Shader "GoldJump/PlatformSprite"
             float _WaterlineCurve;
             float _WaterlineV;
             float _LevelOffset;
+            float _BottomY;
+            float _BottomFadeHeight;
 
             // 出图规范：顶面宽度占贴图宽度 60%，水平居中。
             static const float TopHalfWidthUv = 0.3;
@@ -130,6 +140,10 @@ Shader "GoldJump/PlatformSprite"
                 {
                     float fade = saturate(depth / max(_UnderwaterFade, 0.01));
                     c.rgb *= lerp(_UnderwaterTint.rgb, _UnderwaterTint.rgb * (1 - _UnderwaterDarken), fade);
+                    // 越深越融进水色、越透明，到 _UnderwaterFade 深度处完全看不见（底边不会露出来）。
+                    c.rgb = lerp(c.rgb, _UnderwaterWater.rgb, fade * 0.6);
+                    c.a *= _UnderwaterAlpha * (1 - smoothstep(0.0, 1.0, fade));
+                    c.a *= smoothstep(_BottomY, _BottomY + max(_BottomFadeHeight, 0.01), i.worldPos.y);
                 }
                 else
                 {

@@ -177,9 +177,10 @@ namespace GoldJump
         // 波浪参数：水面和台身水线共用（RiverCommon.cginc）。
         /// <summary>相机缺失时的兜底水流方向（世界 xz）：默认相机下的屏幕右方。</summary>
         static readonly Vector3 FallbackFlowDirection = new Vector3(0.7071f, 0f, 0.7071f);
-        const float WaveAmplitude = 0.06f;
+        /// <summary>波浪幅度（平缓水面）。PlatformView 计算水线最低处时也会用到。</summary>
+        public const float WaveAmplitude = 0.04f;
         const float WaveLength = 2.6f;
-        const float WaveSpeed = 1.4f;
+        const float WaveSpeed = 0.8f;
 
         /// <summary>水流方向：屏幕从左往右，即相机右方在水平面上的投影。</summary>
         static Vector3 FlowDirection()

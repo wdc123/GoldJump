@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace GoldJump
@@ -18,8 +18,14 @@ namespace GoldJump
         public Sprite sheepOpenEye;
         public Sprite sheepCloseEye;
         public Sprite river;
-        public Sprite grass;
-        public Sprite hay;
+        [Tooltip("上方终点陆地 Sticker/land_up")]
+        public Sprite landUp;
+        [Tooltip("下方起点陆地 Sticker/land_down")]
+        public Sprite landDown;
+        [Tooltip("起点沙岸上的关首石碑 Sticker/stele（正面刻关卡名字）")]
+        public Sprite stele;
+        [Tooltip("河里的鱼影 Sticker/fish")]
+        public Sprite fish;
         public Sprite[] items;
         public Sprite[] platforms;
 
@@ -121,8 +127,10 @@ namespace GoldJump
             AddSticker("sheep_open_eye", sheepOpenEye);
             AddSticker("sheep_close_eye", sheepCloseEye);
             AddSticker("river", river);
-            AddSticker("grass", grass);
-            AddSticker("hay", hay);
+            AddSticker("land_up", landUp);
+            AddSticker("land_down", landDown);
+            AddSticker("stele", stele);
+            AddSticker("fish", fish);
 
             if (items != null)
             {

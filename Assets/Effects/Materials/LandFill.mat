@@ -29,17 +29,30 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _EdgeV: 0.5
     - _EdgeWidth: 1.1
+    - _FillMode: 0
+    - _FoamStrength: 0.75
+    - _FoamWidth: 0.09
+    - _ImageHeight: 5
     - _LandDirY: 1
     - _NoiseScale: 1.35
     - _NoiseStrength: 0.42
     - _ShoreY: 0
+    - _Swash: 0
+    - _SwashMax: 0.32
+    - _SwashSpeed: 0.9
+    - _WaterAlpha: 0.5
     - _WaveScale: 2.2
     - _WaveStrength: 0.14
+    - _WetDarken: 0.28
     - _WetStrength: 0.5
     - _WetWidth: 0.6
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EdgeColor: {r: 0.72, g: 0.62, b: 0.44, a: 1}
+    - _FoamColor: {r: 0.95, g: 1, b: 1, a: 1}
     - _TileSize: {r: 2.8, g: 2.8, b: 0, a: 0}
+    - _UvRect: {r: 0, g: 0, b: 1, a: 1}
+    - _WaterColor: {r: 0.42, g: 0.74, b: 0.76, a: 1}
   m_BuildTextureStacks: []
