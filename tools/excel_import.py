@@ -4,7 +4,7 @@ Excel 配置导入工具（Unity 版）
 读取 Excel 目录下每个 .xlsx 文件的工作表（默认 Sheet1），默认只生成游戏运行时读取的 JSON：
   Assets/Resources/Config/<...>.json
     - ConstConfig  -> ConstConfig.json（单个对象，键=Key，值按 Type 列转换）
-                      + Assets/Game/Data/ConstConfig.cs（游戏使用的 ConstConfig 类，字段 = Key，类型 = Type 列）
+                      + Assets/Script/Core/Data/ConstConfig.cs（游戏使用的 ConstConfig 类，字段 = Key，类型 = Type 列）
     - BarrierConfig / PlatformConfig / ItemConfig / BuffConfig -> {"items":[...]}（JsonUtility 需要对象包裹）
 
 以下为可选产物，默认不生成（需要时再传对应参数）：
@@ -803,7 +803,7 @@ def main(argv=None):
     parser.add_argument("--const-key-path", default="",
                         help=f"{CONST_TABLE} 的 Key 常量文件路径（可选，默认不生成）")
     parser.add_argument("--const-class-path",
-                        default=os.path.join(base_dir, "Assets", "Game", "Data", f"{CONST_TABLE}.cs"),
+                        default=os.path.join(base_dir, "Assets", "Script", "Core", "Data", f"{CONST_TABLE}.cs"),
                         help=f"游戏运行时使用的 {CONST_TABLE} 类（按 Key + Type 生成）；传空字符串则不生成")
     args = parser.parse_args(argv)
 

@@ -530,8 +530,8 @@
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\BranchExplorer\Drawing\Shapes\HomeGeometry.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\Changesets\ChangesetsTab_Operations.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\Merge\DrawMergeOverview.cs" />
-    <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\BranchExplorer\Drawing\Shapes\BrExShape.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Settings\ShelveAndSwitchOptionsFoldout.cs" />
+    <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\BranchExplorer\Drawing\Shapes\BrExShape.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\CodeEditor\Document\DocumentChangedEventArgs.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Settings\UVCSProjectSettingsProvider.cs" />
     <Compile Include="Library\PackageCache\com.unity.collab-proxy@2.12.4\Editor\Views\Changesets\ChangesetsListView.cs" />

@@ -2,7 +2,7 @@
 生成游戏字体：从思源黑体（Noto Sans SC，SIL OFL 1.1）里只保留游戏要用的字符，输出 Assets/Resources/Fonts/GameFont.otf。
 
 保留的字符：
-  - 游戏代码（Assets/Game/**/*.cs）和配置表（Excel/*.xlsx）里出现过的全部字符；
+  - 游戏代码（Assets/Script/**/*.cs）和配置表（Excel/*.xlsx）里出现过的全部字符；
   - 3755 个一级常用汉字（GB2312 一级），改配置文字时一般不用重新生成字体；
   - 英文、数字、常用中英文标点。
 
@@ -36,7 +36,7 @@ def gb2312_level1():
 
 def used_chars():
     chars = set()
-    for path in glob.glob(os.path.join(ROOT, "Assets", "Game", "**", "*.cs"), recursive=True):
+    for path in glob.glob(os.path.join(ROOT, "Assets", "Script", "**", "*.cs"), recursive=True):
         with open(path, encoding="utf-8-sig") as f:
             chars.update(f.read())
     for path in glob.glob(os.path.join(ROOT, "Excel", "*.xlsx")):

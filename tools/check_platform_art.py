@@ -1,7 +1,7 @@
 """
 台子贴图出图规范检查工具（对应《台子出图规范.md》）
 
-检查 Assets/Resources/UI 下被 PlatformConfig / goldPlatformPath 引用的台子贴图是否符合规范：
+检查 Assets/Sticker 下被 PlatformConfig / goldPlatformPath 引用的台子贴图是否符合规范：
   1. 画布尺寸 1152 x 2048，PNG 透明背景
   2. 顶面中心在 (576, 900)
   3. 顶面水平宽度 691 像素（画布宽度 60%）
@@ -10,11 +10,10 @@
 
 用法（项目根目录）：
   python tool.py art                      检查所有被配置引用的台子贴图（含金色台子）
-  python tool.py art pf_2_6 ...           只检查指定资源（从 Assets/Resources/UI 读取，形状从配置查）
+  python tool.py art pf_2_6 ...           只检查指定资源（从 Assets/Sticker 读取，形状从配置查）
   python tool.py art D:/AI/新台子.png --typ 2 [--angle 45]
                                                     检查任意位置的图片（白底或透明底、任意尺寸都可以）
-只读工具：只输出每张图的偏差值，不修改、不移动任何图片。
-每张图会在 ArtCheck/ 下输出一张对照图：红线 = 规范要求的顶面轮廓，绿框 = 实际识别到的顶面范围。
+只读工具：只在终端输出每张图的偏差值，不修改、不移动任何图片，也不会生成任何输出文件夹。
 有不合格的图时退出码为 1。
 
 依赖：Pillow（pip install pillow）
@@ -27,13 +26,12 @@ import re
 import sys
 from collections import deque
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # tools/ 的上一级 = Unity 项目根目录
-UI_DIR = os.path.join(ROOT, "Assets", "Resources", "UI")
+UI_DIR = os.path.join(ROOT, "Assets", "Sticker")
 CONFIG_DIR = os.path.join(ROOT, "Assets", "Resources", "Config")
-SPRITE_FACTORY = os.path.join(ROOT, "Assets", "Game", "Tool", "SpriteFactory.cs")
-OUT_DIR = os.path.join(ROOT, "ArtCheck")
+SPRITE_FACTORY = os.path.join(ROOT, "Assets", "Script", "Tool", "SpriteFactory.cs")
 
 # ---- 规范值（必须与 SpriteFactory.cs 中 Art* 常量一致）----
 CANVAS_W, CANVAS_H = 1152, 2048
@@ -400,21 +398,6 @@ def analyze(path, label, typ, angle, basis):
     if r_bottom == "不合格":
         errors.append("台身伸进底部裁切区，加载时会被裁掉一截")
 
-    # 对照图：只写到 ArtCheck/，不改原图
-    os.makedirs(OUT_DIR, exist_ok=True)
-    view = work.resize((max(1, round(W * k)), CANVAS_H)) if k != 1 else work
-    bg = Image.new("RGBA", (max(CANVAS_W, view.size[0]), CANVAS_H), (40, 40, 48, 255))
-    bg.alpha_composite(view)
-    d = ImageDraw.Draw(bg)
-    outline = spec_polygon_on_canvas(typ, angle, basis)
-    d.line(outline + [outline[0]], fill=(255, 0, 0, 255), width=5)
-    d.ellipse([ANCHOR_X - 8, ANCHOR_Y - 8, ANCHOR_X + 8, ANCHOR_Y + 8], outline=(255, 0, 0, 255), width=4)
-    d.rectangle([face["left"] * k, face["top"] * k, face["right"] * k, face["bottom"] * k],
-                outline=(0, 255, 0, 255), width=3)
-    d.line([0, CANVAS_H - BOTTOM_CUT, bg.size[0], CANVAS_H - BOTTOM_CUT], fill=(255, 200, 0, 255), width=3)
-    # 资源路径可能带子目录（如 pf/pf_1_1），对照图平铺输出到 ArtCheck 下，文件名用下划线连接。
-    safe_label = label.replace("/", "_").replace("\\", "_")
-    bg.convert("RGB").save(os.path.join(OUT_DIR, safe_label + ".png"))
     return lines, errors, notes
 
 
@@ -497,8 +480,8 @@ def main(argv=None):
             print("    -> 已合规，删除 SpriteFactory.LegacyMeta 中这张图的那一行，游戏才会按规范显示")
         failed += 1 if errors else 0
 
-    print("\n共 %d 张，合格 %d，不合格 %d。对照图（红线 = 规范顶面，绿框 = 识别到的顶面）在 %s"
-          % (len(jobs), len(jobs) - failed, failed, OUT_DIR))
+    print("\n共 %d 张，合格 %d，不合格 %d。"
+          % (len(jobs), len(jobs) - failed, failed))
     if args.write_meta:
         write_art_meta(measured)
     sys.exit(1 if failed else 0)

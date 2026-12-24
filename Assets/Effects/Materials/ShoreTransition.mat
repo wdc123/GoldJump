@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ShoreTransition
+  m_Shader: {fileID: 4800000, guid: 5743e5af919346f4a8fa7680d5bec838, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 3000
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BankShadowAlpha: 0.35
+    - _BankShadowWidth: 0.65
+    - _FlowSpeed: 0.42
+    - _FoamAlpha: 0.82
+    - _FoamNoiseScale: 2.4
+    - _FoamWidth: 0.1
+    - _HalfWidth: 2.2
+    - _NoiseScale: 1.35
+    - _ShallowAlpha: 0.28
+    - _ShallowWidth: 1.5
+    - _ShoreNoiseStrength: 0.35
+    - _WetAlpha: 0.38
+    - _WetSandTint: 0.7
+    - _WetWidth: 0.55
+    m_Colors:
+    - _BankShadowColor: {r: 0.03, g: 0.1, b: 0.15, a: 1}
+    - _Color: {r: 1, g: 1, b: 1, a: 1}
+    - _FoamColor: {r: 1, g: 1, b: 1, a: 1}
+    - _ShallowColor: {r: 0.58, g: 0.88, b: 0.94, a: 1}
+    - _WetColor: {r: 0.38, g: 0.3, b: 0.19, a: 1}
+  m_BuildTextureStacks: []

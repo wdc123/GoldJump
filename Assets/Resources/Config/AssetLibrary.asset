@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13fa9876443a4174dbd831ef6c87b3e5, type: 3}
+  m_Name: AssetLibrary
+  m_EditorClassIdentifier: 
+  background: {fileID: 21300000, guid: e7c322c2904d69e429302a5095668a8d, type: 3}
+  title: {fileID: 21300000, guid: 80745d90cdd267b4aae55aedd8231bc9, type: 3}
+  start: {fileID: 21300000, guid: 09837e94cd037df4eb9b3662a4afe1e7, type: 3}
+  sheepOpenEye: {fileID: 21300000, guid: 537276ca7774f0c40a6f2d0120e03d4f, type: 3}
+  sheepCloseEye: {fileID: 21300000, guid: c87d267a0f2f98141a27a17c59e68dd1, type: 3}
+  river: {fileID: 21300000, guid: ecf13e03d3a1ca6478b98ca655841834, type: 3}
+  grass: {fileID: 21300000, guid: 2b48fb08710a0db4c91d2c3a8477c302, type: 3}
+  hay: {fileID: 21300000, guid: d0da42fe1082b2c42936497621d958f3, type: 3}
+  items:
+  - {fileID: 21300000, guid: 4c1707d0f003fc348ac7f1b0baa46c84, type: 3}
+  - {fileID: 21300000, guid: 5eff7c73efc6a204ab294884a4278875, type: 3}
+  - {fileID: 21300000, guid: 73e8cb6c6ef70b949a6e663e37c398a8, type: 3}
+  - {fileID: 21300000, guid: 95b959206e275bc4aaaba9b883cfb79f, type: 3}
+  platforms:
+  - {fileID: 21300000, guid: 53e31fe60169a2d47b2040b8144dcc19, type: 3}
+  - {fileID: 21300000, guid: 140fa250ceb57674d9bf8712115a2855, type: 3}
+  - {fileID: 21300000, guid: 5c4a88651b6ed6640bf48bb9885be932, type: 3}
+  - {fileID: 21300000, guid: db6125a8bd4ed014fbf8cbf9413c9eea, type: 3}
+  - {fileID: 21300000, guid: dadcdd4c46df96c4faf7b22bdcea044f, type: 3}
+  - {fileID: 21300000, guid: dc394c5cb654f62438de851c81e2ee63, type: 3}
+  - {fileID: 21300000, guid: 7f321ab3c21710a45b5a441b5e3e9e44, type: 3}
+  - {fileID: 21300000, guid: 05c51a0d846c2ee4a950fe1e267520bc, type: 3}
+  - {fileID: 21300000, guid: 986e8adbf013fed4eab5af0392cb5e6b, type: 3}
+  - {fileID: 21300000, guid: bc8712aec42ac0d43b2981b2261f89fc, type: 3}
+  - {fileID: 21300000, guid: ea8d0b30b964c3145b23bf02da2f6f37, type: 3}
+  - {fileID: 21300000, guid: aefa221f5f3e90e42b934980fa0f66ce, type: 3}
+  - {fileID: 21300000, guid: 64d5b2c925d932944b068dd9884fc390, type: 3}
+  - {fileID: 21300000, guid: c6c4277d6f50e364eb4cfd7c7ef62995, type: 3}
+  - {fileID: 21300000, guid: 68afb63d1d63c5e42aa171704c5858f3, type: 3}
+  - {fileID: 21300000, guid: c3acc6fcf2f672647b4f1afc1f833a91, type: 3}
+  - {fileID: 21300000, guid: 58803f091578c724882495e6e38304f6, type: 3}
+  - {fileID: 21300000, guid: da661decc0ecf174e8bc5c7827e74a1a, type: 3}
+  - {fileID: 21300000, guid: 406ca63251745474f83ce2c83e32052c, type: 3}
+  - {fileID: 21300000, guid: 043b4d1a5377d964794a7b036312730d, type: 3}
+  - {fileID: 21300000, guid: f7fd5c8632e78994489175527856de48, type: 3}
+  - {fileID: 21300000, guid: d2d7879ea018471489f37c7332777345, type: 3}
+  - {fileID: 21300000, guid: 162bf3edcb887584d95d852d5d1229b7, type: 3}
+  - {fileID: 21300000, guid: ce021534b7e76184caeee0de1623a7b9, type: 3}
+  sheepBlinkController: {fileID: 9100000, guid: 0c5ac1f1a8a9c514687f281f04a0785c, type: 2}
+  platformDropController: {fileID: 9100000, guid: 335fdab39cfb9754f955fb2485ef3c0c, type: 2}
+  platformDropClipHeight: 9
+  platformDropClipTime: 0.55
+  waterSplashPrefab: {fileID: 5712424897955453368, guid: d8fa1aab30c4a024398db1401e427427, type: 3}
+  centerHitPrefab: {fileID: 63097390927849835, guid: 79d6523f45d34db4485ef3772dfa89f2, type: 3}
+  goldLightPrefab: {fileID: 5165798101944115760, guid: 89018209f9c87ff4da795ab892306ec9, type: 3}
+  riverBankPrefab: {fileID: 6620669476092524813, guid: 1ce3ee1ec75092e4a9cc640407101f75, type: 3}
+  ringSprite: {fileID: 21300000, guid: 940a4169218de4d47a2007c56de4af11, type: 3}
+  glowSprite: {fileID: 21300000, guid: 4f4024ff83b937a4ea9d74a3842f8093, type: 3}
+  sparkleSprite: {fileID: 21300000, guid: 8b3fbea700f9ddc4eaf5c3af2d7a6f5d, type: 3}
+  softShadowSprite: {fileID: 21300000, guid: 45ba2950123bc5e47be6111f1fc172ab, type: 3}
+  haySeamlessSprite: {fileID: 21300000, guid: a879b1c631af2564f998df8f810587b7, type: 3}
+  grassSeamlessSprite: {fileID: 21300000, guid: dc7c9b4a0ee1fb84492b6c9e68db0f59, type: 3}
+  waterSeamlessSprite: {fileID: 21300000, guid: d0b3337998050b74eb8e792f52256ab5, type: 3}
+  landEdgeMaterial: {fileID: 2100000, guid: 27cdd054e8604df489f1dced00ca334a, type: 2}
+  shoreTransitionMaterial: {fileID: 2100000, guid: 16baf21c79579154baf8e0e0eee73da7, type: 2}
+  riverFlowMaterial: {fileID: 2100000, guid: 3fc92bcf345951d448ad55ac9017fd17, type: 2}
+  landFillMaterial: {fileID: 2100000, guid: af94a15dbee59ee46b44f1514db8e759, type: 2}
+  riverFillMaterial: {fileID: 2100000, guid: 7f0da7dff0e8a964987ce4267b6bd857, type: 2}
