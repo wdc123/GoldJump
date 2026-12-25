@@ -76,6 +76,9 @@ namespace GoldJump
         float timeDoubleRemaining;
         bool newRecord;
         float hudTimer;
+        // 死亡面板是否正在显示、显示时复活广告是否已就绪（广告稍后就绪时自动刷新死亡面板按钮）。
+        bool deathPanelShown;
+        bool reviveAdReadyShown;
         Vector3 smoothedFocus;
         Vector3 smoothedFocusVelocity;
         // 当前正在蓄力的手指 fingerId（鼠标为 -1）；多指触控时只跟踪发起蓄力的那根手指。
@@ -644,6 +647,12 @@ namespace GoldJump
             if (IsHallMode)
             {
                 return;
+            }
+
+            // 死亡面板显示后，如果真实广告是稍后才加载完成，自动刷新一次让复活按钮变为可用，避免玩家停在置灰按钮上。
+            if (state == GameState.Dead && deathPanelShown && !reviveAdReadyShown && ads != null && ads.IsReady("revive"))
+            {
+                ShowDeathPanel();
             }
 
             if (state == GameState.Ready)
@@ -1275,7 +1284,7 @@ namespace GoldJump
             BuffType type = (BuffType)buff.Type;
             if (type == BuffType.Revive)
             {
-                ui.Toast(ads.Enabled ? "复活道具会在坠落时使用（需观看广告）" : "复活道具会在坠落时使用");
+                ui.Toast("复活道具会在坠落时使用（需观看广告）");
                 return;
             }
 
@@ -1477,6 +1486,8 @@ namespace GoldJump
         {
             combo = 0;
             state = GameState.Dead;
+            deathPanelShown = false;
+            reviveAdReadyShown = false;
             RefreshHud();
             audioService.PlayDeath();
             StartCoroutine(DieRoutine());
@@ -1492,8 +1503,11 @@ namespace GoldJump
 
         void ShowDeathPanel()
         {
+            // adEnabled=false 走模拟广告、true 走真实广告，两种流程都需要观看广告，所以死亡面板始终显示“观看广告复活”文案。
+            deathPanelShown = true;
+            reviveAdReadyShown = ads.IsReady("revive");
             ui.ShowDeath(score, inventory.CountByBuffType(BuffType.Revive, buffConfigs),
-                ads.IsReady("revive"), OnReviveClicked, OnEndClicked, ads.Enabled);
+                reviveAdReadyShown, OnReviveClicked, OnEndClicked, true);
         }
 
         void OnReviveClicked()
@@ -1540,6 +1554,7 @@ namespace GoldJump
 
                 // 消耗复活道具并立刻生效：回到上一个成功平台，不重置分数 / 步数 / 增益。
                 inventory.RemoveAt(reviveSlot);
+                deathPanelShown = false;
                 ui.HideDeath();
                 Time.timeScale = 1f;
                 player.ResetTo(currentPlatform != null ? currentPlatform.HitCenter : Vector2.zero);
@@ -1553,6 +1568,7 @@ namespace GoldJump
 
         void OnEndClicked()
         {
+            deathPanelShown = false;
             ui.HideDeath();
             Time.timeScale = 1f;
 

@@ -67,6 +67,7 @@
     <Compile Include="Assets\Script\Entity\GrassTuft.cs" />
     <Compile Include="Assets\Script\Core\System\AdService.cs" />
     <Compile Include="Assets\Script\Core\System\AudioService.cs" />
+    <Compile Include="Assets\Script\Effects\FishShadowEffect.cs" />
     <Compile Include="Assets\Script\Core\GameManager.cs" />
     <Compile Include="Assets\Script\Entity\PlatformGenerator.cs" />
     <Compile Include="Assets\Script\Entity\RiverWater.cs" />
@@ -87,6 +88,7 @@
     <Compile Include="Assets\Script\Effects\GoldLightEffect.cs" />
     <Compile Include="Assets\Script\Effects\WaterSplashEffect.cs" />
     <Compile Include="Assets\Script\Entity\SceneLand.cs" />
+    <Compile Include="Assets\Script\Core\System\WeChatRewardedAdProvider.cs" />
     <Compile Include="Assets\Script\Tool\SpriteFactory.cs" />
     <Compile Include="Assets\Script\Effects\ScorePopEffect.cs" />
     <Compile Include="Assets\Script\Core\System\WeChatPlatform.cs" />
@@ -94,6 +96,7 @@
     <Compile Include="Assets\Script\Entity\BuffSystem.cs" />
     <Compile Include="Assets\Script\Tool\ComboStyle.cs" />
     <Compile Include="Assets\Script\Tool\PlatformShape.cs" />
+    <Compile Include="Assets\Script\Entity\LevelStele.cs" />
     <Compile Include="Assets\Script\Effects\CenterHitEffect.cs" />
     <Compile Include="Assets\Script\Animation\ChargeAction.cs" />
     <Compile Include="Assets\Script\Animation\PunchScaleAction.cs" />

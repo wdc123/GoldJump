@@ -40,12 +40,12 @@ Material:
     - _NoiseStrength: 0.42
     - _ShoreY: 0
     - _Swash: 0
-    - _SwashMax: 0.32
-    - _SwashSpeed: 0.9
-    - _WaterAlpha: 0.5
+    - _SwashMax: 0.34
+    - _SwashSpeed: 0.75
+    - _WaterAlpha: 0.42
     - _WaveScale: 2.2
     - _WaveStrength: 0.14
-    - _WetDarken: 0.28
+    - _WetDarken: 0.3
     - _WetStrength: 0.5
     - _WetWidth: 0.6
     m_Colors:
@@ -54,5 +54,5 @@ Material:
     - _FoamColor: {r: 0.95, g: 1, b: 1, a: 1}
     - _TileSize: {r: 2.8, g: 2.8, b: 0, a: 0}
     - _UvRect: {r: 0, g: 0, b: 1, a: 1}
-    - _WaterColor: {r: 0.42, g: 0.74, b: 0.76, a: 1}
+    - _WaterColor: {r: 0.34, g: 0.6, b: 0.62, a: 1}
   m_BuildTextureStacks: []

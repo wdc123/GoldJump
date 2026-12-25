@@ -80,5 +80,6 @@
   "fishSpeedSmall": 0.55,
   "fishSpeedLarge": 0.22,
   "fishLifeMin": 7.0,
-  "fishLifeMax": 15.0
+  "fishLifeMax": 15.0,
+  "rewardedAdUnitId": "adunit-xxxxxxxxxxxxxxxx"
 }

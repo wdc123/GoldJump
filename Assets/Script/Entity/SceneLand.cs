@@ -43,7 +43,7 @@ namespace GoldJump
         /// </summary>
         public const float HayBankHeight = 0.42f;
         /// <summary>河水冲上下方沙土岸边的最远距离（世界单位）。</summary>
-        const float SwashMaxReach = 0.32f;
+        const float SwashMaxReach = 0.34f;
 
         /// <summary>
         /// 起点岸线相对关首台中心的屏幕高度（地形画布局部 Y，负值）：台身前沿入水处（groundY + riverExtraDepth）再往下 startShoreGap。
@@ -157,6 +157,10 @@ namespace GoldJump
         static readonly int ImageHeightId = Shader.PropertyToID("_ImageHeight");
         static readonly int SwashId = Shader.PropertyToID("_Swash");
         static readonly int SwashMaxId = Shader.PropertyToID("_SwashMax");
+        static readonly int SwashSpeedId = Shader.PropertyToID("_SwashSpeed");
+        static readonly int WaterColorId = Shader.PropertyToID("_WaterColor");
+        static readonly int WaterAlphaId = Shader.PropertyToID("_WaterAlpha");
+        static readonly int WetDarkenId = Shader.PropertyToID("_WetDarken");
         static readonly int UseRectId = Shader.PropertyToID("_UseRect");
         static readonly int FoamStrengthId = Shader.PropertyToID("_FoamStrength");
         static readonly int UvRectId = Shader.PropertyToID("_UvRect");
@@ -479,6 +483,14 @@ namespace GoldJump
             block.SetFloat(SwashId, swash ? 1f : 0f);
             block.SetFloat(SwashMaxId, SwashMaxReach);
             block.SetFloat(FoamStrengthId, foamStrength);
+            if (swash)
+            {
+                // 下方沙岸冲岸水浪：慢一点的自然涨落节奏，水膜颜色贴近深青色河水、半透明柔和。
+                block.SetFloat(SwashSpeedId, 0.75f);
+                block.SetColor(WaterColorId, new Color(0.34f, 0.60f, 0.62f, 1f));
+                block.SetFloat(WaterAlphaId, 0.42f);
+                block.SetFloat(WetDarkenId, 0.30f);
+            }
             renderer.SetPropertyBlock(block);
         }
 

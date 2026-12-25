@@ -38,7 +38,7 @@ namespace GoldJump
             public SpriteRenderer Body;
             public SpriteRenderer TailRenderer;
             public Vector2 Position;   // 画布局部坐标
-            public float Heading;      // 水平面内的游动方向（弧度，0 = 向右）
+            public float Direction;    // 水平游动方向：+1 向右，-1 向左（生命周期内不变，避免转向时翻面跳变）
             public float Speed;
             public float Size;         // 身长（世界单位）
             public float Alpha;
@@ -46,6 +46,12 @@ namespace GoldJump
             public float Duration;
             public float Seed;
             public float TailPhase;
+            public float LaneY;        // 游动水道的中心高度
+            public float WaveAmplitude; // 上下缓慢起伏的幅度
+            public float WaveFrequency; // 起伏角速度
+            public float WavePhase;
+            public float BurstFrequency;
+            public float BurstPhase;
         }
 
         // ---- fish.png（1536×1536）实测：鱼身主轴与水平方向夹角 45.7°（鱼头朝右上），沿主轴长 1076 像素，中点在 (750, 785) ----
@@ -170,19 +176,46 @@ namespace GoldJump
                 hi = lo;
             }
 
-            fish.Position = new Vector2(cam.x + Rand(-halfWidth, halfWidth), Rand(lo, hi));
-            // 大多横着游（左右都有），偶尔斜着游。
-            bool right = rng.NextDouble() < 0.5;
-            fish.Heading = (right ? 0f : Mathf.PI) + Rand(-0.6f, 0.6f);
             // 小鱼多、大鱼少；小鱼游得快、颜色浅，大鱼游得慢、颜色深。
             float big = Mathf.Pow((float)rng.NextDouble(), 1.6f);
             fish.Size = Mathf.Lerp(sizeMin, sizeMax, big);
-            fish.Speed = Mathf.Lerp(speedSmall, speedLarge, big) * Rand(0.8f, 1.2f);
+            fish.Speed = Mathf.Lerp(speedSmall, speedLarge, big) * Rand(0.85f, 1.15f);
             fish.Alpha = Mathf.Lerp(alphaMin, alphaMax, big);
             fish.Duration = Rand(lifeMin, lifeMax);
             fish.Life = initial ? Rand(0f, fish.Duration * 0.6f) : 0f;
             fish.Seed = Rand(0f, 100f);
             fish.TailPhase = Rand(0f, Mathf.PI * 2f);
+
+            // 水平方向在生命周期内固定（左右都有），鱼只做横向平滑游动 + 缓慢上下起伏，
+            // 不再通过噪声积分转向，避免原地打转、撞岸停顿和越过竖直方向时突然翻面。
+            fish.Direction = rng.NextDouble() < 0.5 ? 1f : -1f;
+
+            // 每条鱼在河面里选一条不会碰到两岸的水道：中心上下起伏的最远处也留在 [lo+边距, hi-边距] 内，
+            // 因此位置用解析正弦计算即可，永远不需要硬 clamp，不会有贴岸卡顿。
+            float margin = 0.35f + fish.Size * 0.35f;
+            float usableLo = lo + margin;
+            float usableHi = hi - margin;
+            if (usableHi - usableLo < 0.08f)
+            {
+                fish.LaneY = (lo + hi) * 0.5f;
+                fish.WaveAmplitude = 0f;
+            }
+            else
+            {
+                float maxAmp = Mathf.Min(0.42f, (usableHi - usableLo) * 0.42f);
+                fish.WaveAmplitude = Rand(maxAmp * 0.35f, maxAmp);
+                fish.LaneY = Rand(usableLo + fish.WaveAmplitude, usableHi - fish.WaveAmplitude);
+            }
+
+            // 大鱼动作慢一点（起伏、摆尾、速度呼吸都更缓），小鱼更活泼。
+            float pace = Mathf.Lerp(1.15f, 0.7f, big);
+            fish.WaveFrequency = Rand(0.55f, 0.95f) * pace;
+            fish.WavePhase = Rand(0f, Mathf.PI * 2f);
+            fish.BurstFrequency = Rand(1.1f, 1.9f) * pace;
+            fish.BurstPhase = Rand(0f, Mathf.PI * 2f);
+
+            float startY = fish.LaneY + fish.WaveAmplitude * Mathf.Sin(fish.WavePhase);
+            fish.Position = new Vector2(cam.x + Rand(-halfWidth, halfWidth), startY);
         }
 
         void Update()
@@ -206,25 +239,16 @@ namespace GoldJump
 
                 fish.Life += dt;
 
-                // 方向缓慢摆动（Perlin 噪声），像在随意游；快到河岸时转向河心。
-                float turn = (Mathf.PerlinNoise(fish.Seed, time * 0.25f) - 0.5f) * 1.6f;
-                float margin = 0.5f + fish.Size * 0.5f;
-                Vector2 dir = new Vector2(Mathf.Cos(fish.Heading), Mathf.Sin(fish.Heading));
-                if ((fish.Position.y < minY + margin && dir.y < 0.2f) || (fish.Position.y > maxY - margin && dir.y > -0.2f))
-                {
-                    float toCenter = fish.Position.y < (minY + maxY) * 0.5f ? 1f : -1f;
-                    turn += toCenter * Mathf.Sign(dir.x == 0f ? 1f : dir.x) * 1.4f;
-                }
+                // 上下起伏：解析正弦轨迹（只与时间有关，不依赖帧间积分），缓慢顺滑且永不碰岸。
+                float wavePhase = time * fish.WaveFrequency + fish.WavePhase;
+                float waveCos = Mathf.Cos(wavePhase);
+                fish.Position.y = fish.LaneY + fish.WaveAmplitude * Mathf.Sin(wavePhase);
 
-                fish.Heading += turn * dt;
-                dir = new Vector2(Mathf.Cos(fish.Heading), Mathf.Sin(fish.Heading));
-
-                // 游速一快一慢（摆尾发力），再加上水流带着往右漂一点。
-                float burst = 0.75f + 0.5f * Mathf.PerlinNoise(fish.Seed + 7.3f, time * 0.6f);
+                // 游速平滑地一快一慢（摆尾发力），再叠加水流向右的漂移。
+                float burst = 1f + 0.14f * Mathf.Sin(time * fish.BurstFrequency + fish.BurstPhase)
+                    + 0.06f * Mathf.Sin(time * fish.BurstFrequency * 1.73f + fish.BurstPhase * 1.7f + 1.1f);
                 float speed = fish.Speed * burst;
-                Vector2 screenDir = new Vector2(dir.x, dir.y * WaterPlaneSquash);
-                fish.Position += screenDir * speed * dt + new Vector2(drift * dt, 0f);
-                fish.Position.y = Mathf.Clamp(fish.Position.y, minY, maxY);
+                fish.Position.x += (fish.Direction * speed + drift) * dt;
 
                 bool outside = fish.Position.x < cam.x - halfWidth || fish.Position.x > cam.x + halfWidth
                     || fish.Position.y < cam.y - WindowHalfHeight - 1f || fish.Position.y > cam.y + WindowHalfHeight + 1f;
@@ -234,14 +258,16 @@ namespace GoldJump
                     continue;
                 }
 
-                // 朝向：屏幕上的游动方向；鱼头朝左时上下翻转，鱼影不会肚皮朝上。
-                float angle = Mathf.Atan2(screenDir.y, screenDir.x) * Mathf.Rad2Deg;
+                // 朝向由速度方向决定：水平方向固定，垂直方向随起伏速度平滑变化；不跨竖直方向，不翻面跳变。
+                float screenVx = fish.Direction * speed;
+                float screenVy = fish.WaveAmplitude * fish.WaveFrequency * waveCos * WaterPlaneSquash;
+                float angle = Mathf.Atan2(screenVy, screenVx) * Mathf.Rad2Deg;
                 float sway = Mathf.Sin(time * (5f + speed * 6f) + fish.TailPhase);
-                bool flip = screenDir.x < 0f;
+                bool flip = fish.Direction < 0f;
                 fish.Root.localPosition = new Vector3(fish.Position.x, fish.Position.y, DepthBehind);
                 fish.Root.localRotation = Quaternion.Euler(0f, 0f, angle + sway * (useArt ? 5f : 3f));
-                // 斜着看水面：鱼越接近竖直方向游，身体在屏幕上越短；身体宽度也压扁一些。
-                float lengthScale = Mathf.Lerp(WaterPlaneSquash, 1f, Mathf.Abs(dir.x));
+                // 斜着看水面：身体在竖直方向略压扁一点。
+                float lengthScale = Mathf.Lerp(0.88f, 1f, Mathf.Abs(screenVx) / Mathf.Max(0.001f, Mathf.Sqrt(screenVx * screenVx + screenVy * screenVy)));
                 // 资源图鱼身本来就有宽度（约身长的 1/3），只压扁一点；代码生成的鱼贴图高 0.5，压得多一些。
                 float widthScale = useArt ? 0.85f : 0.8f;
                 fish.Root.localScale = new Vector3(fish.Size * lengthScale, fish.Size * widthScale * (flip ? -1f : 1f), 1f);
@@ -250,10 +276,11 @@ namespace GoldJump
                     fish.Tail.localRotation = Quaternion.Euler(0f, 0f, sway * 24f * (flip ? -1f : 1f));
                 }
 
-                // 出现 / 离开时淡入淡出；鱼影整体随水面光影轻微明暗变化。
+                // 出现 / 离开时淡入淡出；鱼影整体随水面光影缓慢明暗变化（平滑正弦，无噪声抖动）。
                 float fadeIn = Mathf.Clamp01(fish.Life / 1.2f);
                 float fadeOut = Mathf.Clamp01((fish.Duration - fish.Life) / 1.5f);
-                float alpha = fish.Alpha * fadeIn * fadeOut * (0.85f + 0.15f * Mathf.PerlinNoise(fish.Seed + 3.1f, time * 0.4f));
+                float ambience = 0.85f + 0.15f * (0.5f + 0.5f * Mathf.Sin(time * 0.8f + fish.Seed));
+                float alpha = fish.Alpha * fadeIn * fadeOut * ambience;
                 Color color = new Color(ShadowColor.r, ShadowColor.g, ShadowColor.b, alpha);
                 if (useArt)
                 {

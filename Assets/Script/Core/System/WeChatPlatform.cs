@@ -39,6 +39,12 @@ namespace GoldJump
             {
                 Debug.Log("[WeChat] SDK 初始化完成，code=" + code);
                 EnableShareMenu();
+
+                // 注册微信真实激励视频广告 Provider（adEnabled = true 时 AdService 走这条真实广告流程）。
+                if (AdService.Provider == null)
+                {
+                    AdService.Provider = WeChatRewardedAdProvider.Create(config != null ? config.rewardedAdUnitId : null);
+                }
             });
 #endif
         }

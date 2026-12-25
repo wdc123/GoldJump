@@ -174,21 +174,24 @@ ConstConfig 是常量配置的唯一来源：每行 `Key`（字段名）/ `Val`�
 
 ## 广告接入
 
-广告总开关是 `ConstConfig.adEnabled`（ConstConfig 表的 `adEnabled`）：`true` 时使用道具 / 复活要先完整看完激励视频才发放奖励；`false` 时不播放广告，点击后直接发放，界面文案也不再提广告。
+广告模式由 `ConstConfig.adEnabled`（ConstConfig 表的 `adEnabled`）控制：
 
-开关打开时，默认使用 `AdService` 内的模拟激励视频（1.6 秒，可在 `ConstConfig.adSimulateSeconds` 调整；`adSimulateFail=true` 可模拟播放失败）。
+- `false`：走**模拟广告流程**（`AdService.SimulateAd`，默认 1.6 秒进度条，`adSimulateSeconds` 可调，`adSimulateFail=true` 可模拟失败）；同样完整看完模拟广告才发放奖励。
+- `true`：走**真实激励视频广告流程**（`AdService.Provider`）。微信小游戏下 `WeChatPlatform.Init` 在 `WX.InitSDK` 成功后自动注册 `WeChatRewardedAdProvider`，广告位 ID 取 `ConstConfig.rewardedAdUnitId`（在 `Excel/ConstConfig.xlsx` 填写后运行 `python tool.py config`）。
 
-真实接入微信小游戏激励视频时，实现 `IRewardedAdProvider` 并赋值：
+真实广告封装（`Core/System/WeChatRewardedAdProvider.cs`）：
 
-```csharp
-AdService.Provider = new MyWechatRewardedAdProvider();
-```
+- 启动时预加载广告；每次广告结束/失败/超时后自动清理状态并延迟重新加载。
+- 只有 `OnClose` 回调中 `isEnded == true`（完整观看）才回调 `true` 发放奖励。
+- 中途退出、加载失败、展示失败、`OnError`、加载/展示/播放超时，一律回调 `false`，不消耗道具、不复活，也不会卡在等待状态。
+- `AdService` 外层还有兜底超时和“回调只触发一次”保护；Provider 未注册 / 未就绪 / 抛异常时直接失败返回。
+- 死亡面板显示期间若广告稍后就绪，会自动刷新一次让复活按钮变为可用。
 
 接口只有：
 
 ```csharp
 bool IsReady(string placement);                 // placement: "item" / "revive"
-void Show(string placement, Action<bool> onComplete); // 完整播放才回调 true
+void Show(string placement, Action<bool> onComplete); // 完整播放才回调 true，异常/中途退出回调 false
 ```
 
 游戏逻辑只会在 `IsReady == true` 时允许播放；道具使用与复活按钮都会先检查广告是否就绪，未就绪时按钮置灰或提示，且不会消耗道具。

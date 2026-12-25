@@ -98,6 +98,7 @@ namespace GoldJump
             "fishSpeedLarge",
             "fishLifeMin",
             "fishLifeMax",
+            "rewardedAdUnitId",
         };
 
         /// <summary>存档/配置版本号（表中值：V1.0.1）</summary>
@@ -241,7 +242,7 @@ namespace GoldJump
         /// <summary>等边三角形台子出现概率（表中值：0.15）</summary>
         public float trianglePlatformProbability;
 
-        /// <summary>广告开关(true开:看完激励视频才发奖励; false关:不看广告直接发奖励)（表中值：False）</summary>
+        /// <summary>?????false=?????????????????????true=????????????（表中值：False）</summary>
         public bool adEnabled;
 
         /// <summary>背景音乐资源名(Resources/Audio下,为空不播放)（表中值：bgm）</summary>
@@ -345,5 +346,8 @@ namespace GoldJump
 
         /// <summary>每条鱼影出现后游动的最长时间(秒)（表中值：15）</summary>
         public float fishLifeMax;
+
+        /// <summary>?????????ID?adEnabled=true ??????????（表中值：adunit-xxxxxxxxxxxxxxxx）</summary>
+        public string rewardedAdUnitId;
     }
 }

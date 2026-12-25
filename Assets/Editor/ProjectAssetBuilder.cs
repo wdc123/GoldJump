@@ -447,9 +447,10 @@ namespace GoldJump.EditorTools
                 material.SetVector("_UvRect", new Vector4(0f, 0f, 1f, 1f));
                 material.SetFloat("_FadeHeight", 0f);
                 // 河水冲上沙岸：慢节奏、浅青色半透明的清水。
-                material.SetFloat("_SwashSpeed", 0.9f);
-                material.SetColor("_WaterColor", new Color(0.42f, 0.74f, 0.76f, 1f));
-                material.SetFloat("_WaterAlpha", 0.5f);
+                material.SetFloat("_SwashSpeed", 0.75f);
+                material.SetColor("_WaterColor", new Color(0.34f, 0.60f, 0.62f, 1f));
+                material.SetFloat("_WaterAlpha", 0.42f);
+                material.SetFloat("_WetDarken", 0.30f);
             }
             else if (name == "RiverFill")
             {

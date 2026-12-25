@@ -24,11 +24,11 @@ Shader "GoldJump/LandFill"
         _FoamStrength ("Shore Foam Strength", Range(0,1)) = 0.75
 
         _Swash ("Swash: water washes up the shore (0/1)", Float) = 0
-        _SwashMax ("Swash Max Reach (world)", Float) = 0.32
-        _SwashSpeed ("Swash Speed (rad/s)", Float) = 0.9
-        _WaterColor ("Swash Water Color", Color) = (0.42, 0.74, 0.76, 1)
-        _WaterAlpha ("Swash Water Alpha", Range(0,1)) = 0.5
-        _WetDarken ("Wet Sand Darken", Range(0,1)) = 0.28
+        _SwashMax ("Swash Max Reach (world)", Float) = 0.34
+        _SwashSpeed ("Swash Speed (rad/s)", Float) = 0.75
+        _WaterColor ("Swash Water Color", Color) = (0.34, 0.60, 0.62, 1)
+        _WaterAlpha ("Swash Water Alpha", Range(0,1)) = 0.42
+        _WetDarken ("Wet Sand Darken", Range(0,1)) = 0.30
     }
 
     SubShader
@@ -137,6 +137,18 @@ Shader "GoldJump/LandFill"
                 return tex2D(_MainTex, float2(u, saturate(v))).a;
             }
 
+            // 冲上岸的浅水覆盖量（0~1）：从岸边到当前水线之间由深到浅平滑衰减。
+            // 沿“往河面方向”取 4 个采样点：采样点落到水里（alpha=0）说明该处已被水淹没，
+            // 越靠近岸边命中的采样点越多、覆盖量越大；在推进的水线前沿自然衰减到 0，不会出现硬边或整片平涂。
+            float swashCover(float u, float v, float toWater, float sUV)
+            {
+                float c1 = 1.0 - landAlpha(u, v + toWater * (sUV * 0.25));
+                float c2 = 1.0 - landAlpha(u, v + toWater * (sUV * 0.50));
+                float c3 = 1.0 - landAlpha(u, v + toWater * (sUV * 0.75));
+                float c4 = 1.0 - landAlpha(u, v + toWater * sUV);
+                return saturate((c1 + c2 + c3 + c4) * 0.25);
+            }
+
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 rel = i.worldPos - _TerrainOriginWS.xyz;
@@ -192,26 +204,35 @@ Shader "GoldJump/LandFill"
                 float toWater = -_LandDirY;
                 if (_Swash > 0.5 && a > 0.01)
                 {
-                    float phase = _Time.y * _SwashSpeed + noise1(local.x * 0.45) * 6.2832 + local.x * 0.35;
-                    float k = 0.5 + 0.5 * sin(phase);
-                    k = k * k * (3.0 - 2.0 * k);
-                    float reach = _SwashMax * (0.12 + 0.88 * k);
+                    float t = _Time.y * _SwashSpeed;
+                    // 整条岸线缓慢涌动：低频正弦 + 沿 x 平缓错开的相位（不再用高频噪声，避免水线抽搐、抖动）。
+                    float offPhase = 0.50 * sin(local.x * 0.42 + 0.6)
+                        + 0.28 * sin(local.x * 0.90 - t * 0.18 + 1.1);
+                    float k = 0.5 + 0.5 * sin(t + offPhase);
+                    k = k * k * (3.0 - 2.0 * k); // 在涨到最远 / 退到最低时自然停顿一下
+                    float breath = 0.92 + 0.08 * sin(t * 0.5 + local.x * 0.25 + 1.7);
+                    float reach = _SwashMax * (0.08 + 0.92 * k) * breath;
                     float s = reach / imageH;
-                    float front = 0.045 / imageH;
-                    float aWater = landAlpha(u, v01 + toWater * s);
-                    float aFront = landAlpha(u, v01 + toWater * max(0.0, s - front));
-                    float aWet = landAlpha(u, v01 + toWater * (_SwashMax * 1.05 / imageH));
 
-                    float covered = a * (1.0 - aWater);
-                    float frontLine = a * (1.0 - aWater) * aFront;
-                    float wet = a * (1.0 - aWet);
+                    // 柔和的覆盖量（0=未覆盖，1=靠岸深水处），推进前沿平滑渐隐。
+                    float cover = a * swashCover(u, v01, toWater, s);
+                    // 湿沙范围：曾到达的最远水线以内，同样用多采样做柔和过渡，不再是一圈硬边。
+                    float wetCover = swashCover(u, v01, toWater, _SwashMax * 1.05 / imageH);
+                    float wet = saturate(max(wetCover * 0.85, cover * 0.95));
+                    float shimmer = 0.5 + 0.5 * sin(_Time.y * 0.8 + local.x * 0.7 + local.y * 2.5);
+                    col.rgb *= 1.0 - _WetDarken * wet * (0.9 + 0.1 * shimmer);
 
-                    col.rgb *= 1.0 - _WetDarken * wet;
-                    col.rgb = lerp(col.rgb, _WaterColor.rgb, covered * _WaterAlpha);
-                    // 水面上一点点向右流动的反光
-                    float glint = smoothstep(0.72, 0.95, noise1(local.x * 3.1 - _Time.y * 0.9 + local.y * 5.0));
-                    col.rgb = lerp(col.rgb, _FoamColor.rgb, covered * glint * 0.35);
-                    col.rgb = lerp(col.rgb, _FoamColor.rgb, saturate(frontLine) * 0.85);
+                    // 浅水薄膜：靠岸深一些、前沿薄一些，颜色接近河水；再叠一条很轻的流动高光。
+                    float film = cover * _WaterAlpha * (0.45 + 0.55 * cover);
+                    col.rgb = lerp(col.rgb, _WaterColor.rgb, film);
+                    float glintWave = 0.5 + 0.5 * sin(local.x * 2.4 - _Time.y * 0.55 + local.y * 3.6);
+                    float glint = smoothstep(0.62, 0.92, glintWave) * cover;
+                    col.rgb = lerp(col.rgb, _FoamColor.rgb, glint * 0.22 * _WaterAlpha);
+
+                    // 水线前沿的柔和白沫：只出现在推进前沿附近，随 x 缓慢起伏，不再是一条生硬白线。
+                    float frontFoam = smoothstep(0.015, 0.26, cover) * (1.0 - smoothstep(0.30, 0.66, cover));
+                    float foamPulse = 0.70 + 0.30 * (0.5 + 0.5 * sin(local.x * 1.7 - _Time.y * 0.35 + 0.9));
+                    col.rgb = lerp(col.rgb, _FoamColor.rgb, saturate(frontFoam * a) * _FoamStrength * 0.78 * foamPulse);
                 }
 
                 // 靠水一侧的柔和泡沫：透明像素（河面）往陆地方向 f 距离内有陆地时画泡沫，宽度随位置和时间轻微起伏。
@@ -222,7 +243,9 @@ Shader "GoldJump/LandFill"
                     float aLand = landAlpha(u, v01 + _LandDirY * (w / imageH));
                     float aLandNear = landAlpha(u, v01 + _LandDirY * (w * 0.45 / imageH));
                     foam = (1.0 - a) * (aLand * 0.55 + aLandNear * 0.45);
-                    foam *= _FoamStrength * (0.75 + 0.25 * sin(_Time.y * 1.7 + local.x * 2.3));
+                    float foamBreath = 0.78 + 0.14 * sin(_Time.y * 0.85 + local.x * 1.6)
+                        + 0.08 * sin(_Time.y * 1.45 - local.x * 2.7 + 1.3);
+                    foam *= _FoamStrength * foamBreath;
                 }
 
                 float outA = saturate(max(a, foam));
